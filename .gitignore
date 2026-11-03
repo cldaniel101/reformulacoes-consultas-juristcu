@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+*.egg-info/
+build/
+dist/
+.coverage
+htmlcov/
+
+# IDE e sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Credenciais e ambiente local
+.env
+.env.*
+!.env.example
+*.key
+
+# Dados brutos e derivados; .gitkeep preserva a estrutura
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
+
+# Artefatos e índices grandes
+/indexes/
+/artifacts/
+/results/runs/*
+!/results/runs/.gitkeep
+
+# Logs
+*.log
