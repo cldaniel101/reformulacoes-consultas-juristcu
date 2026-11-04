@@ -141,7 +141,8 @@ fixar suas versões e a revisão exata do modelo antes da implementação.
 
 - [ ] Validar o recorte com Loula e regularizar a mudança de tema.
 - [x] Baixar os arquivos do JurisTCU, registrar versão/revisão, inspecionar IDs e graus de relevância.
-- [ ] Conferir os 50 pares candidatos G2/G3 e validar o uso dos qrels de G3 como referência compartilhada.
+- [x] Gerar uma tabela auditável com os 50 pares candidatos G2/G3, seus textos lado a lado e campos para revisão humana.
+- [ ] Revisar semanticamente os 50 pares e validar o uso dos qrels de G3 como referência compartilhada.
 - [ ] Validar com Loula e congelar o protocolo preliminar v0.2.
 - [ ] Fixar versões das dependências, revisão do modelo e testes de pré-processamento, métricas e empates.
 - [ ] Implementar, junto com o piloto BM25, o registro automático de cada execução em `results/runs/`.

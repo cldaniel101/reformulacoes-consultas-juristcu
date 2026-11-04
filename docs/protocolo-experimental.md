@@ -46,6 +46,14 @@ de 2 a 11 documentos entre os 15 julgados por consulta, com média 5,98. Isso
 não resolve a equivalência das intenções e impede reutilização automática dos
 qrels sem o protocolo fundamentado descrito abaixo.
 
+Eu gerei a tabela dos 50 pares em
+[`docs/pareamento-g2-g3.md`](pareamento-g2-g3.md), com os textos G2 e G3 lado a
+lado e campos explícitos de revisão. A planilha editável correspondente fica em
+`data/processed/g2_g3_pairs_review.csv` e pode ser recriada com
+`python scripts/prepare_g2_g3_review.py`. A geração da tabela confirma apenas o
+pareamento estrutural por ID; todos os pares permanecem pendentes de revisão
+semântica humana até que eu registre o status e a justificativa de cada um.
+
 ## Configuração comum de indexação
 
 | Configuração | Minha decisão |
@@ -303,7 +311,8 @@ volumosos permanecerão fora do Git conforme `.gitignore`.
 ## Pendências antes da implementação comparativa
 
 - [ ] Validar o recorte e estas decisões com Loula.
-- [ ] Confirmar semanticamente os 50 pares candidatos G2/G3.
+- [x] Gerar a tabela dos 50 pares candidatos G2/G3 para revisão.
+- [ ] Confirmar semanticamente os 50 pares candidatos G2/G3 e registrar as justificativas.
 - [ ] Definir procedimento e registro de revisão humana das reformulações.
 - [ ] Fixar versões de Python, `rank-bm25`, `sentence-transformers`,
   `ir-measures` e dependências transitivas relevantes.

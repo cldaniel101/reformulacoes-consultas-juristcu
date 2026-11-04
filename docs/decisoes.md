@@ -79,7 +79,8 @@ Os fundamentos, as fórmulas e as limitações estão registrados em
   A auditoria estrutural encontrou pares textuais candidatos por deslocamento
   de ID `+50`, mas nenhum par tem conjunto idêntico de documentos julgados;
   falta fundamentar o pareamento e o protocolo de relevância.
-- [ ] Conferir os 50 pares candidatos e validar que os qrels de G3 podem servir como referência fixa da necessidade compartilhada.
+- [x] Gerar a tabela auditável dos 50 pares candidatos com G2 e G3 lado a lado; a tabela está em [`docs/pareamento-g2-g3.md`](pareamento-g2-g3.md) e a planilha editável é gerada em `data/processed/g2_g3_pairs_review.csv`.
+- [ ] Concluir minha revisão semântica dos 50 pares e validar que os qrels de G3 podem servir como referência fixa da necessidade compartilhada.
 - [ ] Validar com Loula o uso exclusivo de `ENUNCIADO`, o pré-processamento comum e a exclusão de `EXCERTO`.
 - [ ] Fixar versões das bibliotecas e revisão do modelo `intfloat/multilingual-e5-base`.
 - [ ] Testar tokenização, truncamento, busca exata, RRF e desempates determinísticos.
