@@ -2,6 +2,14 @@
 
 Ainda **não há resultados experimentais**.
 
+## Tarefa vinculada ao piloto BM25
+
+Ao implementar o BM25, também vou implementar o registrador automático de
+execuções. Cada teste deverá criar uma pasta identificada em `results/runs/` e
+salvar configurações, proveniência, rankings, métricas e logs sem exigir que eu
+copie ou anote resultados manualmente. Dense e Hybrid deverão reutilizar a
+mesma infraestrutura.
+
 Quando houver execuções, registrar: data, commit Git, revisão/checksum do
 JurisTCU, método/modelo, parâmetros, sementes, versões, revisão do modelo,
 definições de métricas, referência de qrels e arquivos de saída. Salvar rankings

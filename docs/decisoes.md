@@ -85,6 +85,7 @@ Os fundamentos, as fórmulas e as limitações estão registrados em
 - [ ] Testar tokenização, truncamento, busca exata, RRF e desempates determinísticos.
 - [ ] Fixar geração, revisão e controle de equivalência das reformulações.
 - [ ] Fixar o método de construção dos intervalos bootstrap de 95%.
+- [ ] Implementar o registrador automático de execuções como parte do piloto BM25, antes de gerar resultados experimentais.
 - [ ] Validar com Loula e congelar minhas decisões metodológicas do protocolo preliminar v0.2 antes da execução comparativa.
 - [ ] Registrar dependências e ambiente Python reproduzível antes da implementação.
 

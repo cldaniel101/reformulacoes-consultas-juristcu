@@ -62,6 +62,7 @@ validá-las com Loula:
 - Preserve CSVs originais em `data/raw/` sem modificá-los; transformações devem ir a `data/processed/`.
 - Não versione datasets, índices vetoriais grandes, caches, segredos, credenciais ou arquivos `.env`.
 - Registre configuração, revisão do dataset, modelo, sementes, parâmetros e data em cada execução.
+- Ao implementar o piloto BM25, implemente no mesmo trabalho o registrador automático de execuções em `results/runs/`; não dependa de anotações manuais e reutilize essa infraestrutura em Dense e Hybrid.
 - Prefira saídas CSV/JSON estruturadas e tabelas de avaliação verificáveis; gráficos são complementares.
 - Atualize `README.md` e `docs/decisoes.md` ao incorporar decisões novas e justifique alterações relevantes.
 

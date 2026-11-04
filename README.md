@@ -144,6 +144,7 @@ fixar suas versões e a revisão exata do modelo antes da implementação.
 - [ ] Conferir os 50 pares candidatos G2/G3 e validar o uso dos qrels de G3 como referência compartilhada.
 - [ ] Validar com Loula e congelar o protocolo preliminar v0.2.
 - [ ] Fixar versões das dependências, revisão do modelo e testes de pré-processamento, métricas e empates.
+- [ ] Implementar, junto com o piloto BM25, o registro automático de cada execução em `results/runs/`.
 - [ ] Implementar e avaliar um piloto **BM25** (se viável durante o TCC I).
 - [ ] No TCC II, evoluir para Dense, Hybrid, reformulações, avaliação pareada e análise dos resultados.
 

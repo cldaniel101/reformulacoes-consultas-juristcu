@@ -25,8 +25,9 @@ julgamentos deve ser demonstrada, não pressuposta.
    `ID_G3 = ID_G2 + 50` e revisar a preservação da intenção.
 3. **Preparação do corpus:** transformar `ENUNCIADO` de forma conservadora e
    idêntica para os métodos, preservando `KEY`.
-4. **Baseline BM25:** produzir ranking até profundidade 100 e testar a
-   implementação e a avaliação básica.
+4. **Baseline BM25:** implementar primeiro o registro automático da execução;
+   produzir ranking até profundidade 100 e testar a implementação e a avaliação
+   básica, sem depender de anotações manuais.
 5. **Dense:** produzir embeddings e ranking exato até profundidade 100,
    registrando truncamentos.
 6. **Hybrid:** fundir os rankings BM25 e Dense por RRF até profundidade 100.
@@ -292,6 +293,13 @@ Cada execução deverá produzir arquivos CSV ou JSON auditáveis com:
 - `Judged@10` e contagens de truncamento do Dense;
 - deltas pareados, dispersão e configuração do bootstrap.
 
+O piloto BM25 deverá inaugurar um registrador automático em `results/runs/`.
+Cada execução receberá um identificador único e gravará esses artefatos sem
+depender de cópia ou anotação manual. A mesma infraestrutura deverá ser
+reutilizada posteriormente por Dense e Hybrid. Resumos pequenos e verificáveis
+poderão ser versionados; rankings, índices, embeddings e demais artefatos
+volumosos permanecerão fora do Git conforme `.gitignore`.
+
 ## Pendências antes da implementação comparativa
 
 - [ ] Validar o recorte e estas decisões com Loula.
@@ -302,6 +310,7 @@ Cada execução deverá produzir arquivos CSV ou JSON auditáveis com:
 - [ ] Fixar a revisão do modelo `intfloat/multilingual-e5-base`.
 - [ ] Testar a conversão HTML, NFC e a tokenização `\w+` em casos-limite.
 - [ ] Testar alinhamento `DOC_ID`/`KEY`, métricas, empates e truncamentos.
+- [ ] Implementar e testar o registrador automático de execuções junto com o piloto BM25.
 - [ ] Fixar o método de construção dos intervalos bootstrap de 95%.
 - [ ] Produzir e revisar as variantes coloquial e com ruído ortográfico.
 
