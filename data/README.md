@@ -14,4 +14,12 @@ um manifesto local com hashes; ele não executa a inspeção metodológica dos C
 A auditoria estrutural pode ser repetida com
 `python scripts/inspect_juristcu.py`.
 
-Os materiais de planejamento mencionam 16.045 documentos, 150 consultas e 2.250 julgamentos. Esses números ainda devem ser confirmados após a inspeção local. A limitação de 15 documentos julgados por consulta exige cautela na interpretação de Recall@10 e de documentos não julgados.
+Na revisão registrada em [`docs/dataset.md`](../docs/dataset.md), a inspeção
+local confirmou 16.045 documentos, 150 consultas e 2.250 julgamentos, com 15
+julgamentos por consulta. Essa cobertura limitada exige cautela na interpretação
+de Recall@10 e dos documentos não julgados.
+
+O experimento principal usará um documento por registro, preservará `KEY` e
+derivará o texto somente de `ENUNCIADO`, sem alterar os CSVs originais. Texto
+limpo ou outras representações derivadas deverão permanecer em
+`data/processed/`.

@@ -19,15 +19,15 @@
 | Ordem de implementação | Inspeção de dados, piloto BM25, Dense, Hybrid, reformulações, análises |
 | Política de dados | Preservar os CSVs originais em `data/raw/`, fora do Git; versionar o código de aquisição e registrar revisão e hashes |
 
-## Propostas metodológicas que ainda exigem validação
+## Decisões metodológicas do estudante que ainda exigem validação
 
 - G3 como referência e G2 como forma em palavras-chave, condicionadas à conferência do pareamento e dos qrels.
 - Variantes coloquiais e com ruído ortográfico, com equivalência semântica verificada.
 - Planejamento de 50 necessidades × 4 variantes × 3 métodos.
-- RRF como forma inicial de combinar rankings.
-- Variação relativa como indicador de robustez, reportando separadamente referências de métrica iguais a zero.
+- RRF com `k=60` e pesos iguais como forma de combinar os rankings top-100.
+- Diferença absoluta pareada como indicador principal de robustez; variação relativa como complemento quando a referência for positiva.
 
-### Decisões metodológicas — protocolo preliminar v0.1 (03/11/2026)
+### Decisões metodológicas — protocolo preliminar v0.2 (03/11/2026)
 
 As definições abaixo foram consolidadas como **decisões do estudante para o
 desenho planejado**, e não como decisões aprovadas pelo orientador:
@@ -37,14 +37,23 @@ desenho planejado**, e não como decisões aprovadas pelo orientador:
 | Consulta de referência | G3 — pergunta completa |
 | Pareamento G2/G3 | Candidato `ID_G3 = ID_G2 + 50`, sujeito à conferência dos 50 pares |
 | Qrels principais | Utilizar os qrels de G3 para todas as variantes de cada necessidade informacional, após validar o pareamento e a preservação da intenção |
-| Texto indexado | `ENUNCIADO`, inicialmente, tanto para BM25 quanto para Dense |
-| Pré-processamento | Remover HTML, normalizar Unicode e espaços; preservar acentos, números e negações |
+| Qrels de sensibilidade | Reavaliar todas as variantes com os qrels G2 fixos, separadamente dos resultados principais |
+| Unidade e identificador | Um registro de `doc.csv`, identificado por `KEY`, sem *chunking* |
+| Texto indexado | Somente `ENUNCIADO` no experimento principal, tanto para BM25 quanto para Dense; excluir `EXCERTO` |
+| Pré-processamento | Remover HTML, interpretar entidades, normalizar Unicode NFC e espaços; preservar acentos, números, siglas e negações; sem correção ortográfica |
+| Profundidades | Gerar rankings top-100 e avaliar top-10 |
+| BM25 | `rank-bm25/BM25Okapi`; `k1=1.2`, `b=0.75`, `epsilon=0.25`; `\w+` Unicode em minúsculas; sem *stopwords* ou *stemming* |
+| Dense | `intfloat/multilingual-e5-base` com `sentence-transformers`; prefixos `query:`/`passage:`, L2, cosseno, Float32, busca exata e sem *fine-tuning* |
+| Hybrid | RRF com `k=60`, top-100 de cada método, pesos iguais e ausência com contribuição zero |
+| Empates | Resolver por `KEY` em ordem lexicográfica |
 | Relevância binária | `SCORE >= 1`; análise de sensibilidade secundária com `SCORE >= 2` |
 | nDCG@10 | Ganho exponencial `2^SCORE - 1`, com desconto logarítmico |
 | Recall@10 e MRR@10 | Limiar binário de relevância igual a 1 |
-| Não julgados | Ganho zero na avaliação principal, sem equipará-los conceitualmente a irrelevantes; reportar separadamente `Judged@10` |
+| Não julgados | Ganho zero na avaliação principal, sem equipará-los conceitualmente a irrelevantes; reportar `Judged@10` e análise complementar restrita aos julgados |
 | Consultas sem positivos | Excluir das médias principais das métricas indefinidas, documentar as exclusões e manter a mesma amostra entre métodos e variantes |
-| Análise de robustez | Comparações pareadas entre G3 e as reformulações, usando a mesma referência de relevância |
+| Análise de robustez | Diferença absoluta pareada contra G3 como indicador principal; variação relativa secundária somente para referência positiva |
+| Incerteza | Bootstrap pareado de 95%, 10.000 reamostragens por necessidade e semente `42`; forma do intervalo ainda a fixar |
+| Métrica prioritária | nDCG@10, mantendo Recall@10 e MRR@10 como métricas centrais |
 
 A seleção dos qrels de G3 define o desenho pretendido, mas **não substitui sua
 validação**. Antes do experimento pareado, será necessário conferir os 50 pares,
@@ -53,6 +62,10 @@ A auditoria estrutural já mostrou que os qrels próprios de G2 e G3 diferem; po
 isso, resultados calculados com qrels distintos podem ser reproduzidos por
 grupo, mas não serão interpretados diretamente como degradação causada pela
 reformulação.
+
+Usar somente `ENUNCIADO` em todos os métodos é uma decisão de comparabilidade
+deste TCC. O artigo indexa `ENUNCIADO` e `EXCERTO` no BM25 de referência;
+portanto, o futuro baseline não será descrito como reprodução exata do artigo.
 
 Os fundamentos, as fórmulas e as limitações estão registrados em
 `docs/protocolo-experimental.md`.
@@ -67,12 +80,13 @@ Os fundamentos, as fórmulas e as limitações estão registrados em
   de ID `+50`, mas nenhum par tem conjunto idêntico de documentos julgados;
   falta fundamentar o pareamento e o protocolo de relevância.
 - [ ] Conferir os 50 pares candidatos e validar que os qrels de G3 podem servir como referência fixa da necessidade compartilhada.
-- [ ] Validar com o orientador o uso inicial de `ENUNCIADO` e o pré-processamento comum a BM25 e Dense.
-- [ ] Selecionar modelo denso, versões e configurações.
-- [ ] Fixar profundidade/parâmetro da fusão RRF.
+- [ ] Validar com o orientador o uso exclusivo de `ENUNCIADO`, o pré-processamento comum e a exclusão de `EXCERTO`.
+- [ ] Fixar versões das bibliotecas e revisão do modelo `intfloat/multilingual-e5-base`.
+- [ ] Testar tokenização, truncamento, busca exata, RRF e desempates determinísticos.
 - [ ] Fixar geração, revisão e controle de equivalência das reformulações.
-- [ ] Validar com o orientador e congelar as decisões metodológicas do protocolo preliminar v0.1 antes da execução comparativa.
-- [ ] Definir dependências e ambiente Python reproduzível.
+- [ ] Fixar o método de construção dos intervalos bootstrap de 95%.
+- [ ] Validar com o orientador e congelar as decisões metodológicas do protocolo preliminar v0.2 antes da execução comparativa.
+- [ ] Registrar dependências e ambiente Python reproduzível antes da implementação.
 
 ## Histórico de mudança de escopo
 

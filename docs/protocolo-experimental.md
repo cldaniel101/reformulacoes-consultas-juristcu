@@ -1,187 +1,313 @@
 # Protocolo experimental — rascunho para validação
 
-**Status:** em especificação; não executar comparações finais antes de fixar as decisões metodológicas. Consulte `docs/decisoes.md`.
+**Versão:** preliminar 0.2, de 03/11/2026.
 
-## Unidade experimental proposta
+**Status:** decisões metodológicas do estudante para orientar a implementação;
+ainda pendentes de validação pelo Prof. Angelo Loula. Este documento não relata
+retrievers implementados, índices construídos nem experimentos executados.
 
-Uma **necessidade de informação** com suas variantes de consulta semanticamente equivalentes. A comparabilidade entre variantes e julgamentos deve ser demonstrada, não pressuposta.
+## Princípio de comparabilidade
+
+BM25, Dense e Hybrid deverão operar sobre o mesmo corpus, receber as mesmas
+consultas e ser avaliados com a mesma referência de relevância em cada análise.
+Diferenças de campo textual, identificador, pré-processamento ou amostra só
+serão admitidas quando tecnicamente necessárias e explicitamente registradas.
+
+A unidade experimental proposta é uma **necessidade informacional** com suas
+variantes semanticamente equivalentes. A comparabilidade entre variantes e
+julgamentos deve ser demonstrada, não pressuposta.
 
 ## Etapas planejadas
 
-1. **Auditoria do JurisTCU:** baixar `doc.csv`, `query.csv`, `qrel.csv` individualmente e registrar origem, data/revisão, hashes, esquemas, tamanhos, IDs, duplicidades e distribuições de relevância e grupos.
-2. **Pareamento de consultas:** conferir os 50 pares candidatos definidos por `ID_G3 = ID_G2 + 50`. Confirmar a preservação da intenção e se a unidade comum admite os qrels de G3 como referência válida; caso contrário, revisar o plano antes de avaliar variantes.
+1. **Auditoria do JurisTCU:** registrar origem, revisão, hashes, esquemas,
+   tamanhos, IDs, duplicidades e distribuições de relevância e grupos.
+2. **Pareamento de consultas:** conferir os 50 pares candidatos definidos por
+   `ID_G3 = ID_G2 + 50` e revisar a preservação da intenção.
+3. **Preparação do corpus:** transformar `ENUNCIADO` de forma conservadora e
+   idêntica para os métodos, preservando `KEY`.
+4. **Baseline BM25:** produzir ranking até profundidade 100 e testar a
+   implementação e a avaliação básica.
+5. **Dense:** produzir embeddings e ranking exato até profundidade 100,
+   registrando truncamentos.
+6. **Hybrid:** fundir os rankings BM25 e Dense por RRF até profundidade 100.
+7. **Reformulações:** preparar e revisar G2, variante coloquial e ruído
+   ortográfico para cada G3 validada.
+8. **Avaliação:** calcular métricas por consulta e agregadas, além dos
+   diagnósticos de cobertura dos julgamentos.
+9. **Robustez:** calcular diferenças pareadas, dispersão e intervalos de
+   confiança por método e tipo de reformulação.
 
-   **Evidência da auditoria de 03/11/2026:** os 50 pares candidatos por
-   deslocamento de ID `+50` não compartilham conjuntos idênticos de documentos
-   julgados. A sobreposição varia de 2 a 11 documentos entre os 15 julgados por
-   consulta (média 5,98). Isso não resolve a equivalência das intenções e impede
-   a reutilização automática dos qrels sem protocolo fundamentado.
-3. **Corpus indexado:** usar inicialmente `ENUNCIADO`, com a mesma transformação para BM25 e Dense; documentar unidade documental, tratamento de texto, tokenização e filtragem.
-4. **Baseline BM25:** documentar implementação, parâmetros e saída de ranking para cada consulta de referência.
-5. **Avaliação inicial:** gerar top-10 e aferir nDCG@10, Recall@10 e MRR@10, documentando definições e interpretação de documentos sem julgamento.
-6. **Dense:** escolher e fixar o modelo adequado ao português, versão, normalização, semelhança e demais parâmetros.
-7. **Hybrid:** usar RRF como opção inicial; fixar parâmetro e profundidade.
-8. **Reformulações:** gerar variantes controladas (G3, G2, coloquial, ruído ortográfico) e documentar a revisão da equivalência semântica.
-9. **Análise de robustez:** comparar diferenças pareadas por necessidade, variação relativa, dispersão e exemplos qualitativos.
+### Evidência atual sobre o pareamento
 
-## Protocolo de avaliação preliminar v0.1 — 03/11/2026
+Na auditoria de 03/11/2026, os 50 pares candidatos por deslocamento de ID `+50`
+não apresentam conjuntos idênticos de documentos julgados. A interseção varia
+de 2 a 11 documentos entre os 15 julgados por consulta, com média 5,98. Isso
+não resolve a equivalência das intenções e impede reutilização automática dos
+qrels sem o protocolo fundamentado descrito abaixo.
 
-Esta seção registra escolhas **decididas pelo estudante para o planejamento**, ainda sujeitas à
-validação do orientador. Ela não descreve resultados experimentais nem autoriza
-o compartilhamento de qrels antes da conferência do pareamento G2/G3.
+## Configuração comum de indexação
 
-### Configuração documental e das consultas
-
-- **Consulta de referência:** G3, em formato de pergunta completa.
-- **Pareamento candidato:** `ID_G3 = ID_G2 + 50`, a conferir nos 50 pares.
-- **Campo indexado inicial:** `ENUNCIADO`, tanto para BM25 quanto para Dense.
-- **Identificador documental:** preservar `KEY` em todos os métodos e saídas.
-- **Pré-processamento comum:** remover marcação HTML, normalizar Unicode e
-  espaços e preservar acentos, números e negações.
-
-A mesma função de transformação deverá alimentar os dois métodos. Eventuais
-tratamentos específicos exigidos pelo tokenizador do modelo denso deverão ser
-registrados separadamente e não poderão alterar silenciosamente o conteúdo
-comparado. O texto bruto em `data/raw/` permanecerá inalterado; qualquer versão
-materializada do texto transformado irá para `data/processed/`.
-Antes da implementação, deverão ser fixados a forma de normalização Unicode e
-o comportamento da conversão de HTML para texto, com testes para acentos,
-números, negações e separação entre trechos.
-
-### 1. Limiar de relevância binária
-
-Para `Recall@10` e `MRR@10`, a avaliação principal deverá considerar relevante
-todo documento julgado com `SCORE >= 1`:
-
-| `SCORE` | Tratamento binário principal |
+| Configuração | Decisão do estudante |
 | --- | --- |
-| 0 | Irrelevante |
-| 1 | Relevante |
-| 2 | Relevante |
-| 3 | Relevante |
+| Benchmark | JurisTCU |
+| Corpus | 16.045 documentos na revisão auditada |
+| Unidade de recuperação | Um registro de `doc.csv` corresponde a um documento |
+| Identificador documental | `KEY`, preservado integralmente |
+| Campo textual principal | `ENUNCIADO` |
+| Campo `EXCERTO` | Excluído do experimento principal |
+| Segmentação | Sem *chunking* |
+| Treinamento | Sem treinamento ou *fine-tuning* com o JurisTCU |
+| Reutilização | Uma indexação por configuração, reutilizada entre consultas |
+| Profundidade dos rankings | Top-100 por método |
+| Profundidade de avaliação | Top-10 |
 
-Essa escolha preserva a convenção do
-[artigo do JurisTCU](https://link.springer.com/article/10.1007/s10579-025-09881-w),
-que usa a escala de 0 a 3 e considera relevante, em algum grau, todo documento
-com nota diferente de zero. Como análise de sensibilidade, as métricas binárias
-também deverão ser calculadas com `SCORE >= 2`. A comparação principal e a
-análise secundária deverão ser identificadas separadamente nas saídas.
+O [artigo do JurisTCU](https://link.springer.com/article/10.1007/s10579-025-09881-w)
+indexa `SUMMARY`/`ENUNCIADO` e `EXCERPT`/`EXCERTO` no BM25 de referência e usa
+`SUMMARY`/`ENUNCIADO` nos embeddings densos. A escolha deste TCC de usar somente
+`ENUNCIADO` para BM25 e Dense controla o texto comparado entre os métodos, mas
+impede apresentar o futuro baseline como reprodução exata do artigo.
 
-Na terminologia do `ir-measures`, o limiar é inclusivo. Assim, a configuração
-conceitual é `R(rel=1)@10` para Recall@10 e `RR(rel=1)@10`, agregado entre
-consultas, para MRR@10; na análise secundária, `rel=2`. A sintaxe exata deverá
-ser testada e registrada junto com a versão da dependência escolhida.
+### Pré-processamento compartilhado
 
-### 2. Ganho do nDCG
+O texto de documentos e consultas será submetido à mesma limpeza conservadora:
 
-O nDCG@10 proposto usa relevância graduada, ganho exponencial e desconto
-logarítmico:
+- remover marcações HTML e interpretar entidades HTML;
+- normalizar Unicode em NFC;
+- normalizar espaços em branco e remover espaços nas extremidades;
+- preservar acentos, números, siglas, negações e conteúdo semântico;
+- não corrigir automaticamente erros ortográficos;
+- não expandir documentos nem consultas.
+
+O texto transformado será compartilhado pelos métodos. Cada implementação
+poderá aplicar sua tokenização obrigatória, mas não poderá alterar
+silenciosamente o conteúdo informacional. Os CSVs em `data/raw/` permanecerão
+inalterados; materializações derivadas irão para `data/processed/`.
+
+Testes pequenos deverão verificar entidades HTML, NFC, espaços, acentos,
+números, negações, separação de trechos e estabilidade de `KEY`.
+
+## Configuração dos métodos
+
+### BM25 — baseline lexical
+
+| Parâmetro | Decisão do estudante |
+| --- | --- |
+| Biblioteca/algoritmo | `rank-bm25`, `BM25Okapi` |
+| `k1` | `1.2` |
+| `b` | `0.75` |
+| `epsilon` do IDF | `0.25` |
+| Tokenização | Expressão regular Unicode `\w+` |
+| Caixa | Converter para minúsculas |
+| *Stopwords* | Não remover |
+| *Stemming* | Não aplicar |
+| Acentos | Preservar |
+| Retorno | Até 100 documentos com *score* positivo |
+
+`k1=1.2` e `b=0.75` estão alinhados ao experimento de referência do JurisTCU.
+`epsilon=0.25` define o piso de IDF da implementação
+[`rank-bm25`](https://github.com/dorianbrown/rank_bm25), e não deve ser
+atribuído ao protocolo do artigo. A versão da biblioteca e a semântica da regex
+na versão escolhida do Python deverão ser registradas.
+
+Não haverá correção ortográfica, expansão de consulta ou expansão documental,
+pois o objetivo é medir sensibilidade às formulações. Empates serão resolvidos
+por `KEY` em ordem lexicográfica.
+
+### Dense — recuperação semântica
+
+| Parâmetro | Decisão do estudante |
+| --- | --- |
+| Modelo | `intfloat/multilingual-e5-base` |
+| Biblioteca | `sentence-transformers` |
+| Dimensão | 768 |
+| Comprimento máximo | 512 tokens |
+| Prefixo de documento | `passage: ` |
+| Prefixo de consulta | `query: ` |
+| Normalização | L2 |
+| Similaridade | Cosseno, via produto escalar dos vetores normalizados |
+| Precisão | Float32 |
+| Busca | Exata, sem ANN |
+| Retorno | Top-100 |
+| Ajuste no JurisTCU | Nenhum *fine-tuning* |
+
+O [cartão do modelo](https://huggingface.co/intfloat/multilingual-e5-base)
+registra embeddings de 768 dimensões, os prefixos próprios para recuperação e
+truncamento em 512 tokens. Cada execução deverá registrar a revisão/*commit* do
+modelo, versões das bibliotecas e quantidade de documentos e consultas
+truncados. Como o corpus tem 16.045 documentos, a configuração inicial adotará
+busca vetorial exata para não introduzir erro e parâmetros de ANN.
+
+Empates serão resolvidos por `KEY` em ordem lexicográfica.
+
+### Hybrid — fusão de rankings
+
+| Parâmetro | Decisão do estudante |
+| --- | --- |
+| Método | Reciprocal Rank Fusion (RRF) |
+| Constante `k` | `60` |
+| Entrada lexical | Top-100 BM25 |
+| Entrada densa | Top-100 Dense |
+| Pesos | Iguais (`1`, `1`) |
+| Retorno | Até 100 documentos fundidos |
+
+Para posições iniciadas em 1:
 
 ```text
-g(rel) = 2^rel - 1
-
-DCG@10 = soma, para i de 1 a 10, de (2^rel_i - 1) / log2(i + 1)
-nDCG@10 = DCG@10 / IDCG@10
+RRF(d) = soma, para m em {BM25, Dense}, de 1 / (60 + rank_m(d))
 ```
 
-O mapa de ganhos é `0 -> 0`, `1 -> 1`, `2 -> 3` e `3 -> 7`. O `IDCG@10` é o
-DCG do melhor ordenamento possível dos documentos julgados para a necessidade
-de informação. Essa é uma escolha proposta para este estudo; não foi tratada
-como confirmação da configuração usada no artigo original. A
-[documentação do `ir-measures`](https://ir-measur.es/en/latest/measures.html#ndcg)
-permite configurar a formulação do DCG e ganhos personalizados.
+Documento ausente de uma lista contribui zero nessa lista. O RRF combina
+posições sem comparar diretamente *scores* lexicais e vetoriais em escalas
+distintas. A constante `60` também é a usada no
+[trabalho original de RRF](https://cormack.uwaterloo.ca/cormack/cormacksigir09-rrf.pdf).
+Empates no *score* fundido serão resolvidos por `KEY` em ordem lexicográfica.
 
-### 3. Documentos não julgados
+Não serão introduzidos reranker, filtros adicionais ou pesos ajustados com base
+no conjunto principal de avaliação.
 
-O JurisTCU contém 15 julgamentos por consulta em um corpus de 16.045 documentos.
-Na avaliação principal:
+## Protocolo de avaliação
 
-- documento julgado com `SCORE = 0` terá ganho zero e será irrelevante;
-- documento julgado com `SCORE >= 1` terá relevância positiva;
-- documento não julgado terá contribuição zero no cálculo, mas será registrado
-  como **não julgado**, e não descrito como comprovadamente irrelevante.
+### Consultas e referência de relevância
 
-Essa convenção viabiliza a avaliação tradicional, mas pode penalizar métodos
-que recuperem documentos relevantes fora do conjunto julgado e favorecer
-sistemas semelhantes aos usados para formar o conjunto de candidatos. O risco
-é especialmente importante ao comparar BM25 e Dense.
+O experimento principal parte de 50 necessidades candidatas de G3:
 
-Cada execução deverá reportar `Judged@10`, isto é, a proporção dos dez primeiros
-resultados que possuem julgamento. Também deverá incluir uma análise de
-sensibilidade baseada somente nos documentos julgados. Essa análise será
-identificada como complementar, pois altera a lista avaliada e não elimina por
-si só o viés de *pooling*. A implementação exata deverá ser congelada e testada
-antes da comparação final.
+| Variante | Origem | Papel |
+| --- | --- | --- |
+| Original | G3 | Pergunta completa de referência |
+| Palavras-chave | G2 | Forma curta pareada com G3 |
+| Coloquial | A produzir | Reformulação semanticamente equivalente |
+| Ruído ortográfico | A produzir | Perturbação controlada sem mudar a intenção |
 
-### 4. Consultas sem documentos relevantes julgados
+Somente pares G2/G3 validados semanticamente poderão entrar na comparação
+principal. Geração, parâmetros, sementes e revisão humana das novas variantes
+deverão ser registrados.
 
-Para cada limiar, o pipeline deverá identificar previamente as consultas sem
-qualquer documento relevante julgado. Elas não deverão receber artificialmente
-zero em métricas cujo denominador ou ranking ideal não esteja definido. O
-protocolo proposto é:
+No experimento principal, todas as variantes da mesma necessidade serão
+avaliadas contra os qrels da G3 correspondente. Os qrels originais não serão
+alterados: uma representação derivada ligará cada variante ao identificador da
+necessidade e aos qrels G3.
 
-1. excluí-las das médias comparativas principais das métricas indefinidas;
-2. registrar os IDs e a quantidade de exclusões;
-3. usar o mesmo conjunto de necessidades em todos os métodos e variantes da
-   comparação pareada;
-4. distinguir esses casos daqueles em que há relevantes julgados, mas nenhum é
-   recuperado no top 10 — situação em que a métrica pode valer zero.
+Como análise de sensibilidade, todas as variantes serão avaliadas novamente
+contra os qrels da G2 correspondente, também mantidos fixos dentro da
+necessidade. Resultados com qrels G2 e G3 serão apresentados separadamente;
+eles não serão misturados em um mesmo agregado. Essa análise também depende da
+validação semântica do par e não elimina a incompletude dos julgamentos.
 
-Na revisão `3315ff726bd0870cf857623a4c88860c9c60ec6a` auditada em 03/11/2026,
-as 150 consultas têm entre 6 e 15 positivos para `SCORE >= 1` e entre 1 e 15
-para `SCORE >= 2`; portanto, essa regra é uma salvaguarda do protocolo e não
-relata exclusões já realizadas.
+Para referência contextual, métodos poderão ser avaliados separadamente em G2
+e G3 com os qrels próprios de cada consulta. Diferenças entre esses dois
+resultados não serão interpretadas como robustez, pois a referência de
+relevância muda junto com a formulação.
 
-### 5. Qrels para G2 e G3
+### Métricas
 
-Serão mantidos dois protocolos com objetivos distintos:
+| Métrica | Configuração | Interpretação |
+| --- | --- | --- |
+| nDCG@10 | Ganhos `0:0`, `1:1`, `2:3`, `3:7` e desconto logarítmico | Qualidade do ranking graduado |
+| Recall@10 | Relevante quando `SCORE >= 1` | Fração dos relevantes julgados recuperada no top-10 |
+| MRR@10 | Relevante quando `SCORE >= 1` | Recíproco da posição do primeiro relevante no top-10 |
+| Judged@10 | Proporção julgada no top-10 | Diagnóstico de cobertura dos julgamentos |
 
-**Protocolo A — reprodução por grupo.** Avaliar BM25, Dense e Hybrid em G2 e G3
-com os qrels próprios de cada consulta. Isso permite comparar métodos dentro de
-cada grupo e produzir resultados de referência, mas a diferença entre G2 e G3
-não será interpretada diretamente como efeito da reformulação.
+O nDCG@10 usa ganho `2^SCORE - 1` e será a métrica prioritária na
+interpretação. Recall@10 e MRR@10 permanecem métricas centrais. O cálculo será
+feito com [`ir-measures`](https://ir-measur.es/en/latest/measures.html), cuja
+versão será fixada, e conferido por testes unitários de casos pequenos.
 
-**Protocolo B — experimento principal de robustez.** Avaliar todas as variantes
-da mesma necessidade informacional — G3, G2, coloquial e ruído ortográfico —
-contra um único conjunto fixo de qrels. O estudante definiu os qrels de G3 como
-referência principal porque G3 é a consulta original planejada. A execução
-dessa decisão permanece condicionada a:
+Como análise secundária do limiar binário, Recall@10 e MRR@10 também serão
+calculados com `SCORE >= 2`. Esses valores serão identificados separadamente e
+não substituirão o resultado principal com `SCORE >= 1`.
 
-1. confirmar os 50 pares candidatos `ID_G3 = ID_G2 + 50`;
-2. revisar se cada par preserva a mesma intenção informacional;
-3. analisar as divergências entre os qrels próprios de G2 e G3;
-4. definir como tratar conflitos, inclusive se será necessária revisão humana;
-5. obter validação metodológica do orientador.
+Para `ir-measures`, a configuração conceitual é `R(rel=1)@10` e
+`RR(rel=1)@10`; a média de RR entre consultas corresponde ao MRR. A sintaxe de
+nDCG deverá fixar explicitamente a formulação de DCG e o mapa de ganhos, sem
+depender de padrões implícitos da biblioteca.
 
-Usar um conjunto fixo isola melhor o efeito da forma da consulta, mas não cria
-novos julgamentos nem resolve a baixa cobertura dos qrels. Se essas condições
-não forem satisfeitas, o Protocolo B deverá ser revisto antes de qualquer
-afirmação sobre robustez.
+Documentos não julgados terão contribuição zero na avaliação principal, sem
+serem descritos como comprovadamente irrelevantes. Recall@10 será interpretado
+como recuperação dos relevantes **conhecidos**, não como recall exaustivo do
+corpus. A baixa cobertura dos qrels será tratada como limitação científica.
+Também será preparada uma análise complementar restrita aos documentos
+julgados, rotulada separadamente porque altera a avaliação e não elimina o viés
+de *pooling*. Sua implementação exata deverá ser fixada antes da execução.
 
-### Saídas mínimas de avaliação
+Para cada referência de qrels, consultas sem documentos com `SCORE >= 1` serão
+excluídas dos agregados das métricas indefinidas. Seus IDs e quantidades serão
+documentados, e todos os métodos e variantes usarão a mesma amostra válida. Na
+revisão auditada, todas as 150 consultas têm positivos nesse limiar; a regra é
+uma salvaguarda para dados derivados e revisões futuras. Todas também têm ao
+menos um positivo com `SCORE >= 2`.
 
-Cada tabela ou arquivo agregado deverá identificar: revisão do dataset, limiar
-binário, mapa de ganhos, política para não julgados, conjunto de qrels, consultas
-incluídas/excluídas, versão da biblioteca de métricas e se o resultado pertence
-ao protocolo A, ao protocolo B ou a uma análise de sensibilidade.
+### Indicadores de robustez
 
-## Escolhas a fixar antes dos resultados
+Para método, necessidade, métrica e tipo de reformulação:
 
-- [ ] Revisão exata do benchmark e licença para uso/redistribuição.
-- [ ] Confirmar os 50 pares candidatos e o mapa de julgamentos por necessidade informacional.
-- [ ] Validar com o orientador `ENUNCIADO` como campo inicial comum e `KEY` como identificador documental.
-- [ ] Validar o pré-processamento comum; fixar a forma Unicode, a conversão de HTML, a tokenização e a configuração BM25.
-- [ ] Modelo Dense e versão.
-- [ ] Constante e profundidade do RRF.
-- [ ] Processo de reformulação, seed e revisão humana.
-- [ ] Validar e congelar `SCORE >= 1` no resultado principal e `SCORE >= 2` na análise de sensibilidade.
-- [ ] Validar e congelar o ganho exponencial e o desconto logarítmico do nDCG@10.
-- [ ] Validar e congelar o tratamento de não julgados, `Judged@10` e a análise de sensibilidade.
-- [ ] Implementar e testar a política para consultas sem positivos julgados.
-- [ ] Tratamento de `M_original = 0` na variação relativa.
+```text
+delta_M = M_reformulada - M_G3
+```
+
+- `delta_M < 0`: degradação;
+- `delta_M = 0`: desempenho inalterado;
+- `delta_M > 0`: melhoria.
+
+A diferença absoluta pareada será o indicador principal. A variação relativa
+será secundária e calculada somente quando `M_G3 > 0`:
+
+```text
+variacao_relativa_percentual = 100 * delta_M / M_G3
+```
+
+Por método e tipo de reformulação, serão reportadas a média das diferenças
+pareadas, medidas de dispersão e intervalos de confiança bootstrap de 95%, com
+10.000 reamostragens pareadas por necessidade informacional e semente `42`. O
+método de construção dos limites do intervalo deverá ser fixado antes da
+execução e não poderá ser escolhido após observar os resultados.
+
+### Regras de validade experimental
+
+1. Não alterar configurações após observar resultados para favorecer um método.
+2. Não usar qrels na indexação, no ajuste de modelos ou na escolha de
+   hiperparâmetros.
+3. Gerar rankings até profundidade 100 e avaliar os dez primeiros.
+4. Validar a correspondência exata entre `DOC_ID` dos qrels e `KEY` do corpus.
+5. Preservar a mesma amostra de necessidades entre métodos e variantes.
+6. Salvar rankings por consulta, método e variante, além de métricas individuais
+   e agregadas.
+7. Registrar revisão e hashes dos dados, *commit* do código, ambiente, versões,
+   parâmetros, sementes e revisão do modelo.
+8. Não adicionar reranker, expansão, filtros ou pesos aprendidos sem nova
+   decisão metodológica documentada.
+
+Resultados do artigo do JurisTCU poderão ser usados como referência contextual.
+Comparações numéricas diretas deverão explicitar diferenças de campos,
+implementação, modelos e protocolo.
+
+## Saídas mínimas de cada execução
+
+Cada execução deverá produzir arquivos CSV ou JSON auditáveis com:
+
+- configuração completa e proveniência;
+- rankings top-100 com necessidade, variante, método, `KEY`, posição e *score*;
+- métricas por necessidade e seus agregados;
+- referência de qrels utilizada (`G3` principal ou `G2` sensibilidade);
+- consultas incluídas e excluídas, com motivo;
+- `Judged@10` e contagens de truncamento do Dense;
+- deltas pareados, dispersão e configuração do bootstrap.
+
+## Pendências antes da implementação comparativa
+
+- [ ] Validar o recorte e estas decisões com o orientador.
+- [ ] Confirmar semanticamente os 50 pares candidatos G2/G3.
+- [ ] Definir procedimento e registro de revisão humana das reformulações.
+- [ ] Fixar versões de Python, `rank-bm25`, `sentence-transformers`,
+  `ir-measures` e dependências transitivas relevantes.
+- [ ] Fixar a revisão do modelo `intfloat/multilingual-e5-base`.
+- [ ] Testar a conversão HTML, NFC e a tokenização `\w+` em casos-limite.
+- [ ] Testar alinhamento `DOC_ID`/`KEY`, métricas, empates e truncamentos.
+- [ ] Fixar o método de construção dos intervalos bootstrap de 95%.
+- [ ] Produzir e revisar as variantes coloquial e com ruído ortográfico.
 
 ## Entrega mínima de piloto desejável
 
-`JurisTCU carregado → BM25 → consultas originais → ranking top-10 → métricas`.
+`JurisTCU preparado -> BM25 -> G3 validada -> ranking top-100 -> métricas top-10`.
 
-O piloto é **desejável**, mas **não uma obrigação regulamentar de TCC I**. Não preencher tabelas com valores que não vieram de execuções verificáveis.
+O piloto é **desejável**, mas **não uma obrigação regulamentar de TCC I**. Não
+preencher tabelas com valores que não vieram de execuções verificáveis.
