@@ -2,18 +2,21 @@
 
 > **Título do TCC:** Análise da robustez de estratégias de recuperação de informação em português brasileiro diante de reformulações de consultas.
 
-**Autor:** Cláudio Daniel  
-**Instituição:** Universidade Estadual de Feira de Santana (UEFS) — Engenharia de Computação  
-**Orientador:** Prof. Angelo Loula  
+**Meu nome:** Cláudio Daniel
+
+**Instituição:** Universidade Estadual de Feira de Santana (UEFS) — Engenharia de Computação
+
+**Orientação:** Loula
+
 **Etapa:** TCC I (TEC518), semestre 2026.2, com continuidade prevista no TCC II (TEC519)
 
-> **Situação em 03/11/2026:** o estudante consolidou a proposta, mas o novo recorte **ainda depende de validação pelo orientador e de regularização administrativa da mudança de tema**. Este repositório documenta uma pesquisa em planejamento; não apresenta resultados experimentais concluídos.
+> **Situação em 03/11/2026:** eu consolidei a proposta, mas **ainda preciso validar o novo recorte com Loula e regularizar administrativamente a mudança de tema**. Neste repositório, documento uma pesquisa em planejamento; ainda não apresento resultados experimentais concluídos.
 
 ## Visão geral
 
-Este projeto investiga como estratégias de **recuperação de informação** (*information retrieval*) respondem a diferentes formas de expressar a mesma necessidade informacional em **português brasileiro**. O foco é a robustez do **ranking de documentos recuperados**, e não a geração de respostas por modelos de linguagem.
+Neste projeto, investigo como estratégias de **recuperação de informação** (*information retrieval*) respondem a diferentes formas de expressar a mesma necessidade informacional em **português brasileiro**. Meu foco é a robustez do **ranking de documentos recuperados**, e não a geração de respostas por modelos de linguagem.
 
-Serão comparadas três famílias de estratégias: recuperação **lexical (BM25)**, **densa (Dense)** e **híbrida (Hybrid)**. O benchmark inicial é o [JurisTCU](https://huggingface.co/datasets/LeandroRibeiro/JurisTCU), composto por documentos e consultas de jurisprudência do Tribunal de Contas da União (TCU).
+Vou comparar três famílias de estratégias: recuperação **lexical (BM25)**, **densa (Dense)** e **híbrida (Hybrid)**. Meu benchmark inicial é o [JurisTCU](https://huggingface.co/datasets/LeandroRibeiro/JurisTCU), composto por documentos e consultas de jurisprudência do Tribunal de Contas da União (TCU).
 
 ## Pergunta de pesquisa
 
@@ -39,7 +42,7 @@ Serão comparadas três famílias de estratégias: recuperação **lexical (BM25
 
 ## Dados: JurisTCU
 
-O planejamento registra **16.045 documentos**, **150 consultas** (50 por grupo G1, G2 e G3) e **2.250 julgamentos de relevância** (15 documentos julgados por consulta). Esses quantitativos serão conferidos diretamente nos CSVs quando os dados forem baixados.
+Na revisão auditada, confirmei **16.045 documentos**, **150 consultas** (50 por grupo G1, G2 e G3) e **2.250 julgamentos de relevância** (15 documentos julgados por consulta).
 
 | Arquivo | Conteúdo |
 | --- | --- |
@@ -57,20 +60,23 @@ Consulte [`data/README.md`](data/README.md) para a política de dados do reposit
 
 ## Métodos e avaliação
 
-| Estratégia | Abordagem prevista |
+| Estratégia | Configuração inicial que defini |
 | --- | --- |
-| **BM25** | Recuperação lexical; primeiro baseline a implementar |
-| **Dense** | Embeddings de consultas e documentos com similaridade vetorial; modelo ainda a selecionar |
-| **Hybrid** | Fusão dos rankings lexical e denso; *Reciprocal Rank Fusion* (RRF) é a opção inicial em estudo |
+| **BM25** | `rank-bm25/BM25Okapi`, `k1=1.2`, `b=0.75`, `epsilon=0.25` |
+| **Dense** | `intfloat/multilingual-e5-base`, vetores L2 e busca exata por cosseno |
+| **Hybrid** | RRF com `k=60`, pesos iguais e rankings top-100 de BM25 e Dense |
 
-O campo textual inicial será `ENUNCIADO` tanto para BM25 quanto para Dense. A
-transformação compartilhada removerá HTML, normalizará Unicode e espaços e
-preservará acentos, números e negações. Essa configuração foi escolhida pelo
-estudante e ainda depende de validação metodológica.
+Cada registro de `doc.csv` será uma unidade de recuperação, identificada por
+`KEY`, sem *chunking*. O experimento principal usará somente `ENUNCIADO` tanto
+para BM25 quanto para Dense, excluindo `EXCERTO`. A transformação compartilhada
+removerá HTML, interpretará entidades, normalizará Unicode NFC e espaços e
+preservará acentos, números, siglas e negações, sem correção ortográfica. Os
+rankings terão profundidade 100 e a avaliação usará o top-10. Essas são decisões
+que defini e ainda preciso validar metodologicamente.
 
 **Métricas principais:** `nDCG@10`, `Recall@10` e `MRR@10`. O
-[protocolo experimental](docs/protocolo-experimental.md#protocolo-de-avaliação-preliminar-v01--03112026)
-registra, como proposta preliminar, `SCORE >= 1` para as métricas binárias,
+[protocolo experimental](docs/protocolo-experimental.md)
+registra `SCORE >= 1` para as métricas binárias,
 ganho exponencial para o nDCG e `Judged@10` como diagnóstico da cobertura dos
 julgamentos. Essas escolhas ainda dependem de validação metodológica e deverão
 ser congeladas antes da análise comparativa.
@@ -84,19 +90,24 @@ ser congeladas antes da análise comparativa.
 
 O desenho inicial considera **50 necessidades informacionais × 4 variantes = 200 consultas**, aplicadas a **3 métodos (600 avaliações consulta–método)**. Esse total é um planejamento, não uma execução já realizada.
 
-A comparação de robustez observará a diferença de desempenho entre consultas pareadas. Para uma métrica `M`:
+A comparação de robustez usará como indicador principal a diferença absoluta
+pareada entre a reformulação e G3:
 
 ```text
-Variação relativa (%) = 100 × (M_reformulada − M_original) / M_original
+delta_M = M_reformulada - M_G3
 ```
 
-Quando `M_original = 0`, o caso deverá ser reportado separadamente para evitar divisão por zero e interpretações indevidas.
+A variação relativa será complementar e calculada somente quando `M_G3 > 0`.
+Por método e tipo de reformulação, o planejamento prevê intervalos bootstrap de
+95%, com 10.000 reamostragens pareadas por necessidade e semente `42`. O
+nDCG@10 será prioritário na interpretação, sem retirar o caráter central de
+Recall@10 e MRR@10.
 
 ## Escopo
 
 **Incluído:** ranking documental, BM25, recuperação densa, fusão híbrida, reformulações semanticamente equivalentes e avaliação de recuperação no domínio JurisTCU.
 
-**Fora do escopo mínimo:** interface de agente tutor, geração de respostas por LLM, avaliação pedagógica de RAG, reranking e múltiplos benchmarks. Extensões dependerão de decisão explícita e alinhamento com o orientador.
+**Fora do escopo mínimo:** interface de agente tutor, geração de respostas por LLM, avaliação pedagógica de RAG, reranking e múltiplos benchmarks. Só incluirei extensões após decisão explícita e alinhamento com Loula.
 
 ## Organização do repositório
 
@@ -123,15 +134,16 @@ Quando `M_original = 0`, o caso deverá ser reportado separadamente para evitar 
 
 Os scripts atuais usam apenas a biblioteca padrão do Python para adquirir e
 auditar o JurisTCU. **Ainda não existe um experimento de recuperação executável.**
-Dependências adicionais só serão escolhidas quando o ambiente dos métodos for
-definido.
+Já escolhi as famílias de bibliotecas e o modelo inicial, mas ainda preciso
+fixar suas versões e a revisão exata do modelo antes da implementação.
 
 ## Próximos passos
 
-- [ ] Validar o recorte com o Prof. Angelo Loula e regularizar a mudança de tema.
+- [ ] Validar o recorte com Loula e regularizar a mudança de tema.
 - [x] Baixar os arquivos do JurisTCU, registrar versão/revisão, inspecionar IDs e graus de relevância.
 - [ ] Conferir os 50 pares candidatos G2/G3 e validar o uso dos qrels de G3 como referência compartilhada.
-- [ ] Validar e congelar o protocolo preliminar de avaliação, o campo `ENUNCIADO` e o pré-processamento comum.
+- [ ] Validar com Loula e congelar o protocolo preliminar v0.2.
+- [ ] Fixar versões das dependências, revisão do modelo e testes de pré-processamento, métricas e empates.
 - [ ] Implementar e avaliar um piloto **BM25** (se viável durante o TCC I).
 - [ ] No TCC II, evoluir para Dense, Hybrid, reformulações, avaliação pareada e análise dos resultados.
 
@@ -139,6 +151,8 @@ definido.
 
 - [JurisTCU — dados](https://huggingface.co/datasets/LeandroRibeiro/JurisTCU)
 - [JurisTCU — artigo científico](https://link.springer.com/article/10.1007/s10579-025-09881-w)
+- [multilingual-e5-base — cartão do modelo](https://huggingface.co/intfloat/multilingual-e5-base)
+- [rank-bm25 — implementação](https://github.com/dorianbrown/rank_bm25)
 - [Introduction to Information Retrieval — Manning, Raghavan e Schütze](https://nlp.stanford.edu/IR-book/)
 - [Dense Passage Retrieval — Karpukhin et al. (2020)](https://aclanthology.org/2020.emnlp-main.550/)
 - [Reciprocal Rank Fusion — Cormack, Clarke e Büttcher (2009)](https://cormack.uwaterloo.ca/cormack/cormacksigir09-rrf.pdf)
