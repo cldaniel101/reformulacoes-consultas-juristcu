@@ -1,0 +1,99 @@
+# JurisTCU — aquisição e proveniência
+
+Este documento registra como obter o benchmark sem versionar uma segunda cópia
+do corpus. Os CSVs originais devem permanecer inalterados em `data/raw/`; dados
+transformados devem ser gravados em `data/processed/`.
+
+## Fonte e licença
+
+- Repositório oficial: [LeandroRibeiro/JurisTCU](https://huggingface.co/datasets/LeandroRibeiro/JurisTCU)
+- Arquivos esperados: `doc.csv`, `query.csv` e `qrel.csv`
+- Licença declarada no cartão do dataset: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Revisão observada em 03/11/2026: `3315ff726bd0870cf857623a4c88860c9c60ec6a`
+- Revisão baixada em 03/11/2026: `3315ff726bd0870cf857623a4c88860c9c60ec6a`
+
+A revisão foi baixada e conferida localmente, mas só deverá ser tratada como a
+versão experimental se for mantida nas execuções posteriores.
+
+## Download reproduzível
+
+Na raiz do repositório, executar:
+
+```powershell
+python scripts/download_juristcu.py
+```
+
+O comando resolve `main` para um commit imutável antes de baixar os arquivos e
+grava `data/raw/juristcu-manifest.json` com a revisão, a data, as URLs, os
+tamanhos e os hashes SHA-256. CSVs e manifesto ficam ignorados pelo Git.
+
+Para reproduzir exatamente uma revisão já registrada:
+
+```powershell
+python scripts/download_juristcu.py --revision <commit-de-40-caracteres>
+```
+
+O script não substitui arquivos existentes por padrão. Use `--force` apenas
+quando a substituição for intencional; depois, confira e registre a mudança de
+revisão.
+
+## Auditoria estrutural executada
+
+Em 03/11/2026, a auditoria local da revisão acima observou:
+
+- `doc.csv`: 94.482.415 bytes, 16.045 linhas e 16.045 `KEY`s únicas;
+- `query.csv`: 12.573 bytes, 150 linhas e 150 `ID`s únicos;
+- `qrel.csv`: 74.290 bytes e 2.250 linhas;
+- `query.csv` contém três blocos de 50 consultas: `search log` (IDs 1–50),
+  `expression from LLM question` (IDs 51–100) e `LLM` (IDs 101–150);
+- 150 consultas presentes nos qrels, cada uma com 15 julgamentos;
+- 1.651 documentos distintos presentes nos qrels;
+- nenhum ID vazio, duplicado ou sem correspondência entre os três arquivos;
+- nenhum par `QUERY_ID`/`DOC_ID` duplicado;
+- notas: 430 julgamentos com `SCORE=0`, 528 com `SCORE=1`, 513 com
+  `SCORE=2` e 779 com `SCORE=3`.
+
+Hashes SHA-256 conferidos:
+
+```text
+doc.csv    5edd78a7e34457a015c345bbdca6b8fee3530423b29cdebfa9a907ce254300a8
+query.csv  47a585390b7ea8615710302484223164a702b5a1f0a9a978239e1581fa9f3f64
+qrel.csv   f13ce8d99ecbb61400af8f77b9cf96c735c3bd2ccdeaac8345891f828a914118
+```
+
+A checagem pode ser repetida com:
+
+```powershell
+python scripts/inspect_juristcu.py
+```
+
+O relatório estruturado é gravado em
+`data/processed/juristcu-inspection.json`, fora do Git. Essa auditoria confirma
+integridade e alinhamento estrutural, mas não decide equivalência G2/G3, limiar
+de relevância nem tratamento dos não julgados.
+
+### Evidência preliminar sobre os pares candidatos
+
+Os textos indicam pares candidatos entre as expressões curtas dos IDs 51–100 e
+as perguntas completas dos IDs 101–150, usando deslocamento `+50`. Essa
+correspondência ainda precisa de fundamentação no protocolo do dataset e de
+revisão da preservação da intenção.
+
+Nos qrels observados, **nenhum dos 50 pares candidatos possui o mesmo conjunto
+de 15 documentos julgados**. A interseção por par varia de 2 a 11 documentos,
+com média de 5,98. Nenhum par possui qrels idênticos quando as notas também são
+consideradas. Portanto, esta inspeção não autoriza copiar ou compartilhar qrels
+entre G2 e G3; ela evidencia a necessidade de definir e justificar o protocolo
+de relevância antes de calcular métricas pareadas.
+
+## Registro antes dos experimentos
+
+Antes dos experimentos, ainda é necessário registrar:
+
+- confirmação documental do pareamento G2/G3 e de seu protocolo de relevância;
+- tratamento adotado para documentos não julgados;
+- qualquer divergência em relação ao cartão do dataset.
+
+O visualizador agregado do Hugging Face pode falhar porque os três CSVs têm
+esquemas diferentes. Isso não demonstra, por si só, que os arquivos individuais
+sejam inválidos.

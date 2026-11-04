@@ -17,6 +17,7 @@
 | Hipótese | Densa e híbrida podem degradar menos que lexical em determinadas reformulações semanticamente equivalentes; hipótese a testar |
 | Limites | Sem RAG, interface de tutor, reranker ou outros benchmarks no escopo mínimo |
 | Ordem de implementação | Inspeção de dados, piloto BM25, Dense, Hybrid, reformulações, análises |
+| Política de dados | Preservar os CSVs originais em `data/raw/`, fora do Git; versionar o código de aquisição e registrar revisão e hashes |
 
 ## Propostas metodológicas que ainda exigem validação
 
@@ -30,8 +31,11 @@
 
 - [ ] Validar título, contribuição e viabilidade com o Prof. Angelo Loula.
 - [ ] Formalizar a mudança do tema originalmente protocolado (agente tutor com RAG) para o estudo experimental de recuperação; prazo do guia: **12/11/2026**.
-- [ ] Verificar as colunas, os dados, os IDs, a versão e a licença do JurisTCU.
+- [x] Verificar colunas, contagens, IDs, versão, integridade e licença do JurisTCU.
 - [ ] Conferir a correspondência G2/G3, inclusive origem documental e julgamentos.
+  A auditoria estrutural encontrou pares textuais candidatos por deslocamento
+  de ID `+50`, mas nenhum par tem conjunto idêntico de documentos julgados;
+  falta fundamentar o pareamento e o protocolo de relevância.
 - [ ] Definir o que conta como uma necessidade de informação compartilhada e como será associado cada qrel.
 - [ ] Fixar unidade/campos de indexação e pré-processamento idêntico ou justificável entre métodos.
 - [ ] Selecionar modelo denso, versões e configurações.

@@ -10,6 +10,12 @@ Uma **necessidade de informação** com suas variantes de consulta semanticament
 
 1. **Auditoria do JurisTCU:** baixar `doc.csv`, `query.csv`, `qrel.csv` individualmente e registrar origem, data/revisão, hashes, esquemas, tamanhos, IDs, duplicidades e distribuições de relevância e grupos.
 2. **Pareamento de consultas:** estabelecer e verificar correspondências G2–G3. Confirmar se a unidade comum compartilha julgamentos válidos; caso contrário, revisar o plano antes de avaliar variantes.
+
+   **Evidência da auditoria de 03/11/2026:** os 50 pares candidatos por
+   deslocamento de ID `+50` não compartilham conjuntos idênticos de documentos
+   julgados. A sobreposição varia de 2 a 11 documentos entre os 15 julgados por
+   consulta (média 5,98). Isso não resolve a equivalência das intenções e impede
+   a reutilização automática dos qrels sem protocolo fundamentado.
 3. **Corpus indexado:** selecionar campos/unidade documental e documentar tratamentos de texto, tokenização e filtragem.
 4. **Baseline BM25:** documentar implementação, parâmetros e saída de ranking para cada consulta de referência.
 5. **Avaliação inicial:** gerar top-10 e aferir nDCG@10, Recall@10 e MRR@10, documentando definições e interpretação de documentos sem julgamento.

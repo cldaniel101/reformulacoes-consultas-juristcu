@@ -97,25 +97,29 @@ Quando `M_original = 0`, o caso deverá ser reportado separadamente para evitar 
 ├── .gitignore                    # Arquivos que não devem ser versionados
 ├── docs/
 │   ├── decisoes.md              # Decisões tomadas e pendências
+│   ├── dataset.md               # Aquisição, versão e integridade do JurisTCU
 │   └── protocolo-experimental.md # Planejamento metodológico e verificações
 ├── data/
 │   ├── README.md                # Origem e tratamento dos dados
 │   ├── raw/                     # CSVs originais (não versionados)
 │   └── processed/               # Dados transformados (não versionados)
-├── src/                         # Código Python reutilizável (a criar)
-├── scripts/                     # Execuções e inspeções do benchmark (a criar)
-├── tests/                       # Testes automatizados (a criar)
+├── src/                         # Código Python reutilizável
+├── scripts/                     # Aquisição e inspeção do benchmark
+├── tests/                       # Testes automatizados pequenos
 └── results/
     ├── README.md                # Política de resultados
     └── runs/                    # Execuções grandes (não versionadas)
 ```
 
-As pastas `src/`, `scripts/` e `tests/` estão inicialmente vazias por intenção. As dependências e os comandos de execução serão adicionados quando o ambiente Python for definido; **ainda não existe um experimento executável**.
+Os scripts atuais usam apenas a biblioteca padrão do Python para adquirir e
+auditar o JurisTCU. **Ainda não existe um experimento de recuperação executável.**
+Dependências adicionais só serão escolhidas quando o ambiente dos métodos for
+definido.
 
 ## Próximos passos
 
 - [ ] Validar o recorte com o Prof. Angelo Loula e regularizar a mudança de tema.
-- [ ] Baixar os arquivos do JurisTCU, registrar versão/revisão, inspecionar IDs e graus de relevância.
+- [x] Baixar os arquivos do JurisTCU, registrar versão/revisão, inspecionar IDs e graus de relevância.
 - [ ] Verificar o pareamento G2/G3 e definir o protocolo de qrels e reformulações.
 - [ ] Fixar campos documentais, pré-processamento e definições das métricas.
 - [ ] Implementar e avaliar um piloto **BM25** (se viável durante o TCC I).
