@@ -63,7 +63,17 @@ Consulte [`data/README.md`](data/README.md) para a política de dados do reposit
 | **Dense** | Embeddings de consultas e documentos com similaridade vetorial; modelo ainda a selecionar |
 | **Hybrid** | Fusão dos rankings lexical e denso; *Reciprocal Rank Fusion* (RRF) é a opção inicial em estudo |
 
-**Métricas principais:** `nDCG@10`, `Recall@10` e `MRR@10`. As definições exatas, os limiares de relevância e o tratamento de documentos não julgados deverão ser fixados **antes da análise comparativa**.
+O campo textual inicial será `ENUNCIADO` tanto para BM25 quanto para Dense. A
+transformação compartilhada removerá HTML, normalizará Unicode e espaços e
+preservará acentos, números e negações. Essa configuração foi escolhida pelo
+estudante e ainda depende de validação metodológica.
+
+**Métricas principais:** `nDCG@10`, `Recall@10` e `MRR@10`. O
+[protocolo experimental](docs/protocolo-experimental.md#protocolo-de-avaliação-preliminar-v01--03112026)
+registra, como proposta preliminar, `SCORE >= 1` para as métricas binárias,
+ganho exponencial para o nDCG e `Judged@10` como diagnóstico da cobertura dos
+julgamentos. Essas escolhas ainda dependem de validação metodológica e deverão
+ser congeladas antes da análise comparativa.
 
 **Variantes de consulta propostas**, ainda sujeitas à validação metodológica:
 
@@ -120,8 +130,8 @@ definido.
 
 - [ ] Validar o recorte com o Prof. Angelo Loula e regularizar a mudança de tema.
 - [x] Baixar os arquivos do JurisTCU, registrar versão/revisão, inspecionar IDs e graus de relevância.
-- [ ] Verificar o pareamento G2/G3 e definir o protocolo de qrels e reformulações.
-- [ ] Fixar campos documentais, pré-processamento e definições das métricas.
+- [ ] Conferir os 50 pares candidatos G2/G3 e validar o uso dos qrels de G3 como referência compartilhada.
+- [ ] Validar e congelar o protocolo preliminar de avaliação, o campo `ENUNCIADO` e o pré-processamento comum.
 - [ ] Implementar e avaliar um piloto **BM25** (se viável durante o TCC I).
 - [ ] No TCC II, evoluir para Dense, Hybrid, reformulações, avaliação pareada e análise dos resultados.
 

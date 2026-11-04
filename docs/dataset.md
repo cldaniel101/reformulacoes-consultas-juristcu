@@ -52,6 +52,10 @@ Em 03/11/2026, a auditoria local da revisão acima observou:
 - nenhum par `QUERY_ID`/`DOC_ID` duplicado;
 - notas: 430 julgamentos com `SCORE=0`, 528 com `SCORE=1`, 513 com
   `SCORE=2` e 779 com `SCORE=3`.
+- com o limiar preliminar `SCORE >= 1`, todas as 150 consultas possuem ao menos
+  um documento relevante julgado; a quantidade varia de 6 a 15 por consulta;
+- na análise de sensibilidade proposta com `SCORE >= 2`, todas as consultas
+  também possuem positivos julgados, variando de 1 a 15 por consulta.
 
 Hashes SHA-256 conferidos:
 
