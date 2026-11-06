@@ -15,6 +15,44 @@ transformados devem ser gravados em `data/processed/`.
 A revisão foi baixada e conferida localmente, mas só deverá ser tratada como a
 versão experimental se for mantida nas execuções posteriores.
 
+## Artigo e resultados de referência publicados
+
+O artigo de Fernandes et al. (2026) descreve o JurisTCU com 16.045 documentos,
+150 consultas em três grupos e 2.250 julgamentos de relevância. Os autores
+relatam 14 experimentos: um baseline BM25, sete configurações de expansão
+documental e seis configurações de recuperação semântica.
+
+Para consultas curtas em palavras-chave, os autores publicaram melhorias
+superiores a 45% em P@10, R@10 e nDCG@10 com expansão documental lexical em
+relação ao BM25 de referência. Os embeddings da OpenAI alcançaram melhorias
+próximas de 70% nessas métricas, enquanto nenhum dos modelos baseados em BERT
+avaliados superou o baseline. Esses valores pertencem ao artigo; **não são
+resultados obtidos neste TCC** nem previsões para meus experimentos.
+
+O estudo avaliou expansão dos documentos com `docT5query` e com sinônimos ou
+termos relacionados produzidos por LLMs. Isso é diferente de reformular a
+consulta: meu objeto é aplicar formulações semanticamente equivalentes da mesma
+necessidade aos recuperadores e observar alterações nos resultados.
+
+### Limites para comparação com este TCC
+
+Uma comparação com os números publicados exige registrar, no mínimo:
+
+- o artigo indexou `ENUNCIADO` e `EXCERTO` no BM25, enquanto minha configuração
+  principal usará apenas `ENUNCIADO` em todos os métodos;
+- os experimentos densos do artigo usaram `ENUNCIADO`, mas modelos distintos do
+  `intfloat/multilingual-e5-base` que selecionei;
+- expansão documental e reformulação de consultas são intervenções diferentes;
+- grupos de consultas, modelos, truncamento, implementação e protocolo de
+  avaliação podem não coincidir;
+- os qrels são incompletos e sua construção pode introduzir efeitos de
+  *pooling*; não julgados não são comprovadamente irrelevantes;
+- o domínio é a jurisprudência do TCU e não autoriza generalização automática
+  para outros domínios jurídicos.
+
+Por essas razões, usarei os resultados do artigo como referência contextual,
+não como baseline numericamente reproduzido sem ressalvas.
+
 ## Download reproduzível
 
 Na raiz do repositório, executar:

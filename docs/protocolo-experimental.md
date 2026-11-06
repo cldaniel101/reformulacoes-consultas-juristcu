@@ -1,10 +1,33 @@
-# Protocolo experimental — rascunho para validação
+# Protocolo experimental — planejamento
 
-**Versão:** preliminar 0.2, de 03/11/2026.
+**Versão:** preliminar 0.3, atualização documental de 06/11/2026 sobre a base
+técnica v0.2 de 03/11/2026.
 
-**Status:** decisões metodológicas que defini para orientar a implementação;
-ainda preciso validá-las com Loula. Este documento não relata
+**Status:** Loula aprovou o tema e o direcionamento científico em Recuperação de
+Informação em 06/11/2026. As configurações deste protocolo são decisões
+metodológicas que defini para orientar a implementação; a aprovação do tema não
+significa aprovação individual de cada detalhe. Este documento não relata
 retrievers implementados, índices construídos nem experimentos executados.
+
+## Fundamentação e adaptação proposta
+
+Minha pesquisa combina duas contribuições principais. Fernandes et al. (2026)
+fornecem o JurisTCU, seu contexto jurídico em português brasileiro, consultas,
+documentos, julgamentos de relevância e resultados de referência. Penha, Câmara
+e Hauff (2022) fornecem a principal inspiração metodológica para produzir e
+avaliar variações que preservam a necessidade informacional.
+
+Vou adaptar o desenho de variações de consultas ao JurisTCU e aplicar as mesmas
+formulações a BM25, Dense e Hybrid. Medirei diferenças pareadas entre a consulta
+G3 e cada reformulação e discutirei os achados à luz dos dois trabalhos. A
+adaptação não é uma reprodução literal: diferenças de idioma, domínio, modelos,
+estratégias, métricas e julgamentos impedem comparação numérica direta. Também
+distingo expansão documental, avaliada por Fernandes et al., de reformulação de
+consultas, que é o objeto deste protocolo.
+
+Penha, Câmara e Hauff empregam “Robustness” no título original do artigo. Na
+caracterização ativa deste TCC, uso “impacto”, “efeitos” e “variação de
+desempenho” para descrever as comparações.
 
 ## Princípio de comparabilidade
 
@@ -35,8 +58,8 @@ julgamentos deve ser demonstrada, não pressuposta.
    ortográfico para cada G3 validada.
 8. **Avaliação:** calcular métricas por consulta e agregadas, além dos
    diagnósticos de cobertura dos julgamentos.
-9. **Robustez:** calcular diferenças pareadas, dispersão e intervalos de
-   confiança por método e tipo de reformulação.
+9. **Efeitos das reformulações:** calcular diferenças pareadas, dispersão e
+   intervalos de confiança por método e tipo de reformulação.
 
 ### Evidência atual sobre o pareamento
 
@@ -204,7 +227,7 @@ validação semântica do par e não elimina a incompletude dos julgamentos.
 
 Para referência contextual, métodos poderão ser avaliados separadamente em G2
 e G3 com os qrels próprios de cada consulta. Diferenças entre esses dois
-resultados não serão interpretadas como robustez, pois a referência de
+resultados não serão interpretadas como efeito da reformulação, pois a referência de
 relevância muda junto com a formulação.
 
 ### Métricas
@@ -245,7 +268,7 @@ revisão auditada, todas as 150 consultas têm positivos nesse limiar; a regra �
 uma salvaguarda para dados derivados e revisões futuras. Todas também têm ao
 menos um positivo com `SCORE >= 2`.
 
-### Indicadores de robustez
+### Indicadores dos efeitos das reformulações
 
 Para método, necessidade, métrica e tipo de reformulação:
 
@@ -289,6 +312,27 @@ Resultados do artigo do JurisTCU poderão ser usados como referência contextual
 Comparações numéricas diretas deverão explicitar diferenças de campos,
 implementação, modelos e protocolo.
 
+## Diagnósticos explicativos possíveis
+
+Como análises complementares, e sem tratá-las como experimentos já aprovados ou
+executados, posso registrar:
+
+- cobertura no corpus dos termos das consultas originais e reformuladas;
+- mudanças de tokenização e quantidade de subpalavras;
+- tokens desconhecidos, quando o modelo ou tokenizador os admitir;
+- truncamento de consultas e documentos;
+- evidência da revisão humana sobre preservação do significado;
+- mudanças em nDCG@10, Recall@10 e MRR@10;
+- relação entre alterações lexicais ou semânticas e mudanças nos documentos
+  recuperados.
+
+Essas verificações podem ajudar a explicar resultados, mas não alteram o objeto
+central nem autorizam introduzir WordNet, expansão ou novos métodos sem decisão
+metodológica registrada. É necessário distinguir termo fora do vocabulário do
+modelo, termo ausente do corpus e termo representável mas semanticamente mal
+interpretado. Representações por subpalavras reduzem certos problemas de OOV,
+sem garantir adequação ao vocabulário jurídico.
+
 ## Saídas mínimas de cada execução
 
 Cada execução deverá produzir arquivos CSV ou JSON auditáveis com:
@@ -310,7 +354,8 @@ volumosos permanecerão fora do Git conforme `.gitignore`.
 
 ## Pendências antes da implementação comparativa
 
-- [ ] Validar o recorte e estas decisões com Loula.
+- [x] Aprovar com Loula a mudança de tema e o direcionamento científico em IR.
+- [ ] Concluir a formalização administrativa da mudança de tema.
 - [x] Gerar a tabela dos 50 pares candidatos G2/G3 para revisão.
 - [ ] Confirmar semanticamente os 50 pares candidatos G2/G3 e registrar as justificativas.
 - [ ] Definir procedimento e registro de revisão humana das reformulações.

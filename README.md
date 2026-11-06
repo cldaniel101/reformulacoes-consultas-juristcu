@@ -1,48 +1,124 @@
-# Robustez de estratégias de recuperação de informação em português brasileiro
+# Impacto de reformulações de consultas nos resultados da recuperação de documentos jurídicos em português brasileiro
 
-> **Título do TCC:** Análise da robustez de estratégias de recuperação de informação em português brasileiro diante de reformulações de consultas.
+> **Título do TCC:** Impacto de reformulações de consultas nos resultados da
+> recuperação de documentos jurídicos em português brasileiro
 
 **Meu nome:** Cláudio Daniel
 
-**Instituição:** Universidade Estadual de Feira de Santana (UEFS) — Engenharia de Computação
+**Instituição:** Universidade Estadual de Feira de Santana (UEFS) — Engenharia
+de Computação
 
 **Orientação:** Loula
 
-**Etapa:** TCC I (TEC518), semestre 2026.2, com continuidade prevista no TCC II (TEC519)
+**Etapa:** TCC I (TEC518), semestre 2026.2, com continuidade prevista no TCC II
+(TEC519)
 
-> **Situação em 03/11/2026:** eu consolidei a proposta, mas **ainda preciso validar o novo recorte com Loula e regularizar administrativamente a mudança de tema**. Neste repositório, documento uma pesquisa em planejamento; ainda não apresento resultados experimentais concluídos.
+> **Situação em 06/11/2026:** Loula aprovou a mudança de tema e o direcionamento
+> científico em Recuperação de Informação. Ainda preciso concluir a formalização
+> administrativa da mudança. A redação atual do título e as decisões técnicas
+> documentadas são consolidações minhas e não devem ser confundidas com
+> aprovações individuais de Loula. Ainda não há resultados experimentais deste
+> TCC.
 
 ## Visão geral
 
-Neste projeto, investigo como estratégias de **recuperação de informação** (*information retrieval*) respondem a diferentes formas de expressar a mesma necessidade informacional em **português brasileiro**. Meu foco é a robustez do **ranking de documentos recuperados**, e não a geração de respostas por modelos de linguagem.
+Neste projeto, investigo como reformulações que preservam uma mesma necessidade
+informacional afetam os resultados da recuperação de documentos jurídicos em
+português brasileiro. Vou comparar três famílias de estratégias — recuperação
+**lexical (BM25)**, **densa (Dense)** e **híbrida (Hybrid)** — em experimentos
+reproduzíveis com o benchmark
+[JurisTCU](https://huggingface.co/datasets/LeandroRibeiro/JurisTCU).
 
-Vou comparar três famílias de estratégias: recuperação **lexical (BM25)**, **densa (Dense)** e **híbrida (Hybrid)**. Meu benchmark inicial é o [JurisTCU](https://huggingface.co/datasets/LeandroRibeiro/JurisTCU), composto por documentos e consultas de jurisprudência do Tribunal de Contas da União (TCU).
+Meu objeto é o ranking de documentos recuperados. O foco analítico está no
+impacto das reformulações, nas alterações dos resultados e na variação do
+desempenho entre formulações semanticamente equivalentes.
+
+## Justificativa
+
+Uma mesma necessidade informacional pode ser expressa com palavras-chave,
+perguntas completas, linguagem coloquial ou pequenas perturbações de escrita.
+Se essas formulações levarem a rankings muito diferentes, a qualidade percebida
+da busca dependerá não apenas da necessidade do usuário, mas também da forma
+como ele a redige. Analisar esse efeito é relevante para compreender os limites
+de estratégias lexicais, densas e híbridas.
+
+O JurisTCU torna essa investigação viável em um domínio jurídico brasileiro com
+consultas e julgamentos de relevância. Ao adaptar uma metodologia de variações
+de consultas ao português brasileiro, pretendo produzir evidência experimental
+rastreável sobre um contexto diferente dos conjuntos em inglês estudados por
+Penha, Câmara e Hauff, sem presumir que seus resultados se repetirão.
 
 ## Pergunta de pesquisa
 
-**Como diferentes estratégias de recuperação de informação — lexical, densa e híbrida — são afetadas por reformulações semanticamente equivalentes de consultas em português brasileiro?**
+**Como reformulações que preservam o significado das consultas afetam os
+resultados da recuperação de documentos jurídicos em português brasileiro?**
 
 ## Objetivos
 
-**Objetivo geral:** Avaliar a robustez de estratégias lexicais, densas e híbridas de recuperação de informação diante de reformulações de consultas em português brasileiro, utilizando o benchmark JurisTCU.
+**Objetivo geral:** Analisar os efeitos de diferentes reformulações
+semanticamente equivalentes de consultas sobre os resultados da recuperação de
+documentos jurídicos em português brasileiro, comparando o desempenho de
+estratégias lexicais, densas e híbridas utilizando o benchmark JurisTCU.
 
 **Objetivos específicos:**
 
-1. Caracterizar o benchmark JurisTCU e suas avaliações de relevância.
-2. Implementar e configurar estratégias de recuperação lexical (BM25), densa e híbrida.
-3. Estabelecer conjuntos controlados de consultas originais e reformuladas.
-4. Avaliar o desempenho das estratégias utilizando métricas de recuperação.
-5. Comparar a degradação de desempenho e identificar quais estratégias são mais robustas às diferentes reformulações.
+1. Caracterizar o JurisTCU, seus grupos de consultas e seus julgamentos de
+   relevância.
+2. Implementar e configurar estratégias de recuperação lexical, densa e
+   híbrida sob condições comparáveis.
+3. Selecionar consultas originais e construir reformulações com preservação da
+   necessidade informacional verificada.
+4. Avaliar os rankings com métricas de recuperação e diagnósticos de cobertura
+   dos julgamentos.
+5. Comparar, de forma pareada, as alterações de desempenho produzidas por cada
+   tipo de reformulação e por cada estratégia.
+6. Relacionar os achados às características do JurisTCU e às tendências
+   relatadas na literatura, sem pressupor comparabilidade numérica direta.
 
 ## Hipótese
 
-> Estratégias de recuperação densa e híbrida apresentam menor degradação de desempenho que a recuperação lexical diante de determinadas reformulações que preservam a intenção semântica da consulta.
+> Reformulações semanticamente equivalentes podem alterar o desempenho da
+> recuperação, e a magnitude e a direção dessas alterações podem diferir entre
+> estratégias lexicais, densas e híbridas. Como hipótese comparativa, espero
+> que estratégias densas e híbridas apresentem menor queda que a estratégia
+> lexical em parte das reformulações.
 
-**A hipótese ainda não foi testada.** Os resultados poderão confirmá-la, refutá-la ou mostrar comportamentos diferentes conforme o tipo de reformulação.
+**A hipótese ainda não foi testada.** Os resultados poderão confirmá-la,
+refutá-la ou revelar comportamentos distintos conforme o tipo de reformulação e
+a estratégia.
+
+## Fundamentação da pesquisa
+
+Combino duas contribuições principais:
+
+- [Fernandes et al. (2026)](https://doi.org/10.1007/s10579-025-09881-w)
+  fornecem o JurisTCU, o contexto jurídico brasileiro, as consultas, os
+  documentos, os julgamentos de relevância e resultados de referência em
+  recuperação lexical e semântica.
+- [Penha, Câmara e Hauff (2022)](https://doi.org/10.1007/978-3-030-99736-6_27)
+  fornecem a principal inspiração metodológica para gerar e avaliar variações
+  de consultas que preservam a necessidade informacional.
+
+Vou adaptar o desenho experimental de Penha, Câmara e Hauff ao português
+brasileiro e ao domínio jurídico do JurisTCU. A adaptação não é uma reprodução
+literal: idioma, domínio, modelos, estratégias, métricas e julgamentos de
+relevância impedem a transferência direta dos valores numéricos publicados.
+Também distinguirei expansão documental, avaliada no artigo do JurisTCU, de
+reformulação de consultas, que é o foco deste TCC.
+
+Os autores do JurisTCU relatam ganhos superiores a 45% em P@10, R@10 e nDCG@10
+com expansão documental e ganhos próximos de 70% nessas métricas com embeddings
+da OpenAI para consultas curtas; os modelos baseados em BERT avaliados não
+superaram o BM25 de referência. Penha, Câmara e Hauff relatam quedas médias
+próximas de 20% em seus próprios experimentos. **Esses valores são resultados
+publicados pelos autores, não resultados deste projeto nem previsões universais
+para o JurisTCU.**
 
 ## Dados: JurisTCU
 
-Na revisão auditada, confirmei **16.045 documentos**, **150 consultas** (50 por grupo G1, G2 e G3) e **2.250 julgamentos de relevância** (15 documentos julgados por consulta).
+Na revisão auditada, confirmei **16.045 documentos**, **150 consultas** — 50 por
+grupo G1, G2 e G3 — e **2.250 julgamentos de relevância**, com 15 documentos
+julgados por consulta.
 
 | Arquivo | Conteúdo |
 | --- | --- |
@@ -52,11 +128,16 @@ Na revisão auditada, confirmei **16.045 documentos**, **150 consultas** (50 por
 
 - **G1:** consultas reais de usuários em palavras-chave.
 - **G2:** consultas sintéticas em palavras-chave.
-- **G3:** perguntas completas sintéticas, derivadas da mesma seleção documental de G2.
+- **G3:** perguntas completas sintéticas.
 
-**Cuidados:** baixar os três arquivos separadamente; verificar esquemas, IDs e correspondência G2/G3. O pareamento de consultas **não autoriza, por si só, compartilhar julgamentos de relevância**: isso requer uma definição e uma justificativa metodológica. Documentos não julgados não devem ser automaticamente tratados como comprovadamente irrelevantes.
+O pareamento estrutural de G2/G3 não autoriza, por si só, compartilhar
+julgamentos de relevância. A auditoria encontrou conjuntos julgados diferentes
+em todos os 50 pares candidatos. Antes da análise pareada, ainda preciso revisar
+a equivalência semântica e fundamentar o protocolo de qrels. Documentos não
+julgados não serão descritos como comprovadamente irrelevantes.
 
-Consulte [`data/README.md`](data/README.md) para a política de dados do repositório.
+Consulte [`docs/dataset.md`](docs/dataset.md) para proveniência, integridade,
+resultados publicados e limitações de comparação.
 
 ## Métodos e avaliação
 
@@ -67,97 +148,88 @@ Consulte [`data/README.md`](data/README.md) para a política de dados do reposit
 | **Hybrid** | RRF com `k=60`, pesos iguais e rankings top-100 de BM25 e Dense |
 
 Cada registro de `doc.csv` será uma unidade de recuperação, identificada por
-`KEY`, sem *chunking*. O experimento principal usará somente `ENUNCIADO` tanto
-para BM25 quanto para Dense, excluindo `EXCERTO`. A transformação compartilhada
-removerá HTML, interpretará entidades, normalizará Unicode NFC e espaços e
-preservará acentos, números, siglas e negações, sem correção ortográfica. Os
-rankings terão profundidade 100 e a avaliação usará o top-10. Essas são decisões
-que defini e ainda preciso validar metodologicamente.
+`KEY`, sem *chunking*. O experimento principal usará somente `ENUNCIADO` em
+todos os métodos e excluirá `EXCERTO`. A transformação compartilhada removerá
+HTML, interpretará entidades, normalizará Unicode NFC e espaços e preservará
+acentos, números, siglas e negações, sem correção ortográfica.
 
-**Métricas principais:** `nDCG@10`, `Recall@10` e `MRR@10`. O
-[protocolo experimental](docs/protocolo-experimental.md)
-registra `SCORE >= 1` para as métricas binárias,
-ganho exponencial para o nDCG e `Judged@10` como diagnóstico da cobertura dos
-julgamentos. Essas escolhas ainda dependem de validação metodológica e deverão
-ser congeladas antes da análise comparativa.
+Os rankings terão profundidade 100 e a avaliação usará o top-10. As métricas
+centrais serão `nDCG@10`, `Recall@10` e `MRR@10`; `Judged@10` será um diagnóstico
+de cobertura. O [protocolo experimental](docs/protocolo-experimental.md) fixa
+`SCORE >= 1` para as métricas binárias e ganho `2^SCORE - 1` para nDCG@10.
 
-**Variantes de consulta propostas**, ainda sujeitas à validação metodológica:
+As variantes planejadas são:
 
 1. **Original / pergunta completa (G3)** — consulta de referência.
-2. **Palavras-chave (G2)** — versão curta, quando comprovadamente pareada com G3.
+2. **Palavras-chave (G2)** — forma curta, após validação semântica do par.
 3. **Coloquial** — reformulação que conserva a necessidade informacional.
-4. **Ruído ortográfico** — pequena perturbação controlada, sem mudança de intenção.
+4. **Ruído ortográfico** — perturbação controlada sem mudança de intenção.
 
-O desenho inicial considera **50 necessidades informacionais × 4 variantes = 200 consultas**, aplicadas a **3 métodos (600 avaliações consulta–método)**. Esse total é um planejamento, não uma execução já realizada.
+O desenho inicial considera 50 necessidades × 4 variantes × 3 métodos. Esse
+total é planejamento, não execução realizada.
 
-A comparação de robustez usará como indicador principal a diferença absoluta
-pareada entre a reformulação e G3:
+A diferença absoluta pareada contra G3 será o indicador principal dos efeitos
+de cada reformulação:
 
 ```text
 delta_M = M_reformulada - M_G3
 ```
 
 A variação relativa será complementar e calculada somente quando `M_G3 > 0`.
-Por método e tipo de reformulação, o planejamento prevê intervalos bootstrap de
-95%, com 10.000 reamostragens pareadas por necessidade e semente `42`. O
-nDCG@10 será prioritário na interpretação, sem retirar o caráter central de
-Recall@10 e MRR@10.
-
-## Escopo
-
-**Incluído:** ranking documental, BM25, recuperação densa, fusão híbrida, reformulações semanticamente equivalentes e avaliação de recuperação no domínio JurisTCU.
-
-**Fora do escopo mínimo:** interface de agente tutor, geração de respostas por LLM, avaliação pedagógica de RAG, reranking e múltiplos benchmarks. Só incluirei extensões após decisão explícita e alinhamento com Loula.
+Planejo intervalos bootstrap de 95%, com 10.000 reamostragens pareadas por
+necessidade e semente `42`; o método dos limites ainda precisa ser fixado.
 
 ## Organização do repositório
 
 ```text
 .
-├── README.md                     # Apresentação do TCC e da pesquisa
-├── AGENTS.md                     # Instruções de contexto para assistentes de código
-├── .gitignore                    # Arquivos que não devem ser versionados
+├── README.md                      # Apresentação do TCC e da pesquisa
+├── AGENTS.md                      # Instruções para assistentes de programação
+├── references.bib                 # Referências em BibTeX
 ├── docs/
-│   ├── decisoes.md              # Decisões tomadas e pendências
-│   ├── dataset.md               # Aquisição, versão e integridade do JurisTCU
-│   └── protocolo-experimental.md # Planejamento metodológico e verificações
+│   ├── decisoes.md                # Decisões, histórico e pendências
+│   ├── dataset.md                 # Aquisição, versão e integridade do JurisTCU
+│   ├── pareamento-g2-g3.md        # Tabela para revisão semântica humana
+│   ├── protocolo-experimental.md  # Planejamento metodológico e verificações
+│   └── referencias.md             # Referências comentadas e trilhas de busca
 ├── data/
-│   ├── README.md                # Origem e tratamento dos dados
-│   ├── raw/                     # CSVs originais (não versionados)
-│   └── processed/               # Dados transformados (não versionados)
-├── src/                         # Código Python reutilizável
-├── scripts/                     # Aquisição e inspeção do benchmark
-├── tests/                       # Testes automatizados pequenos
-└── results/
-    ├── README.md                # Política de resultados
-    └── runs/                    # Execuções grandes (não versionadas)
+│   ├── README.md                  # Política de dados
+│   ├── raw/                       # CSVs originais, não versionados
+│   └── processed/                 # Dados derivados, não versionados
+├── src/                           # Código Python reutilizável
+├── scripts/                       # Aquisição e inspeção do benchmark
+├── tests/                         # Testes automatizados pequenos
+└── results/runs/                  # Execuções grandes, não versionadas
 ```
 
-Os scripts atuais usam apenas a biblioteca padrão do Python para adquirir e
-auditar o JurisTCU. **Ainda não existe um experimento de recuperação executável.**
-Já escolhi as famílias de bibliotecas e o modelo inicial, mas ainda preciso
-fixar suas versões e a revisão exata do modelo antes da implementação.
+Os scripts atuais adquirem e auditam o JurisTCU. **Ainda não existe um
+retriever funcional nem experimento de recuperação executado.** Antes da
+implementação, ainda preciso fixar versões das bibliotecas e a revisão exata do
+modelo denso.
 
 ## Próximos passos
 
-- [ ] Validar o recorte com Loula e regularizar a mudança de tema.
-- [x] Baixar os arquivos do JurisTCU, registrar versão/revisão, inspecionar IDs e graus de relevância.
-- [x] Gerar uma tabela auditável com os 50 pares candidatos G2/G3, seus textos lado a lado e campos para revisão humana.
-- [ ] Revisar semanticamente os 50 pares e validar o uso dos qrels de G3 como referência compartilhada.
-- [ ] Validar com Loula e congelar o protocolo preliminar v0.2.
-- [ ] Fixar versões das dependências, revisão do modelo e testes de pré-processamento, métricas e empates.
-- [ ] Implementar, junto com o piloto BM25, o registro automático de cada execução em `results/runs/`.
-- [ ] Implementar e avaliar um piloto **BM25** (se viável durante o TCC I).
-- [ ] No TCC II, evoluir para Dense, Hybrid, reformulações, avaliação pareada e análise dos resultados.
+- [ ] Concluir a formalização administrativa da mudança de tema.
+- [x] Aprovar com Loula a mudança de tema e o direcionamento científico em IR.
+- [x] Baixar o JurisTCU, registrar revisão e inspecionar IDs e relevância.
+- [x] Gerar a tabela auditável dos 50 pares candidatos G2/G3.
+- [ ] Revisar semanticamente os 50 pares e fundamentar o uso de qrels fixos.
+- [ ] Definir e registrar a geração e a revisão humana das reformulações.
+- [ ] Fixar versões das dependências, revisão do modelo e método dos intervalos
+  bootstrap.
+- [ ] Implementar, junto com o piloto BM25, o registrador automático em
+  `results/runs/`.
+- [ ] Implementar e avaliar o piloto BM25, se viável no TCC I.
+- [ ] No TCC II, evoluir para Dense, Hybrid e análise pareada dos resultados.
+- [ ] Aprofundar as duas trilhas bibliográficas encaminhadas por Loula.
 
-## Referências iniciais
+## Referências
 
-- [JurisTCU — dados](https://huggingface.co/datasets/LeandroRibeiro/JurisTCU)
-- [JurisTCU — artigo científico](https://link.springer.com/article/10.1007/s10579-025-09881-w)
-- [multilingual-e5-base — cartão do modelo](https://huggingface.co/intfloat/multilingual-e5-base)
-- [rank-bm25 — implementação](https://github.com/dorianbrown/rank_bm25)
-- [Introduction to Information Retrieval — Manning, Raghavan e Schütze](https://nlp.stanford.edu/IR-book/)
-- [Dense Passage Retrieval — Karpukhin et al. (2020)](https://aclanthology.org/2020.emnlp-main.550/)
-- [Reciprocal Rank Fusion — Cormack, Clarke e Büttcher (2009)](https://cormack.uwaterloo.ca/cormack/cormacksigir09-rrf.pdf)
-- [ir-measures — documentação](https://ir-measur.es/en/latest/)
+As referências científicas e suas funções no TCC estão em
+[`docs/referencias.md`](docs/referencias.md), com metadados BibTeX em
+[`references.bib`](references.bib). As duas referências centrais são o artigo
+do JurisTCU e o trabalho de Penha, Câmara e Hauff sobre variações de consultas.
 
-Para a trilha das decisões e incertezas, consulte [`docs/decisoes.md`](docs/decisoes.md) e [`docs/protocolo-experimental.md`](docs/protocolo-experimental.md).
+Para a trilha das decisões e incertezas, consulte
+[`docs/decisoes.md`](docs/decisoes.md) e
+[`docs/protocolo-experimental.md`](docs/protocolo-experimental.md).
