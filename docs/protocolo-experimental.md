@@ -63,19 +63,29 @@ julgamentos deve ser demonstrada, não pressuposta.
 
 ### Evidência atual sobre o pareamento
 
-Na auditoria de 03/11/2026, os 50 pares candidatos por deslocamento de ID `+50`
-não apresentam conjuntos idênticos de documentos julgados. A interseção varia
-de 2 a 11 documentos entre os 15 julgados por consulta, com média 5,98. Isso
-não resolve a equivalência das intenções e impede reutilização automática dos
-qrels sem o protocolo fundamentado descrito abaixo.
+Na auditoria atual, os 50 pares candidatos por deslocamento de ID `+50` não
+apresentam conjuntos idênticos de documentos julgados. A interseção varia de 2
+a 11 documentos entre os 15 julgados por consulta, com média 5,98; a união
+varia de 19 a 28, com média 24,02. Dos 299 julgamentos compartilhados, 218
+mantêm a mesma nota e 81 têm notas diferentes. Nenhum par possui os mesmos qrels
+completos. Isso impede reutilização automática dos qrels sem o protocolo
+fundamentado descrito abaixo.
+
+O artigo do JurisTCU descreve que G2 e G3 foram produzidos, para cada um dos 50
+documentos mais acessados, a partir da mesma pergunta refinada. Essa descrição
+sustenta a origem documental comum pretendida. No entanto, os CSVs não expõem a
+ligação `consulta -> KEY`; por isso, a igualdade do identificador do documento
+de origem ainda não foi verificada par a par, e `RANK` dos qrels não será usado
+como substituto dessa ligação.
 
 Eu gerei a tabela dos 50 pares em
 [`docs/pareamento-g2-g3.md`](pareamento-g2-g3.md), com os textos G2 e G3 lado a
-lado e campos explícitos de revisão. A planilha editável correspondente fica em
-`data/processed/g2_g3_pairs_review.csv` e pode ser recriada com
-`python scripts/prepare_g2_g3_review.py`. A geração da tabela confirma apenas o
-pareamento estrutural por ID; todos os pares permanecem pendentes de revisão
-semântica humana até que eu registre o status e a justificativa de cada um.
+lado, justificativas e diagnósticos dos qrels. A triagem assistida de 01/12/2026
+classificou 37 pares como equivalentes e 13 como duvidosos. A planilha derivada
+fica em `data/processed/g2_g3_pairs_review.csv` e pode ser recriada com
+`python scripts/prepare_g2_g3_review.py`; as anotações versionadas ficam em
+`docs/pareamento-g2-g3-revisao.csv`. Os casos duvidosos e a aceitação dos demais
+permanecem pendentes de validação humana.
 
 ## Configuração comum de indexação
 
@@ -357,7 +367,11 @@ volumosos permanecerão fora do Git conforme `.gitignore`.
 - [x] Aprovar com Loula a mudança de tema e o direcionamento científico em IR.
 - [ ] Concluir a formalização administrativa da mudança de tema.
 - [x] Gerar a tabela dos 50 pares candidatos G2/G3 para revisão.
-- [ ] Confirmar semanticamente os 50 pares candidatos G2/G3 e registrar as justificativas.
+- [x] Realizar a triagem semântica assistida dos 50 pares e registrar as
+  justificativas e a correspondência dos qrels.
+- [ ] Validar humanamente os 13 pares duvidosos e a aceitação dos 37 pares
+  classificados como equivalentes.
+- [ ] Decidir se a ligação `consulta -> KEY` precisa ser obtida com os autores.
 - [ ] Definir procedimento e registro de revisão humana das reformulações.
 - [ ] Fixar versões de Python, `rank-bm25`, `sentence-transformers`,
   `ir-measures` e dependências transitivas relevantes.

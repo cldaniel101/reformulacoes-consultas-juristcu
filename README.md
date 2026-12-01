@@ -132,9 +132,16 @@ julgados por consulta.
 
 O pareamento estrutural de G2/G3 não autoriza, por si só, compartilhar
 julgamentos de relevância. A auditoria encontrou conjuntos julgados diferentes
-em todos os 50 pares candidatos. Antes da análise pareada, ainda preciso revisar
-a equivalência semântica e fundamentar o protocolo de qrels. Documentos não
-julgados não serão descritos como comprovadamente irrelevantes.
+em todos os 50 pares candidatos. A triagem semântica assistida de 01/12/2026
+classificou 37 pares como equivalentes e 13 como duvidosos; nenhum foi marcado
+como definitivamente não equivalente. Ainda preciso validar humanamente os
+pares e decidir o tratamento dos casos duvidosos antes da análise principal.
+
+O artigo informa que cada par G2/G3 foi derivado da mesma pergunta refinada e
+do mesmo documento entre os 50 mais acessados. Porém, os arquivos distribuídos
+não ligam as consultas ao `KEY` do documento de origem, de modo que essa
+igualdade não pode ser conferida por identificador. Documentos não julgados não
+serão descritos como comprovadamente irrelevantes.
 
 Consulte [`docs/dataset.md`](docs/dataset.md) para proveniência, integridade,
 resultados publicados e limitações de comparação.
@@ -213,7 +220,11 @@ modelo denso.
 - [x] Aprovar com Loula a mudança de tema e o direcionamento científico em IR.
 - [x] Baixar o JurisTCU, registrar revisão e inspecionar IDs e relevância.
 - [x] Gerar a tabela auditável dos 50 pares candidatos G2/G3.
-- [ ] Revisar semanticamente os 50 pares e fundamentar o uso de qrels fixos.
+- [x] Executar a triagem semântica assistida e comparar os qrels dos 50 pares.
+- [ ] Validar humanamente os 13 pares duvidosos e a aceitação dos demais.
+- [ ] Decidir se a ausência da ligação `consulta -> KEY` exige confirmação com
+  os autores do JurisTCU.
+- [ ] Fundamentar definitivamente o uso de qrels fixos.
 - [ ] Definir e registrar a geração e a revisão humana das reformulações.
 - [ ] Fixar versões das dependências, revisão do modelo e método dos intervalos
   bootstrap.

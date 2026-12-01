@@ -12,9 +12,11 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPOSITORY_ROOT / "src"))
 
 from robustez_recuperacao.query_pairing import (  # noqa: E402
+    attach_qrel_audit,
     build_candidate_pairs,
     merge_existing_reviews,
     read_existing_review,
+    read_qrels,
     read_queries,
     render_review_markdown,
     write_review_csv,
@@ -29,6 +31,16 @@ def parse_args() -> argparse.Namespace:
         "--query-file",
         type=Path,
         default=REPOSITORY_ROOT / "data" / "raw" / "query.csv",
+    )
+    parser.add_argument(
+        "--qrel-file",
+        type=Path,
+        default=REPOSITORY_ROOT / "data" / "raw" / "qrel.csv",
+    )
+    parser.add_argument(
+        "--review-file",
+        type=Path,
+        default=REPOSITORY_ROOT / "docs" / "pareamento-g2-g3-revisao.csv",
     )
     parser.add_argument(
         "--manifest",
@@ -55,7 +67,8 @@ def main() -> int:
     try:
         queries = read_queries(args.query_file)
         pairs = build_candidate_pairs(queries)
-        pairs = merge_existing_reviews(pairs, read_existing_review(args.csv_output))
+        pairs = merge_existing_reviews(pairs, read_existing_review(args.review_file))
+        pairs = attach_qrel_audit(pairs, read_qrels(args.qrel_file))
         manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
         revision = manifest.get("resolved_revision", "não registrada")
 

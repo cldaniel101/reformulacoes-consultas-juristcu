@@ -1,0 +1,51 @@
+NUMERO_PAR,ID_G2,ID_G3,REVISAO_SEMANTICA,OBSERVACOES,REVISOR,DATA_REVISAO
+1,51,101,EQUIVALENTE,Mesmo objeto e mesma modalidade solicitada para a concessão remunerada de uso de bens públicos.,Codex (triagem assistida),2026-12-01
+2,52,102,DUVIDOSO,G2 omite a condição material de a defesa já ter sido apresentada e pode abranger outros cenários de falecimento e citação.,Codex (triagem assistida),2026-12-01
+3,53,103,EQUIVALENTE,Mesma compatibilidade entre garantia contratual e exigência de patrimônio líquido mínimo.,Codex (triagem assistida),2026-12-01
+4,54,104,EQUIVALENTE,Mesma compatibilidade entre garantia de participação e patrimônio líquido mínimo.,Codex (triagem assistida),2026-12-01
+5,55,105,DUVIDOSO,G2 explicita multa enquanto G3 pergunta por consequências em sentido mais amplo; a forma curta pode restringir a intenção.,Codex (triagem assistida),2026-12-01
+6,56,106,EQUIVALENTE,Mesmo objeto e mesma adequação do pregão para uso de áreas comerciais em aeroportos.,Codex (triagem assistida),2026-12-01
+7,57,107,DUVIDOSO,G2 direciona a licitação enquanto G3 pergunta por todas as normas aplicáveis à cessão das áreas comerciais.,Codex (triagem assistida),2026-12-01
+8,58,108,EQUIVALENTE,Mesma exigência de comprovação de fornecimento anterior de bens pertinentes e compatíveis.,Codex (triagem assistida),2026-12-01
+9,59,109,EQUIVALENTE,Mesmo permissivo sobre extrapolar limites em alterações consensuais qualitativas de obras e serviços.,Codex (triagem assistida),2026-12-01
+10,60,110,EQUIVALENTE,Mesma responsabilidade do gestor sucessor diante da omissão de prestação de contas pelo antecessor.,Codex (triagem assistida),2026-12-01
+11,61,111,DUVIDOSO,G2 omite a contratação de serviços técnicos e o recorte de infraestrutura de iluminação pública; pode ser lido como modalidade da própria PPP.,Codex (triagem assistida),2026-12-01
+12,62,112,DUVIDOSO,G2 não explicita incompatibilidade nem a consequência procurada e pode representar apenas uma relação genérica entre objeto e contrato social.,Codex (triagem assistida),2026-12-01
+13,63,113,EQUIVALENTE,Mesma identificação do responsável pela gestão dos recursos do Fundo Municipal de Saúde.,Codex (triagem assistida),2026-12-01
+14,64,114,DUVIDOSO,G2 acrescenta fornecedores e pode sugerir uma fonte específica de orçamento; G3 pergunta pela obrigatoriedade geral da pesquisa de mercado.,Codex (triagem assistida),2026-12-01
+15,65,115,EQUIVALENTE,Mesma obrigatoriedade da pesquisa de preços correntes em licitações.,Codex (triagem assistida),2026-12-01
+16,66,116,EQUIVALENTE,Mesma verificação de vantajosidade na adesão à ata.,Codex (triagem assistida),2026-12-01
+17,67,117,EQUIVALENTE,Mesma possibilidade de compensação entre acréscimos e supressões contratuais.,Codex (triagem assistida),2026-12-01
+18,68,118,DUVIDOSO,G2 formula uma vedação geral enquanto G3 procura as condições em que o restabelecimento não configura compensação vedada.,Codex (triagem assistida),2026-12-01
+19,69,119,EQUIVALENTE,Mesma possibilidade de preferência ou indicação de marca na aquisição de cartuchos.,Codex (triagem assistida),2026-12-01
+20,70,120,EQUIVALENTE,Mesma competência fiscalizatória do TCU sobre recursos da União no SUS.,Codex (triagem assistida),2026-12-01
+21,71,121,DUVIDOSO,G2 omite a condição de impossibilidade de obter preços nos sistemas oficiais; pode buscar apenas a regra geral de preços referenciais.,Codex (triagem assistida),2026-12-01
+22,72,122,EQUIVALENTE,Mesma necessidade de ponderação entre técnica e preço.,Codex (triagem assistida),2026-12-01
+23,73,123,EQUIVALENTE,Mesmo efeito de pontuação desarrazoada sobre a competitividade em licitações de técnica e preço.,Codex (triagem assistida),2026-12-01
+24,74,124,EQUIVALENTE,Mesma possibilidade de prorrogação após o término da vigência do contrato administrativo.,Codex (triagem assistida),2026-12-01
+25,75,125,EQUIVALENTE,Mesma exigência de atestado de capacidade técnica em serviços advocatícios por conselho profissional.,Codex (triagem assistida),2026-12-01
+26,76,126,EQUIVALENTE,Mesma reposição de valores recebidos de boa-fé em razão de erro escusável de interpretação legal.,Codex (triagem assistida),2026-12-01
+27,77,127,EQUIVALENTE,Mesma possibilidade de aquisição direta diante de risco à saúde pela falta de produto ou serviço.,Codex (triagem assistida),2026-12-01
+28,78,128,DUVIDOSO,G2 não preserva o recorte de aquisição de medicamentos e pode abranger divulgação de preços em qualquer pregão.,Codex (triagem assistida),2026-12-01
+29,79,129,EQUIVALENTE,Mesma inexigibilidade na contratação de instrutores para treinamento ou aperfeiçoamento.,Codex (triagem assistida),2026-12-01
+30,80,130,EQUIVALENTE,Mesma distinção entre reajuste de preços e repactuação.,Codex (triagem assistida),2026-12-01
+31,81,131,DUVIDOSO,G2 omite a condição de a recomposição ocorrer após o reajuste contratual e expressa apenas uma relação genérica entre os institutos.,Codex (triagem assistida),2026-12-01
+32,82,132,EQUIVALENTE,Mesma possibilidade de retenção de pagamentos após perda da regularidade fiscal.,Codex (triagem assistida),2026-12-01
+33,83,133,EQUIVALENTE,Mesma irregularidade de despesas desnecessárias e anteriores à celebração do contrato.,Codex (triagem assistida),2026-12-01
+34,84,134,EQUIVALENTE,Mesmo efeito de vínculo trabalhista ou societário preexistente sobre a competitividade das licitantes.,Codex (triagem assistida),2026-12-01
+35,85,135,EQUIVALENTE,Mesma pontuação por profissionais no quadro permanente em licitação de técnica e preço.,Codex (triagem assistida),2026-12-01
+36,86,136,EQUIVALENTE,Mesma consequência de erro material sobre a desclassificação antecipada da proposta.,Codex (triagem assistida),2026-12-01
+37,87,137,EQUIVALENTE,Mesma possibilidade de incluir em diligência documento de habilitação relativo a condição preexistente.,Codex (triagem assistida),2026-12-01
+38,88,138,EQUIVALENTE,Mesma legalidade da exigência de quantitativos mínimos em obras ou serviços semelhantes.,Codex (triagem assistida),2026-12-01
+39,89,139,EQUIVALENTE,Mesma extensão da sanção de impedimento de licitar e contratar.,Codex (triagem assistida),2026-12-01
+40,90,140,DUVIDOSO,G2 registra apenas o tema da habilitação técnico-operacional e omite que a necessidade é identificar os documentos exigidos.,Codex (triagem assistida),2026-12-01
+41,91,141,DUVIDOSO,G2 é excessivamente genérica e omite autorizações e a finalidade do controle de adesão.,Codex (triagem assistida),2026-12-01
+42,92,142,EQUIVALENTE,Mesmas situações de apresentação de alvará de funcionamento na habilitação jurídica.,Codex (triagem assistida),2026-12-01
+43,93,143,EQUIVALENTE,Mesma possibilidade de acumular os cargos de secretário municipal e professor.,Codex (triagem assistida),2026-12-01
+44,94,144,EQUIVALENTE,Mesmo efeito da prescrição da pretensão punitiva sobre o julgamento das contas.,Codex (triagem assistida),2026-12-01
+45,95,145,EQUIVALENTE,Mesma validade do Banco de Preços em Saúde como referência para aquisição de medicamentos.,Codex (triagem assistida),2026-12-01
+46,96,146,EQUIVALENTE,Mesma possibilidade de incluir em alteração contratual serviços já previstos no edital.,Codex (triagem assistida),2026-12-01
+47,97,147,EQUIVALENTE,Mesmo afastamento da legalidade estrita em favor de outros princípios no procedimento licitatório.,Codex (triagem assistida),2026-12-01
+48,98,148,EQUIVALENTE,Mesmas fontes prioritárias para pesquisa de preços na renovação de serviços continuados.,Codex (triagem assistida),2026-12-01
+49,99,149,EQUIVALENTE,Mesma aceitação de cartas de exclusividade do fabricante em contratações de software.,Codex (triagem assistida),2026-12-01
+50,100,150,DUVIDOSO,G2 expressa apenas o tema amplo da assistência médica a servidores e omite a contratação de entidade e a regra geral procurada.,Codex (triagem assistida),2026-12-01

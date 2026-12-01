@@ -8,6 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from robustez_recuperacao.query_pairing import (  # noqa: E402
+    attach_qrel_audit,
     build_candidate_pairs,
     merge_existing_reviews,
 )
@@ -63,6 +64,32 @@ class QueryPairingTest(unittest.TestCase):
         self.assertEqual(merged[0]["TEXTO_G2"], "texto novo G2")
         self.assertEqual(merged[0]["REVISAO_SEMANTICA"], "DUVIDOSO")
         self.assertEqual(merged[0]["OBSERVACOES"], "Diferença de escopo.")
+
+    def test_attaches_qrel_correspondence_without_equating_absence_to_zero(self) -> None:
+        pairs = build_candidate_pairs(
+            queries=[
+                {"ID": "51", "TEXT": "termos", "SOURCE": "G2"},
+                {"ID": "101", "TEXT": "Uma pergunta?", "SOURCE": "G3"},
+            ],
+            g2_ids=[51],
+        )
+
+        audited = attach_qrel_audit(
+            pairs,
+            [
+                {"QUERY_ID": "51", "DOC_ID": "d1", "SCORE": "3"},
+                {"QUERY_ID": "51", "DOC_ID": "d2", "SCORE": "1"},
+                {"QUERY_ID": "101", "DOC_ID": "d1", "SCORE": "2"},
+                {"QUERY_ID": "101", "DOC_ID": "d3", "SCORE": "1"},
+            ],
+        )
+
+        self.assertEqual(audited[0]["QRELS_INTERSECAO"], "1")
+        self.assertEqual(audited[0]["QRELS_UNIAO"], "3")
+        self.assertEqual(audited[0]["NOTAS_DIFERENTES_INTERSECAO"], "1")
+        self.assertEqual(audited[0]["POSITIVOS_L1_INTERSECAO"], "1")
+        self.assertEqual(audited[0]["POSITIVOS_L1_UNIAO"], "3")
+        self.assertEqual(audited[0]["CONJUNTO_JULGADO_IGUAL"], "NAO")
 
 
 if __name__ == "__main__":

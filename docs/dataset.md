@@ -123,10 +123,23 @@ revisão da preservação da intenção.
 
 Nos qrels observados, **nenhum dos 50 pares candidatos possui o mesmo conjunto
 de 15 documentos julgados**. A interseção por par varia de 2 a 11 documentos,
-com média de 5,98. Nenhum par possui qrels idênticos quando as notas também são
-consideradas. Portanto, esta inspeção não autoriza copiar ou compartilhar qrels
-entre G2 e G3; ela evidencia a necessidade de definir e justificar o protocolo
-de relevância antes de calcular métricas pareadas.
+com média de 5,98; a união varia de 19 a 28, com média de 24,02. Entre os 299
+julgamentos compartilhados, 218 (72,91%) mantêm a mesma nota e 81 têm notas
+diferentes. Nenhum par possui qrels idênticos quando as notas também são
+consideradas. Com `SCORE >= 1`, nenhum par tem o mesmo conjunto de positivos;
+com `SCORE >= 2`, isso ocorre apenas nos pares 13, 17, 39 e 41.
+
+Essas contagens não autorizam copiar, mesclar ou compartilhar qrels entre G2 e
+G3. Um documento ausente do qrel de uma consulta é não julgado nessa consulta e
+não deve receber, por inferência, a nota zero observada ou não observada na
+outra formulação.
+
+O artigo descreve G2 e G3 como duas representações da mesma pergunta refinada
+para cada um dos 50 documentos mais acessados. Contudo, os arquivos publicados
+não contêm a ligação entre os IDs das consultas e o `KEY` do documento usado na
+geração. A origem comum é sustentada pelo procedimento publicado e pelo
+alinhamento das listas, mas a identidade do documento de origem não pode ser
+auditada por identificador com os CSVs atuais.
 
 ## Registro antes dos experimentos
 

@@ -118,6 +118,32 @@ preciso confirmar a equivalência das intenções e fundamentar o uso de uma
 referência fixa. Resultados com qrels próprios distintos não serão interpretados
 como efeito causado apenas pela reformulação.
 
+### Evidência de pareamento registrada em 01/12/2026
+
+Concluí uma triagem semântica assistida dos 50 pares candidatos. Ela classificou
+37 pares como `EQUIVALENTE`, 13 como `DUVIDOSO` e nenhum como
+`NAO_EQUIVALENTE`. Essa classificação é evidência preliminar: os casos
+duvidosos e a aceitação metodológica dos demais ainda dependem da minha
+validação humana. As justificativas par a par estão em
+[`pareamento-g2-g3.md`](pareamento-g2-g3.md).
+
+O procedimento publicado por Fernandes et al. (2026) sustenta que as versões
+G2 e G3 de cada necessidade vieram da mesma pergunta refinada e do mesmo
+`ENUNCIADO`. Os CSVs distribuídos, porém, não fornecem a ligação de cada
+consulta ao `KEY` do documento de origem. Portanto, ainda não tratei a igualdade
+do identificador documental como verificada par a par.
+
+A comparação dos qrels confirmou 15 julgamentos por consulta e encontrou, por
+par, de 2 a 11 documentos compartilhados, com média 5,98. Dos 299 julgamentos
+compartilhados, 218 mantêm a mesma nota e 81 têm notas diferentes. Nenhum par
+tem o mesmo conjunto completo de documentos julgados ou os mesmos qrels. Essas
+diferenças não serão interpretadas como irrelevância dos documentos ausentes.
+
+Ainda não decidi se preciso solicitar aos autores a tabela `consulta -> KEY`,
+se os 13 pares duvidosos serão excluídos ou analisados separadamente, nem se
+uma nova rodada de julgamentos sobre a união dos pools será necessária. Qualquer
+variante corrigida será registrada como nova formulação, sem sobrescrever G2.
+
 Escolhi `ENUNCIADO` para todos os métodos para manter a comparabilidade. O
 artigo do JurisTCU indexa `ENUNCIADO` e `EXCERTO` no BM25 de referência e apenas
 `ENUNCIADO` nos experimentos densos; portanto, meu futuro baseline não será
@@ -141,7 +167,12 @@ Esses diagnósticos são complementares e não mudam o objeto central da pesquis
 ## Pendências explícitas
 
 - [ ] Concluir a formalização administrativa da mudança de tema.
-- [ ] Concluir a revisão semântica dos 50 pares G2/G3 e registrar justificativas.
+- [x] Concluir a triagem semântica assistida dos 50 pares G2/G3 e registrar
+  justificativas e correspondência dos qrels.
+- [ ] Validar humanamente os 13 pares duvidosos e a aceitação dos 37 pares
+  classificados como equivalentes.
+- [ ] Decidir se devo obter dos autores a ligação `consulta -> KEY` dos
+  documentos usados para gerar G2/G3.
 - [ ] Fundamentar o uso de qrels fixos de G3 e a análise de sensibilidade com G2.
 - [ ] Definir geração, parâmetros, sementes e revisão humana das reformulações.
 - [ ] Fixar versões das bibliotecas e revisão do `multilingual-e5-base`.
