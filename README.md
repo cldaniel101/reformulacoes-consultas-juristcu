@@ -135,12 +135,15 @@ julgamentos de relevância. A auditoria encontrou conjuntos julgados diferentes
 em todos os 50 pares candidatos. A triagem semântica assistida de 01/12/2026
 classificou 37 pares como equivalentes e 13 como duvidosos; nenhum foi marcado
 como definitivamente não equivalente. Ainda preciso validar humanamente os
-pares e decidir o tratamento dos casos duvidosos antes da análise principal.
+pares antes da análise principal. Quando G2 oficial não for validada, gerarei
+uma variante curta de G3 com ID próprio; a amostra principal incluirá somente
+necessidades com todas as variantes validadas.
 
 O artigo informa que cada par G2/G3 foi derivado da mesma pergunta refinada e
 do mesmo documento entre os 50 mais acessados. Porém, os arquivos distribuídos
 não ligam as consultas ao `KEY` do documento de origem, de modo que essa
-igualdade não pode ser conferida por identificador. Documentos não julgados não
+igualdade não pode ser conferida por identificador. Não exigirei confirmação
+dos autores como pré-condição; registrarei a limitação. Documentos não julgados não
 serão descritos como comprovadamente irrelevantes.
 
 Consulte [`docs/dataset.md`](docs/dataset.md) para proveniência, integridade,
@@ -168,12 +171,22 @@ de cobertura. O [protocolo experimental](docs/protocolo-experimental.md) fixa
 As variantes planejadas são:
 
 1. **Original / pergunta completa (G3)** — consulta de referência.
-2. **Palavras-chave (G2)** — forma curta, após validação semântica do par.
+2. **Palavras-chave** — G2 oficial validada ou nova forma curta derivada de G3,
+   identificada separadamente.
 3. **Coloquial** — reformulação que conserva a necessidade informacional.
 4. **Ruído ortográfico** — perturbação controlada sem mudança de intenção.
 
 O desenho inicial considera 50 necessidades × 4 variantes × 3 métodos. Esse
-total é planejamento, não execução realizada.
+total é planejamento, não execução realizada; reportarei o N efetivo após
+validação humana.
+
+**Protocolo v0.4 (01/12/2026):** avaliação descritiva dos grupos com seus
+qrels oficiais; experimento principal com qrels G3 fixos por necessidade;
+avaliação cruzada G2/G3 no subconjunto de pares oficiais validados, mantendo
+cada referência fixa e os agregados separados. Judged@10 mede cobertura;
+Overlap@10 é diagnóstico complementar independente dos qrels. Não produzirei
+novos julgamentos jurídicos no escopo principal. A matriz, os contrastes e as
+ameaças à validade estão em [protocolo experimental](docs/protocolo-experimental.md).
 
 A diferença absoluta pareada contra G3 será o indicador principal dos efeitos
 de cada reformulação:
@@ -184,7 +197,7 @@ delta_M = M_reformulada - M_G3
 
 A variação relativa será complementar e calculada somente quando `M_G3 > 0`.
 Planejo intervalos bootstrap de 95%, com 10.000 reamostragens pareadas por
-necessidade e semente `42`; o método dos limites ainda precisa ser fixado.
+necessidade e semente `42`; usando intervalo percentil (2,5% e 97,5%).
 
 ## Organização do repositório
 
@@ -222,12 +235,13 @@ modelo denso.
 - [x] Gerar a tabela auditável dos 50 pares candidatos G2/G3.
 - [x] Executar a triagem semântica assistida e comparar os qrels dos 50 pares.
 - [ ] Validar humanamente os 13 pares duvidosos e a aceitação dos demais.
-- [ ] Decidir se a ausência da ligação `consulta -> KEY` exige confirmação com
-  os autores do JurisTCU.
-- [ ] Fundamentar definitivamente o uso de qrels fixos.
+- [x] Definir a ausência da ligação `consulta -> KEY` como limitação, sem exigir
+  confirmação dos autores.
+- [x] Fixar qrels G3, avaliação cruzada G2/G3 e cobertura, sem novos julgamentos.
+- [ ] Implementar e testar avaliação cruzada, Judged@10 e Overlap@10.
 - [ ] Definir e registrar a geração e a revisão humana das reformulações.
-- [ ] Fixar versões das dependências, revisão do modelo e método dos intervalos
-  bootstrap.
+- [x] Fixar método percentil dos intervalos bootstrap.
+- [ ] Fixar versões das dependências e revisão do modelo.
 - [ ] Implementar, junto com o piloto BM25, o registrador automático em
   `results/runs/`.
 - [ ] Implementar e avaliar o piloto BM25, se viável no TCC I.

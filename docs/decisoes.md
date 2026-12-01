@@ -86,15 +86,19 @@ trilhas de levantamento, e não como referências científicas, em
 
 ## Minhas decisões metodológicas atuais
 
-Estas escolhas vieram do protocolo preliminar v0.2 de 03/11/2026 e foram
-preservadas na atualização documental de 06/11/2026:
+Estas escolhas vieram do protocolo v0.2 de 03/11/2026, atualizado em
+06/11/2026 e consolidado quanto ao pareamento e qrels em 01/12/2026 (v0.4):
 
 | Aspecto | Minha decisão |
 | --- | --- |
 | Consulta de referência | G3 — pergunta completa |
 | Pareamento G2/G3 | Candidato `ID_G3 = ID_G2 + 50`, sujeito à revisão semântica dos 50 pares |
 | Qrels principais | Qrels de G3 fixos para todas as variantes da necessidade, somente após validar pareamento e intenção |
-| Qrels de sensibilidade | Qrels G2 também fixos, em análise separada; não misturar agregados G2/G3 |
+| Qrels de sensibilidade | Avaliação cruzada com G2/G3 fixos no subconjunto de pares oficiais semanticamente validados; não misturar agregados |
+| Documento de origem | Origem comum pretendida sustentada pelo artigo; KEY não verificável; não condicionar experimento à obtenção da tabela dos autores |
+| Pares não validados | Regenerar forma curta a partir de G3, identificada como derivada; excluir do principal completo se alguma variante não for validada |
+| Novos julgamentos | Fora do escopo principal; preservar qrels originais sem fusão de notas |
+| Estabilidade | Overlap@10 complementar, sem substituir efetividade |
 | Unidade e identificador | Um registro de `doc.csv`, identificado por `KEY`, sem *chunking* |
 | Texto indexado | Somente `ENUNCIADO` no experimento principal; excluir `EXCERTO` |
 | Pré-processamento | Remover HTML, interpretar entidades, normalizar Unicode NFC e espaços; preservar acentos, números, siglas e negações; sem correção ortográfica |
@@ -109,14 +113,15 @@ preservadas na atualização documental de 06/11/2026:
 | Não julgados | Ganho zero na avaliação principal, sem equipará-los conceitualmente a irrelevantes; reportar `Judged@10` e análise complementar restrita aos julgados |
 | Consultas sem positivos | Excluir das médias das métricas indefinidas, documentar e manter a mesma amostra entre métodos e variantes |
 | Comparação pareada | Diferença absoluta contra G3 como indicador principal; variação relativa secundária somente para referência positiva |
-| Incerteza | Bootstrap pareado de 95%, 10.000 reamostragens por necessidade e semente `42`; limites ainda a fixar |
+| Incerteza | Bootstrap pareado de 95%, 10.000 reamostragens por necessidade e semente `42`; intervalo percentil (2,5% e 97,5%) |
 | Métrica prioritária | nDCG@10, mantendo Recall@10 e MRR@10 como métricas centrais |
 
-Minha seleção de qrels de G3 é uma proposta metodológica condicionada. A
-auditoria mostrou conjuntos julgados diferentes entre G2 e G3; por isso, ainda
-preciso confirmar a equivalência das intenções e fundamentar o uso de uma
-referência fixa. Resultados com qrels próprios distintos não serão interpretados
-como efeito causado apenas pela reformulação.
+A seleção dos qrels fixos de G3 está definida metodologicamente em 01/12/2026,
+mas sua aplicação depende da validação semântica humana. Resultados com qrels
+próprios distintos não serão interpretados como efeito causado apenas pela
+reformulação. O [protocolo v0.4](protocolo-experimental.md) especifica a matriz
+cruzada 2 × 2, os contrastes e a interação, a avaliação descritiva separada,
+a cobertura e a análise condensada.
 
 ### Evidência de pareamento registrada em 01/12/2026
 
@@ -139,10 +144,15 @@ compartilhados, 218 mantêm a mesma nota e 81 têm notas diferentes. Nenhum par
 tem o mesmo conjunto completo de documentos julgados ou os mesmos qrels. Essas
 diferenças não serão interpretadas como irrelevância dos documentos ausentes.
 
-Ainda não decidi se preciso solicitar aos autores a tabela `consulta -> KEY`,
-se os 13 pares duvidosos serão excluídos ou analisados separadamente, nem se
-uma nova rodada de julgamentos sobre a união dos pools será necessária. Qualquer
-variante corrigida será registrada como nova formulação, sem sobrescrever G2.
+Decidi não condicionar a análise à tabela `consulta -> KEY` nem realizar
+novos julgamentos jurídicos no escopo principal. Revisarei todos os pares;
+quando G2 oficial não for validada, criarei uma variante curta de G3 com ID
+próprio, preservando G2 e seus qrels. Somente necessidades com as quatro
+variantes validadas entram na amostra principal completa. A sensibilidade
+com qrels G2 exige equivalência do par oficial. Registrarei revisor, data,
+justificativa e elegibilidade antes de observar resultados. A subseção
+**Validação do pareamento das consultas e ameaças à validade experimental**
+será incluída no TCC, com limitações de rastreabilidade, equivalência e pooling.
 
 Escolhi `ENUNCIADO` para todos os métodos para manter a comparabilidade. O
 artigo do JurisTCU indexa `ENUNCIADO` e `EXCERTO` no BM25 de referência e apenas
@@ -171,13 +181,13 @@ Esses diagnósticos são complementares e não mudam o objeto central da pesquis
   justificativas e correspondência dos qrels.
 - [ ] Validar humanamente os 13 pares duvidosos e a aceitação dos 37 pares
   classificados como equivalentes.
-- [ ] Decidir se devo obter dos autores a ligação `consulta -> KEY` dos
-  documentos usados para gerar G2/G3.
-- [ ] Fundamentar o uso de qrels fixos de G3 e a análise de sensibilidade com G2.
+- [x] Definir que a ligação `consulta -> KEY` não é pré-requisito; registrar limitação.
+- [x] Fundamentar qrels G3 fixos, avaliação cruzada e cobertura; não gerar novos qrels no escopo principal.
+- [ ] Implementar e testar avaliação cruzada, Judged@10 e Overlap@10.
 - [ ] Definir geração, parâmetros, sementes e revisão humana das reformulações.
 - [ ] Fixar versões das bibliotecas e revisão do `multilingual-e5-base`.
 - [ ] Testar tokenização, truncamento, busca exata, RRF e desempates.
-- [ ] Fixar o método de construção dos intervalos bootstrap de 95%.
+- [x] Fixar o método percentil dos intervalos bootstrap de 95%.
 - [ ] Implementar o registrador automático junto com o piloto BM25.
 - [ ] Aprofundar as duas trilhas bibliográficas indicadas por Loula.
 
@@ -193,6 +203,11 @@ executei avaliações comparativas.
 - **06/11/2026:** Loula aprovou a mudança para a pesquisa experimental em IR. A
   caracterização ativa passou a enfatizar impacto, efeitos e resultados diante
   de reformulações. Mantive as decisões técnicas válidas do protocolo v0.2.
+
+- **01/12/2026:** consolidei o protocolo v0.4: G3 fixo, análise cruzada G2/G3,
+  cobertura, política de variantes não validadas, limitação de origem e ausência
+  de novos julgamentos no escopo principal. A validação humana e a execução
+  permanecem pendentes.
 
 Este histórico preserva a evolução do projeto sem manter como atuais decisões
 que foram substituídas.

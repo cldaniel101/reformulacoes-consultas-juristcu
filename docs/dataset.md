@@ -145,8 +145,12 @@ auditada por identificador com os CSVs atuais.
 
 Antes dos experimentos, ainda é necessário registrar:
 
-- confirmação documental do pareamento G2/G3 e de seu protocolo de relevância;
-- tratamento adotado para documentos não julgados;
+- validação humana do pareamento e das variantes, com registro de elegibilidade;
+- aplicar o [protocolo v0.4](protocolo-experimental.md): qrels G3 fixos, sensibilidade
+  cruzada nos pares oficiais validados e cobertura; a falta do KEY de origem é
+  limitação registrada, não pré-requisito para iniciar;
+- manter os qrels originais, sem fusão ou novos julgamentos no escopo principal;
+  não julgados têm ganho zero operacional, mas não são irrelevantes comprovados;
 - qualquer divergência em relação ao cartão do dataset.
 
 O visualizador agregado do Hugging Face pode falhar porque os três CSVs têm

@@ -1,7 +1,7 @@
 # Protocolo experimental — planejamento
 
-**Versão:** preliminar 0.3, atualização documental de 06/11/2026 sobre a base
-técnica v0.2 de 03/11/2026.
+**Versão:** 0.4, decisões sobre pareamento e qrels consolidadas em 01/12/2026
+sobre a base técnica v0.3; validação humana e implementação pendentes.
 
 **Status:** Loula aprovou o tema e o direcionamento científico em Recuperação de
 Informação em 06/11/2026. As configurações deste protocolo são decisões
@@ -211,34 +211,98 @@ no conjunto principal de avaliação.
 
 ### Consultas e referência de relevância
 
-O experimento principal parte de 50 necessidades candidatas de G3:
+O experimento principal parte de 50 necessidades candidatas de G3. G3 é a
+âncora textual e de relevância, não uma verdade de referência exaustiva.
 
 | Variante | Origem | Papel |
 | --- | --- | --- |
-| Original | G3 | Pergunta completa de referência |
-| Palavras-chave | G2 | Forma curta pareada com G3 |
-| Coloquial | A produzir | Reformulação semanticamente equivalente |
-| Ruído ortográfico | A produzir | Perturbação controlada sem mudar a intenção |
+| Original | G3 oficial | Pergunta completa de referência |
+| Palavras-chave | G2 oficial validada ou nova variante derivada de G3 | Forma curta |
+| Coloquial | Derivada de G3 | Reformulação semanticamente equivalente |
+| Ruído ortográfico | Derivada de G3 | Perturbação controlada sem mudar a intenção |
 
-Somente pares G2/G3 validados semanticamente poderão entrar na comparação
-principal. Geração, parâmetros, sementes e revisão humana das novas variantes
-deverão ser registrados.
+### Validação do pareamento das consultas e ameaças à validade experimental
 
-No experimento principal, todas as variantes da mesma necessidade serão
-avaliadas contra os qrels da G3 correspondente. Os qrels originais não serão
-alterados: uma representação derivada ligará cada variante ao identificador da
-necessidade e aos qrels G3.
+Em 01/12/2026, defini o protocolo de qrels G3 fixos, avaliação cruzada e
+diagnóstico de cobertura. A decisão não certifica a equivalência dos pares.
+A regra de deslocamento de IDs e a descrição publicada sustentam o pareamento
+candidato; não exigirei obter a ligação consulta -> KEY dos autores como
+pré-condição. A ausência dessa ligação será explicitada como limitação; não
+afirmarei ter verificado a identidade documental individual.
 
-Como análise de sensibilidade, todas as variantes serão avaliadas novamente
-contra os qrels da G2 correspondente, também mantidos fixos dentro da
-necessidade. Resultados com qrels G2 e G3 serão apresentados separadamente;
-eles não serão misturados em um mesmo agregado. Essa análise também depende da
-validação semântica do par e não elimina a incompletude dos julgamentos.
+Revisarei humanamente os 50 pares e todas as variantes antes de consultar
+resultados de recuperação. O critério é preservar intenção, entidades,
+condições, exceções, escopo e polaridade. Os 37 equivalentes da triagem não
+estão automaticamente aceitos; os 13 duvidosos serão examinados individualmente.
+Para cada necessidade, se G2 oficial não puder ser validada, gerarei uma nova
+forma curta a partir de G3 e a revisarei com os mesmos critérios. A variante
+nova terá ID próprio e origem explícita, sem substituir o texto oficial nem
+herdar automaticamente os qrels de G2. Se não for possível validar todas as
+quatro formulações, excluirei a necessidade do conjunto principal completo e
+registrarei o motivo; reportarei o N efetivo e preservarei as consultas originais
+na análise descritiva. A meta de 50 necessidades não é uma garantia.
 
-Para referência contextual, métodos poderão ser avaliados separadamente em G2
-e G3 com os qrels próprios de cada consulta. Diferenças entre esses dois
-resultados não serão interpretadas como efeito da reformulação, pois a referência de
-relevância muda junto com a formulação.
+O registro final versionado deverá conter ID da necessidade (ID_G3), IDs G2/G3,
+ID e texto de cada variante, origem (oficial ou derivada), tipo, procedimento de
+geração (incluindo modelo/prompt/parâmetros/semente quando aplicável), status
+de revisão, revisor humano, data, justificativa e elegibilidade para cada
+análise. Preservarei a triagem assistida original separadamente. A revisão e
+o congelamento desse manifesto devem anteceder a comparação de desempenho;
+não haverá seleção baseada em notas ou rankings. As definições do gerador
+coloquial e ortográfico continuam tarefas de preparação, não validações já
+realizadas.
+
+**A — Avaliação descritiva do benchmark:** G1, G2 e G3 com seus qrels oficiais,
+separadamente. Não atribuir diferenças entre grupos exclusivamente à
+reformulação; a comparação com o artigo é contextual, dadas as configurações
+distintas.
+
+**B — Experimento principal:** para cada necessidade validada, todas as
+variantes serão avaliadas contra o mesmo mapa de julgamentos da G3
+correspondente. Não alterarei os CSVs originais, apenas associarei os IDs das
+variantes ao ID_G3. O contraste pareado contra G3 mantém o gabarito constante
+e mede a variação de efetividade em relação aos julgamentos disponíveis,
+não a relevância exaustiva do corpus.
+
+**C — Sensibilidade aos qrels:** somente nas necessidades cujo G2 oficial
+também foi validado semanticamente, avaliarei os mesmos rankings com os qrels
+G3 e G2 fixos, separadamente. Para o par original G2/G3, produzirei as quatro
+células abaixo por método, necessidade e métrica. Para coloquial, ruído e
+outras variantes validadas desse subconjunto, repetirei a comparação pareada
+com cada referência fixa; não atribuirei qrels G2 a uma necessidade cuja
+consulta G2 original não foi validada.
+
+| Ranking / referência | Qrels G3 | Qrels G2 |
+| --- | --- | --- |
+| G3 | A | B |
+| G2 oficial | C | D |
+
+Contrastes (para cada métrica M):
+
+- Efeito da reformulação sob qrels G3: C − A.
+- Efeito da reformulação sob qrels G2: D − B.
+- Efeito da troca do gabarito com ranking G3 fixo: B − A.
+- Efeito da troca do gabarito com ranking G2 fixo: D − C.
+- Interação: (D − B) − (C − A).
+- Comparação convencional: D − A = (C − A) + (D − C), ou, pelo outro
+  caminho, (B − A) + (D − B).
+
+A decomposição depende do caminho quando existe interação; não interpretarei
+a parcela do gabarito como efeito causal universal. Reportarei ambos os
+contrastes fixos e a interação, com os mesmos pares e métodos. Para comparar
+a sensibilidade com o principal, recalcularei também o resultado G3 no
+mesmo subconjunto elegível. Não misturarei agregados G2/G3 nem compararei
+amostras distintas como se fossem iguais.
+
+**Cobertura e limitações:** não produzirei novos julgamentos jurídicos no
+escopo principal, nem fundirei notas por máximo, mínimo ou média. Os pools
+originais e suas lacunas serão preservados. Judged@10 e análise de
+sensibilidade mostrarão a dependência dos resultados dos julgamentos
+disponíveis; não corrigem por si sós o viés de pooling. A comparação de
+rankings por Overlap@10 será complementar e não depende dos qrels. Identificar
+ameaças de validade de construto (equivalência), interna (cobertura e notas)
+e externa (domínio TCU, tamanho da amostra). Retomar esta subseção na redação
+do TCC.
 
 ### Métricas
 
@@ -247,7 +311,8 @@ relevância muda junto com a formulação.
 | nDCG@10 | Ganhos `0:0`, `1:1`, `2:3`, `3:7` e desconto logarítmico | Qualidade do ranking graduado |
 | Recall@10 | Relevante quando `SCORE >= 1` | Fração dos relevantes julgados recuperada no top-10 |
 | MRR@10 | Relevante quando `SCORE >= 1` | Recíproco da posição do primeiro relevante no top-10 |
-| Judged@10 | Proporção julgada no top-10 | Diagnóstico de cobertura dos julgamentos |
+| Judged@10 | Número de documentos julgados entre os primeiros 10 / 10, inclusive SCORE=0 | Diagnóstico de cobertura dos julgamentos |
+| Overlap@10 | Interseção dos IDs dos top-10 de G3 e da variante / 10 | Diagnóstico de estabilidade, independente dos qrels |
 
 O nDCG@10 usa ganho `2^SCORE - 1` e será a métrica prioritária na
 interpretação. Recall@10 e MRR@10 permanecem métricas centrais. O cálculo será
@@ -269,7 +334,7 @@ como recuperação dos relevantes **conhecidos**, não como recall exaustivo do
 corpus. A baixa cobertura dos qrels será tratada como limitação científica.
 Também será preparada uma análise complementar restrita aos documentos
 julgados, rotulada separadamente porque altera a avaliação e não elimina o viés
-de *pooling*. Sua implementação exata deverá ser fixada antes da execução.
+de *pooling*. Nessa análise, filtrarei os não julgados do ranking top-100, preservarei a ordem dos restantes e recalcularei as métricas nos primeiros 10 julgados, com o mesmo conjunto de positivos da referência. Reportarei quantos julgados restaram; não confundirei essa avaliação condensada com a avaliação top-10 original. Em rankings curtos, Judged@10 e Overlap@10 mantêm denominador 10; reportarei também o comprimento efetivo para tornar explícita a falta de resultados. Não introduzirei documentos artificiais para completar rankings.
 
 Para cada referência de qrels, consultas sem documentos com `SCORE >= 1` serão
 excluídas dos agregados das métricas indefinidas. Seus IDs e quantidades serão
@@ -299,9 +364,7 @@ variacao_relativa_percentual = 100 * delta_M / M_G3
 
 Por método e tipo de reformulação, serão reportadas a média das diferenças
 pareadas, medidas de dispersão e intervalos de confiança bootstrap de 95%, com
-10.000 reamostragens pareadas por necessidade informacional e semente `42`. O
-método de construção dos limites do intervalo deverá ser fixado antes da
-execução e não poderá ser escolhido após observar os resultados.
+10.000 reamostragens pareadas por necessidade informacional e semente `42`. Usarei o intervalo percentil (quantis 2,5% e 97,5%, interpolação linear) da média das diferenças reamostradas. Reamostrarei necessidades completas, preservando conjuntamente as variantes, métodos e referências comparadas. Para comparar métodos, calcularei a diferença entre seus deltas por necessidade. A mesma regra vale para os contrastes e interação da avaliação cruzada, na amostra elegível. Reportarei N, média, dispersão e intervalos, sem tratar consulta–método como unidade independente.
 
 ### Regras de validade experimental
 
@@ -350,7 +413,10 @@ Cada execução deverá produzir arquivos CSV ou JSON auditáveis com:
 - configuração completa e proveniência;
 - rankings top-100 com necessidade, variante, método, `KEY`, posição e *score*;
 - métricas por necessidade e seus agregados;
-- referência de qrels utilizada (`G3` principal ou `G2` sensibilidade);
+- referência de qrels utilizada, ID da consulta de origem e braço A/B/C; manter
+  G3 principal e G2 sensibilidade separados;
+- manifesto de variantes e amostras elegíveis; matriz cruzada, contrastes e
+  interação por necessidade, método e métrica; `Overlap@10` e comprimento do ranking;
 - consultas incluídas e excluídas, com motivo;
 - `Judged@10` e contagens de truncamento do Dense;
 - deltas pareados, dispersão e configuração do bootstrap.
@@ -371,7 +437,10 @@ volumosos permanecerão fora do Git conforme `.gitignore`.
   justificativas e a correspondência dos qrels.
 - [ ] Validar humanamente os 13 pares duvidosos e a aceitação dos 37 pares
   classificados como equivalentes.
-- [ ] Decidir se a ligação `consulta -> KEY` precisa ser obtida com os autores.
+- [x] Definir tratamento da ligação `consulta -> KEY`: limitação explícita, sem
+  exigir confirmação dos autores.
+- [x] Fixar qrels G3, sensibilidade cruzada, cobertura e ausência de novos julgamentos.
+- [ ] Implementar avaliação cruzada, Judged@10, Overlap@10 e testes de casos-limite.
 - [ ] Definir procedimento e registro de revisão humana das reformulações.
 - [ ] Fixar versões de Python, `rank-bm25`, `sentence-transformers`,
   `ir-measures` e dependências transitivas relevantes.
@@ -379,7 +448,7 @@ volumosos permanecerão fora do Git conforme `.gitignore`.
 - [ ] Testar a conversão HTML, NFC e a tokenização `\w+` em casos-limite.
 - [ ] Testar alinhamento `DOC_ID`/`KEY`, métricas, empates e truncamentos.
 - [ ] Implementar e testar o registrador automático de execuções junto com o piloto BM25.
-- [ ] Fixar o método de construção dos intervalos bootstrap de 95%.
+- [x] Fixar o método percentil dos intervalos bootstrap de 95%.
 - [ ] Produzir e revisar as variantes coloquial e com ruído ortográfico.
 
 ## Entrega mínima de piloto desejável

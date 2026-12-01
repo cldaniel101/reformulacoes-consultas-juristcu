@@ -79,13 +79,19 @@ Loula não deve ser apresentada como aprovação individual destes detalhes:
 - Resolver empates por `KEY` em ordem lexicográfica. Gerar rankings top-100 e
   avaliar top-10.
 - Na análise do impacto das reformulações, usar qrels G3 fixos entre as
-  variantes da necessidade validada; analisar separadamente qrels G2 também
-  fixos. Não misturar os dois agregados.
+  variantes da necessidade validada; avaliação cruzada com qrels G2 fixos
+  somente no subconjunto de pares oficiais validados. Não misturar agregados.
+- Não exigir tabela de origem `consulta -> KEY`, mas registrar a limitação.
+  Se G2 oficial não for validada, gerar variante curta derivada de G3 com ID
+  próprio, sem herdar qrels G2. Validar humanamente todas as variantes antes
+  da comparação; manter amostra principal completa e registrar exclusões.
+- Não produzir novos qrels no escopo principal nem fundir notas. Reportar
+  Judged@10, Overlap@10 e contrastes cruzados conforme protocolo v0.4.
 - Usar ganho `2^SCORE - 1` no nDCG@10 e `SCORE >= 1` em Recall@10 e MRR@10.
   A diferença absoluta pareada contra G3 é o indicador principal; a variação
   relativa é secundária e exige referência positiva.
 - Planejar bootstrap pareado de 95%, 10.000 reamostragens por necessidade e
-  semente `42`; o método dos limites do intervalo ainda deve ser fixado.
+  semente `42`; intervalo percentil (2,5% e 97,5%).
 - Não ajustar parâmetros com base no conjunto principal de avaliação.
 
 ## Práticas de engenharia

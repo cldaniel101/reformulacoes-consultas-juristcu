@@ -94,12 +94,12 @@ Essas diferenças são compatíveis com pools e julgamentos específicos de cada
 - `DUVIDOSO`: existe ambiguidade ou diferença potencial de especificidade que exige discussão antes de incluir o par no experimento.
 - `NAO_EQUIVALENTE`: há mudança material de intenção, escopo, condição ou objeto; o par não deve entrar como reformulação equivalente.
 
-A decisão sobre equivalência não valida automaticamente o compartilhamento de qrels. Os qrels de G2 e G3 continuam separados até que o protocolo de relevância seja fundamentado e validado.
+A decisão sobre equivalência não valida automaticamente o compartilhamento de qrels. Os qrels originais continuam separados. A avaliação com referência fixa só se aplica às variantes semanticamente validadas.
 
-## Pontos que exigem decisão metodológica
+## Decisões metodológicas consolidadas — 01/12/2026
 
-1. Decidir se a descrição do processo de geração e o alinhamento textual são evidência suficiente da origem comum ou se devo obter dos autores a tabela `consulta -> KEY` antes da análise principal.
-2. Validar humanamente os pares marcados como `DUVIDOSO` e decidir entre excluí-los, mantê-los em estrato separado ou criar uma nova variante corrigida. Alterar silenciosamente o texto G2 não é aceitável.
-3. Manter os qrels G3 fixos na análise principal e os qrels G2 fixos na sensibilidade, como já planejado, somente após aceitar o par semântico; não misturar os agregados.
-4. Decidir se a incompletude e a diferença dos pools justificam uma nova rodada de julgamento sobre a união dos documentos. A união automática de qrels não é válida, pois documentos ausentes são não julgados.
-5. Registrar quem fez a validação humana final, a data, o critério aplicado e qualquer divergência em relação a esta triagem assistida.
+1. Não exigir a tabela `consulta -> KEY` como pré-condição; registrar a impossibilidade de verificar a origem documental individual.
+2. Validar humanamente todos os pares antes de observar resultados. Quando G2 oficial não for validada, gerar e revisar uma nova forma curta de G3 com ID próprio. Preservar os originais; excluir do principal completo necessidades sem quatro variantes validadas.
+3. Usar qrels G3 fixos no principal e avaliação cruzada G2/G3 no subconjunto com par oficial validado, conforme [protocolo v0.4](protocolo-experimental.md). Reportar Judged@10 e Overlap@10 separadamente.
+4. Não gerar novos julgamentos jurídicos no escopo principal nem unir automaticamente notas dos qrels. Registrar a incompletude como ameaça à validade.
+5. Registrar revisor humano, data, critérios, justificativa, origem e elegibilidade das variantes em manifesto versionado separado da triagem assistida. A validação humana continua pendente.

@@ -15,9 +15,12 @@ JurisTCU, método/modelo, parâmetros, sementes, versões, revisão do modelo,
 definições de métricas, referência de qrels e arquivos de saída. Salvar rankings
 top-100 por consulta, método e variante, métricas individuais e agregadas,
 `Judged@10`, exclusões, truncamentos e configuração do bootstrap. Identificar
-se a execução usa qrels G3 (principal) ou G2 (sensibilidade), sem misturar os
-agregados, e rotular separadamente mudanças de limiar ou avaliação restrita aos
-documentos julgados.
+se a execução usa qrels oficiais próprios (descritiva), G3 fixos (principal)
+ou G2/G3 fixos (sensibilidade). Salvar o ID da referência, o manifesto de
+variantes, os subconjuntos elegíveis, a matriz cruzada 2 × 2, os contrastes e a
+interação, Judged@10, Overlap@10 e comprimento dos rankings. Não misturar
+agregados ou amostras; rotular separadamente mudanças de limiar e avaliação
+condensada aos julgados. Ver [protocolo v0.4](../docs/protocolo-experimental.md).
 
 Preferir tabelas pequenas auditáveis no Git; armazenar resultados volumosos,
 embeddings e índices em `results/runs/`, que é ignorada pelo Git.
