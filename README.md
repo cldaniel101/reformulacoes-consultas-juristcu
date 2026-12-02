@@ -345,7 +345,7 @@ python -m venv .venv
   `juristcu-reformulacoes-v2` (Braço B preliminar — `ORIGINAL_G3`, `CURTA`,
   `COLOQUIAL` e `RUIDO_ORTOGRAFICO`), gerar a tabela comparativa preliminar e
   o parágrafo inicial de interpretação para o TCC I.
-- [x] Expandir a base bibliográfica verificada (`references.bib` com 16
+- [x] Expandir a base bibliográfica verificada (`references.bib` com 29
   referências e `docs/bibliografia/referencias.md`).
 - [ ] No TCC II: executar análise estatística com bootstrap pareado (IC 95%),
   avaliação cruzada G2/G3 (46 pares / 37 concordantes), análise condensada aos

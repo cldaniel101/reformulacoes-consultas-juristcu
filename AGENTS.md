@@ -156,7 +156,7 @@ preliminar sobre as 200 formulações do snapshot congelado e liberado
 `RUIDO_ORTOGRAFICO`, com qrels G3 fixos; resultados preliminares em
 `docs/experimentos/variantes-v2-preliminar.md` e `results/`). A formalização
 administrativa da mudança de tema já foi enviada ao coordenador, e
-`references.bib` foi expandido para 16 referências verificadas. Ficam para o
+`references.bib` reúne 29 referências (16 anteriores e 13 acrescentadas em 02/12/2026). Ficam para o
 TCC II: análise estatística com bootstrap pareado (IC 95%), avaliação cruzada
 G2/G3 (46 pares / 37 concordantes), análise condensada aos julgados, gráficos
 definitivos e discussão científica aprofundada. Os CSVs em `data/validation/` e
