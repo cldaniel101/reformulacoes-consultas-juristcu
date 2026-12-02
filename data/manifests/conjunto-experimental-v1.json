@@ -125,7 +125,8 @@
   },
   "reproducibility": {
     "check_command": "python scripts/freeze_experimental_set.py --check",
-    "write_command": "python scripts/freeze_experimental_set.py --write"
+    "verifier": "scripts/freeze_experimental_set.py",
+    "write_policy": "O snapshot v1 é imutável e não é sobrescrito; mudanças exigem novo freeze_id e nova versão."
   },
   "schema_version": 1,
   "status": {

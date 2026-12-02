@@ -17,7 +17,8 @@ docs/
 ├── dados-e-consultas/                         # Benchmark JurisTCU, pareamento e variantes de consulta
 │   ├── dataset.md                             # Proveniência, integridade, qrels e números de Fernandes et al. (2026)
 │   ├── pareamento-g2-g3.md                    # Auditoria e revisão dos 50 pares G2/G3 (gerado por script)
-│   └── variantes-consultas.md                 # Protocolo de geração e revisão assistida de coloquiais e ruído
+│   ├── variantes-consultas.md                 # Protocolo de geração e revisão assistida de coloquiais e ruído
+│   └── congelamento-conjunto-experimental.md  # Snapshot v1, hashes, verificação e condição de liberação
 ├── experimentos/                              # Implementação dos métodos, execuções e análises
 │   └── baseline-bm25-e-avaliacao.md           # Baseline BM25, avaliação, consultas originais e conferência com o artigo
 ├── bibliografia/                              # Literatura científica e levantamentos
@@ -45,5 +46,5 @@ docs/
 1. [`../README.md`](../README.md) — visão geral do TCC, pergunta de pesquisa, objetivos e hipótese.
 2. [`metodologia/decisoes.md`](metodologia/decisoes.md) — estado atual, escolhas vigentes e pendências.
 3. [`metodologia/protocolo-experimental.md`](metodologia/protocolo-experimental.md) — especificação completa dos recuperadores, braços `A/B/C` e métricas.
-4. [`dados-e-consultas/dataset.md`](dados-e-consultas/dataset.md), [`dados-e-consultas/pareamento-g2-g3.md`](dados-e-consultas/pareamento-g2-g3.md) e [`dados-e-consultas/variantes-consultas.md`](dados-e-consultas/variantes-consultas.md) — dados, validação semântica e reformulações.
+4. [`dados-e-consultas/dataset.md`](dados-e-consultas/dataset.md), [`dados-e-consultas/pareamento-g2-g3.md`](dados-e-consultas/pareamento-g2-g3.md), [`dados-e-consultas/variantes-consultas.md`](dados-e-consultas/variantes-consultas.md) e [`dados-e-consultas/congelamento-conjunto-experimental.md`](dados-e-consultas/congelamento-conjunto-experimental.md) — dados, validação semântica, reformulações e identidade do snapshot congelado.
 5. [`experimentos/baseline-bm25-e-avaliacao.md`](experimentos/baseline-bm25-e-avaliacao.md) — implementação, execução nas consultas originais, primeira tabela de métricas e conferência com o artigo.

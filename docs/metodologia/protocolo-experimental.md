@@ -3,7 +3,9 @@
 **Versão:** 0.5, decisões sobre pareamento e qrels do v0.4 mantidas e protocolo
 de geração das variantes consolidado em 01/12/2026; validação humana da etapa
 curta concluída, variantes coloquiais e ortográficas geradas com revisão
-assistida e confirmação humana destas 100 variantes ainda pendente.
+assistida e preservadas no snapshot imutável
+`juristcu-reformulacoes-v1`; confirmação humana destas 100 variantes e
+liberação comparativa ainda pendentes.
 
 **Status:** Loula aprovou o tema e o direcionamento científico em Recuperação de
 Informação em 06/11/2026. As configurações deste protocolo são decisões
@@ -288,10 +290,12 @@ altera números, siglas, negações ou referências legais. As 100 variantes for
 classificadas como equivalentes em revisão semântica assistida e passaram pela
 validação estrutural automatizada. Essa revisão não é humana nem independente,
 pois o Codex auxiliou tanto a geração quanto a conferência. Minha confirmação
-humana permanece obrigatória antes do congelamento e da comparação de
-desempenho. Se não for possível validar todas as quatro formulações, excluirei
-a necessidade do conjunto principal completo, registrarei o motivo e reportarei
-o N efetivo. A meta de 50 necessidades no conjunto completo não é uma garantia.
+humana permanece obrigatória antes da liberação do conjunto para a comparação
+de desempenho. O snapshot `v1` preserva os textos submetidos à confirmação e
+não será sobrescrito. Se não for possível validar todas as quatro formulações,
+excluirei a necessidade do conjunto principal completo, registrarei o motivo e
+reportarei o N efetivo. A meta de 50 necessidades no conjunto completo não é
+uma garantia.
 
 O manifesto da etapa curta registra IDs G2/G3, ID e texto da forma curta,
 origem, status humano, revisor, data, referência de qrels e elegibilidade. O
@@ -299,10 +303,13 @@ registro final versionado deverá conter também ID da necessidade (ID_G3),
 ID e texto de cada variante, origem (oficial ou derivada), tipo, procedimento de
 geração (incluindo modelo/prompt/parâmetros/semente quando aplicável), status
 de revisão, revisor humano, data, justificativa e elegibilidade para cada
-análise. Preservarei a triagem assistida original separadamente. A revisão e
-o congelamento desse manifesto devem anteceder a comparação de desempenho;
-não haverá seleção baseada em notas ou rankings. O procedimento, as instruções,
-os metadados disponíveis e as limitações estão registrados em
+análise. Preservarei a triagem assistida original separadamente. A revisão
+humana e a liberação de um manifesto integralmente validado devem anteceder a
+comparação de desempenho; não haverá seleção baseada em notas ou rankings. A
+identidade do snapshot `v1`, já congelado, está registrada em
+[`../dados-e-consultas/congelamento-conjunto-experimental.md`](../dados-e-consultas/congelamento-conjunto-experimental.md).
+O procedimento, as instruções, os metadados disponíveis e as limitações estão
+registrados em
 [`../dados-e-consultas/variantes-consultas.md`](../dados-e-consultas/variantes-consultas.md). O arquivo
 [`data/validation/variantes-coloquiais-ruido-validacao-assistida.csv`](../../data/validation/variantes-coloquiais-ruido-validacao-assistida.csv) é um registro intermediário
 versionado, não o manifesto final congelado.
@@ -517,13 +524,16 @@ volumosos permanecerão fora do Git conforme `.gitignore`.
   três métodos.
 - [ ] Implementar avaliação cruzada, Judged@10, Overlap@10 e testes de casos-limite.
   Parcial (01/12/2026): `Judged@10` (denominador fixo 10) e `Overlap@10`
-  implementados com testes de casos-limite; avaliação cruzada pendente do
-  manifesto congelado.
+  implementados com testes de casos-limite; avaliação cruzada pendente da
+  liberação do manifesto integralmente validado.
 - [x] Definir e registrar o procedimento de geração e revisão assistida das
   variantes coloquiais e com ruído ortográfico.
 - [x] Produzir 50 variantes coloquiais e 50 com ruído; validar completude,
   alinhamento de IDs e alteração de um único token no braço ortográfico.
-- [ ] Confirmar humanamente as 100 variantes e congelar o manifesto completo.
+- [x] Congelar e verificar o snapshot `juristcu-reformulacoes-v1`, com corpus,
+  unidade de indexação, consultas, variantes, qrels e hashes.
+- [ ] Confirmar humanamente as 100 variantes e liberar um manifesto
+  integralmente validado para a comparação.
 - [ ] Fixar versões de Python, `rank-bm25`, `sentence-transformers`,
   `ir-measures` e dependências transitivas relevantes. Parcial: Python 3.11.9,
   `rank-bm25 0.2.2`, `ir-measures 0.4.3`, `pytrec-eval-terrier 0.5.11`,

@@ -2,8 +2,9 @@
 
 **Data:** 01/12/2026  
 **Procedimento:** `CODEX_PROTOCOLO_VARIANTES_V1`  
-**Status:** 100 variantes geradas e submetidas a revisão semântica assistida;
-confirmação humana pendente antes da comparação experimental.
+**Status:** 100 variantes geradas, submetidas a revisão semântica assistida e
+preservadas no snapshot imutável `juristcu-reformulacoes-v1`; confirmação
+humana e liberação para comparação experimental ainda pendentes.
 
 Este registro documenta uma etapa de preparação das consultas. Não relata
 recuperadores executados, métricas calculadas, resultados científicos nem
@@ -93,20 +94,23 @@ Essa classificação não é apresentada como revisão humana nem independente: 
 mesmo sistema auxiliou a geração e a revisão. O CSV usa
 `TIPO_REVISAO=ASSISTIDA_NAO_HUMANA`, `REVISOR=Codex` e
 `VALIDACAO_HUMANA=PENDENTE`. Assim, as 100 variantes estão aptas após a triagem
-assistida, mas as 50 necessidades continuam fora do conjunto principal
-congelado até minha confirmação humana, conforme a decisão metodológica já
-vigente. Não observarei rankings ou métricas para aceitar, editar ou excluir
-variantes nessa confirmação.
+assistida e seus textos estão congelados por hash, mas as 50 necessidades
+continuam fora do conjunto principal **liberado para comparação** até minha
+confirmação humana, conforme a decisão metodológica já vigente. Não observarei
+rankings ou métricas para aceitar, editar ou excluir variantes nessa
+confirmação.
 
-## Regras para a confirmação humana e o congelamento
+## Regras para a confirmação humana e a liberação
 
 Na confirmação humana, revisarei somente os textos e os seis critérios acima.
 Se uma variante for rejeitada, registrarei o motivo, criarei uma nova versão
 com ID distinto e repetirei a revisão antes de qualquer comparação de
 desempenho. Não sobrescreverei silenciosamente o texto rejeitado. Depois da
 confirmação, o manifesto completo deverá reunir G3, variante curta, coloquial e
-ruído, informar a amostra efetiva e ser congelado antes da execução dos
-retrievers.
+ruído e informar a amostra efetiva. O snapshot `v1` já preserva os textos
+submetidos à confirmação. Depois da confirmação, liberarei um manifesto
+integralmente validado antes da execução dos retrievers. Uma rejeição exigirá
+ID novo e novo snapshot, sem sobrescrever o `v1`.
 
 ## Limitações
 

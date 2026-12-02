@@ -143,8 +143,10 @@ etapa curta possui 50 necessidades elegíveis; a avaliação cruzada G2/G3 possu
 46 pares oficiais elegíveis, e 37 deles formam o subconjunto concordante entre
 as duas revisões. Em 01/12/2026, gerei também 50 variantes coloquiais e 50 com
 ruído ortográfico e concluí uma revisão semântica assistida das 100. A
-confirmação humana dessas variantes permanece pendente; por isso, o conjunto
-principal completo ainda não foi congelado.
+confirmação humana dessas variantes permanece pendente. Os textos e
+mapeamentos estão preservados no snapshot imutável
+`juristcu-reformulacoes-v1`, cuja integridade foi verificada em 02/12/2026, mas
+o conjunto ainda não está liberado para a comparação de desempenho.
 
 O artigo informa que cada par G2/G3 foi derivado da mesma pergunta refinada e
 do mesmo documento entre os 50 mais acessados. Porém, os arquivos distribuídos
@@ -201,8 +203,10 @@ total é planejamento, não execução realizada. A variante curta já foi valid
 para as 50 necessidades. As 100 variantes restantes já foram geradas e
 classificadas como equivalentes em revisão assistida, com uma perturbação em um
 único token por consulta no braço de ruído. Reportarei o N efetivo somente
-depois da confirmação humana e do congelamento do manifesto; não tratarei a
-revisão assistida como validação humana.
+depois da confirmação humana e da liberação de um manifesto integralmente
+validado; não tratarei a revisão assistida como validação humana. O
+[registro de congelamento](docs/dados-e-consultas/congelamento-conjunto-experimental.md)
+fixa a identidade do snapshot `v1`, seus hashes e sua condição de liberação.
 
 **Protocolo v0.5 (01/12/2026):** mantém a avaliação descritiva dos grupos com seus
 qrels oficiais; experimento principal com qrels G3 fixos por necessidade;
@@ -269,6 +273,7 @@ e [`results/`](results/README.md). Ainda preciso fixar a pilha do Dense
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m pytest -q
+.venv\Scripts\python scripts\freeze_experimental_set.py --check
 .venv\Scripts\python scripts\run_bm25_pilot.py
 .venv\Scripts\python scripts\run_bm25_originals.py
 ```
@@ -296,8 +301,10 @@ python -m venv .venv
   ortográfico.
 - [x] Gerar 50 variantes coloquiais e 50 com ruído e executar revisão
   semântica assistida e validação estrutural.
-- [ ] Confirmar humanamente as 100 variantes e congelar o manifesto completo
-  antes de observar rankings ou métricas.
+- [x] Congelar o snapshot `juristcu-reformulacoes-v1` com corpus, unidade de
+  indexação, consultas, variantes, qrels e hashes verificáveis.
+- [ ] Confirmar humanamente as 100 variantes e liberar um manifesto
+  integralmente validado antes de observar rankings ou métricas dessas variantes.
 - [x] Fixar método percentil dos intervalos bootstrap.
 - [ ] Fixar versões das dependências. Parcial: BM25 e avaliação fixados; falta
   a pilha do Dense.

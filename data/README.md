@@ -23,6 +23,19 @@ um manifesto local com hashes; ele não executa a inspeção metodológica dos C
 A auditoria estrutural pode ser repetida com
 `python scripts/inspect_juristcu.py`.
 
+O snapshot experimental versionado é identificado por
+`juristcu-reformulacoes-v1`. Depois do download, conferir hashes, contagens,
+alinhamento das consultas e qrels e correspondência das 200 formulações com:
+
+```text
+python scripts/freeze_experimental_set.py --check
+```
+
+O comando é somente leitura. O snapshot `v1` não deve ser sobrescrito;
+qualquer mudança exige uma nova versão e outro `freeze_id`. A especificação e
+o estado de liberação ficam em
+[`manifests/conjunto-experimental-v1.json`](manifests/conjunto-experimental-v1.json).
+
 Na revisão registrada em [`docs/dados-e-consultas/dataset.md`](../docs/dados-e-consultas/dataset.md), a inspeção
 local confirmou 16.045 documentos, 150 consultas e 2.250 julgamentos, com 15
 julgamentos por consulta. Essa cobertura limitada exige cautela na interpretação

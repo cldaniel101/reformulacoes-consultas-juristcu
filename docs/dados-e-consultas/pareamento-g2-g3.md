@@ -33,7 +33,7 @@ Entretanto, `query.csv`, `qrel.csv` e `doc.csv` não registram a ligação entre
 
 Os registros humanos permanecem separados da triagem assistida: [`pareamento-g2-g3-validacao-humana.csv`](../../data/validation/pareamento-g2-g3-validacao-humana.csv), [`pareamento-g2-g3-variantes-curtas-validacao-humana.csv`](../../data/validation/pareamento-g2-g3-variantes-curtas-validacao-humana.csv) e [`pareamento-g2-g3-elegibilidade-experimental.csv`](../../data/manifests/pareamento-g2-g3-elegibilidade-experimental.csv). O [histórico metodológico](../historico/historico-validacao-e-qrels.md) registra as decisões e limitações.
 
-As variantes coloquiais e com ruído ortográfico já foram geradas e passaram por revisão assistida. O conjunto principal completo continua pendente da confirmação humana dessas 100 variantes e do congelamento do manifesto.
+As variantes coloquiais e com ruído ortográfico já foram geradas, passaram por revisão assistida e foram preservadas no snapshot imutável `juristcu-reformulacoes-v1`. O conjunto principal completo continua pendente da confirmação humana dessas 100 variantes e da liberação de um manifesto integralmente validado.
 
 ## Correspondência dos julgamentos
 
