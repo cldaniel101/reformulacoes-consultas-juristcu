@@ -317,6 +317,8 @@ python -m venv .venv
   `MRR@10` e `Judged@10`.
 - [x] Conferir resultados do BM25 com Fernandes et al. (2026) e documentar as
   diferenças de indexação, pré-processamento, parâmetros e avaliação.
+- [x] Produzir a primeira tabela de métricas e um parágrafo de interpretação do
+  BM25 nas consultas originais.
 - [ ] No TCC II, evoluir para Dense, Hybrid e análise pareada dos resultados.
 - [ ] Aprofundar as duas trilhas bibliográficas encaminhadas por Loula.
 

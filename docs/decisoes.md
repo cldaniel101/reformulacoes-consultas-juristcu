@@ -450,6 +450,8 @@ Esses diagnósticos são complementares e não mudam o objeto central da pesquis
   `MRR@10` e `Judged@10` (`20261202T014811Z_bm25_originais_ecac93`).
 - [x] Conferir resultados do BM25 com Fernandes et al. (2026) e documentar
   diferenças de indexação, pré-processamento, parâmetros e métricas.
+- [x] Produzir a primeira tabela de métricas e um parágrafo coeso de
+  interpretação do BM25 nas consultas originais.
 - [ ] Aprofundar as duas trilhas bibliográficas indicadas por Loula.
 
 Obtive apenas as métricas descritivas do baseline BM25 nas consultas oficiais

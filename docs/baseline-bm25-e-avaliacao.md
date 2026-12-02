@@ -224,6 +224,52 @@ Métricas secundárias com limiar estrito `SCORE >= 2` (rotuladas separadamente,
   necessidade venha a ser excluída na confirmação humana pendente das 100
   variantes coloquiais/ruído, `M_G3` será reagregado sobre o `N` efetivo final.
 
+### Síntese pronta para o texto do TCC I (primeira tabela e parágrafo de interpretação)
+
+A subseção abaixo consolida, em formato pronto para incorporação ao texto de TCC
+I, a primeira tabela de métricas verificáveis e o parágrafo único de
+interpretação:
+
+| Grupo oficial (`query.csv`) | Papel no protocolo | N | `nDCG@10` média (± dp) | `Recall@10` média (± dp) | `MRR@10` média (± dp) | `Judged@10` média (± dp) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| **G1** (`ID` 1–50, palavras-chave reais) | Braço A — descritivo (qrels G1) | 50 | 0,3390 (± 0,2369) | 0,2421 (± 0,1725) | 0,6024 (± 0,3973) | 0,2940 (± 0,1994) |
+| **G2** (`ID` 51–100, palavras-chave sintéticas) | Braço A — descritivo (qrels G2) | 50 | 0,6738 (± 0,1508) | 0,4004 (± 0,1871) | 0,9667 (± 0,1347) | 0,4840 (± 0,2074) |
+| **G3** (`ID` 101–150, perguntas completas) | Braço A **e** âncora `ORIGINAL_G3` (qrels G3) | 50 | 0,6428 (± 0,1625) | 0,3855 (± 0,1976) | 0,9900 (± 0,0707) | 0,4360 (± 0,2174) |
+
+*Nota:* Execução `20261202T014811Z_bm25_originais_ecac93` (`BM25Okapi`,
+`k1 = 1,2`, `b = 0,75`, `epsilon = 0,25`, indexando exclusivamente `ENUNCIADO`
+limpo em `16.045` documentos; `0` consultas excluídas). `nDCG@10` calculado com
+ganho `2^SCORE - 1` e desconto `log2`; `Recall@10` e `MRR@10` com limiar binário
+`SCORE >= 1`; `Judged@10` mede a fração de documentos julgados no top-10
+(incluindo `SCORE = 0`), com denominador fixo `10`.
+
+> Na avaliação descritiva das consultas originais sob seus respectivos
+> julgamentos oficiais de relevância, o baseline BM25 indexado sobre `ENUNCIADO`
+> apresenta desempenho substancialmente superior nos grupos sintéticos `G2`
+> (`nDCG@10 = 0,6738`; `MRR@10 = 0,9667`) e `G3` (`nDCG@10 = 0,6428`;
+> `MRR@10 = 0,9900`, posicionando um documento relevante no topo em 49 das 50
+> consultas) em relação às consultas reais curtas de `G1` (`nDCG@10 = 0,3390`;
+> `MRR@10 = 0,6024`), reproduzindo o padrão estrutural relatado por Fernandes et
+> al. (2026), embora com magnitudes superiores às do baseline lexical publicado
+> (`nDCG@10` de `0,275`, `0,511` e `0,533`), pois o artigo indexou
+> `ENUNCIADO + EXCERTO` — diluindo enunciados médios de 47 palavras em excertos
+> de 660 palavras — enquanto meu protocolo restringe a indexação ao `ENUNCIADO`,
+> que corresponde tanto ao campo utilizado pelos modelos densos quanto ao único
+> texto avaliado na construção dos qrels. Observa-se, contudo, que a cobertura
+> média de julgamentos no top-10 é limitada (`Judged@10` entre `0,2940` em `G1`
+> e `0,4840` em `G2`, sendo `0,4360` em `G3`), de modo que mais da metade dos
+> documentos recuperados nas dez primeiras posições não possui julgamento e
+> recebe ganho operacional zero sem poder ser tratada como comprovadamente
+> irrelevante, o que também restringe os valores observados de `Recall@10`
+> (`0,2421` a `0,4004` sobre os relevantes conhecidos). Por fim, como `G2` e
+> `G3` possuem conjuntos distintos de documentos julgados nesta etapa
+> descritiva, a diferença numérica entre suas médias (`0,6738` contra `0,6428`
+> em `nDCG@10`, influenciada também pela permanência de termos interrogativos
+> sem remoção de *stopwords* nas perguntas longas de `G3`) não representa o
+> impacto isolado da reformulação de consultas; o grupo `G3` estabelece aqui a
+> âncora `ORIGINAL_G3` para as futuras comparações pareadas sob gabarito fixo
+> com Dense, Hybrid e as variantes semanticamente validadas.
+
 ## Conferência com o artigo original (Fernandes et al., 2026)
 
 Conferi diretamente o texto publicado na Springer (*Language Resources and

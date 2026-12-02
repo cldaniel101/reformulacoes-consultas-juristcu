@@ -537,6 +537,8 @@ volumosos permanecerão fora do Git conforme `.gitignore`.
 - [x] Executar o baseline BM25 nas 150 consultas originais oficiais (`G1`, `G2`
   e `G3` separadamente, incluindo a âncora `ORIGINAL_G3`), gerando top-100 e
   top-10 e calculando `nDCG@10`, `Recall@10`, `MRR@10` e `Judged@10`.
+- [x] Conferir resultados do BM25 com Fernandes et al. (2026) e consolidar a
+  primeira tabela de métricas e o parágrafo de interpretação para o TCC I.
 - [x] Fixar o método percentil dos intervalos bootstrap de 95%.
 
 ## Entrega mínima de piloto desejável

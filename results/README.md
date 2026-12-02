@@ -26,7 +26,8 @@ Geradas automaticamente por `python scripts/run_bm25_originals.py` na execução
 **Limites de leitura:** nenhuma média mistura `G1`, `G2` e `G3`; a diferença
 entre `G2` (qrels G2) e `G3` (qrels G3) pertence ao **Braço A descritivo** e não
 mede efeito causal isolado de reformulação; nenhuma das 100 variantes
-coloquiais/ruído foi executada. Análise completa em
+coloquiais/ruído foi executada. A primeira tabela formatada, o parágrafo único
+de interpretação para o TCC I e a análise completa estão em
 [`docs/baseline-bm25-e-avaliacao.md`](../docs/baseline-bm25-e-avaliacao.md).
 
 O [manifesto de elegibilidade da etapa curta](../docs/pareamento-g2-g3-elegibilidade-experimental.csv)
