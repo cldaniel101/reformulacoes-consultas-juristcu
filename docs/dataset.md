@@ -151,7 +151,7 @@ Antes dos experimentos, ainda é necessário registrar:
   pares oficiais elegíveis para avaliação cruzada e 37 no subconjunto
   concordante, conforme o
   [histórico de validação e qrels](historico-validacao-e-qrels.md);
-- aplicar o [protocolo v0.4](protocolo-experimental.md): qrels G3 fixos, sensibilidade
+- aplicar o [protocolo v0.5](protocolo-experimental.md): qrels G3 fixos, sensibilidade
   cruzada nos pares oficiais validados e cobertura; a falta do KEY de origem é
   limitação registrada, não pré-requisito para iniciar;
 - manter os qrels originais, sem fusão ou novos julgamentos no escopo principal;

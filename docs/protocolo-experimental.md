@@ -1,8 +1,9 @@
 # Protocolo experimental — planejamento
 
-**Versão:** 0.4, decisões sobre pareamento e qrels consolidadas em 01/12/2026
-sobre a base técnica v0.3; validação humana da etapa curta concluída e
-implementação pendente.
+**Versão:** 0.5, decisões sobre pareamento e qrels do v0.4 mantidas e protocolo
+de geração das variantes consolidado em 01/12/2026; validação humana da etapa
+curta concluída, variantes coloquiais e ortográficas geradas com revisão
+assistida e confirmação humana destas 100 variantes ainda pendente.
 
 **Status:** Loula aprovou o tema e o direcionamento científico em Recuperação de
 Informação em 06/11/2026. As configurações deste protocolo são decisões
@@ -269,10 +270,21 @@ quatro como duvidosas. Para cada uma dessas quatro necessidades, criei uma nova
 forma curta a partir de G3 e a revisei com os mesmos critérios. Cada variante
 nova tem ID próprio e origem explícita, sem substituir o texto oficial nem
 herdar os qrels de G2. Todas as 50 necessidades possuem agora uma forma curta
-validada. A revisão das variantes coloquiais e com ruído ortográfico permanece
-pendente; se não for possível validar todas as quatro formulações, excluirei a
-necessidade do conjunto principal completo, registrarei o motivo e reportarei o
-N efetivo. A meta de 50 necessidades no conjunto completo não é uma garantia.
+validada.
+
+Em 01/12/2026, produzi 50 variantes coloquiais e 50 variantes com ruído
+ortográfico derivadas de G3, sem consultar qrels, rankings ou métricas. A forma
+coloquial preserva intenção, entidades, condições, exceções, escopo e
+polaridade. O ruído modifica exatamente um token de G3 por meio de deleção,
+transposição adjacente, remoção de diacrítico ou duplicação de caractere; não
+altera números, siglas, negações ou referências legais. As 100 variantes foram
+classificadas como equivalentes em revisão semântica assistida e passaram pela
+validação estrutural automatizada. Essa revisão não é humana nem independente,
+pois o Codex auxiliou tanto a geração quanto a conferência. Minha confirmação
+humana permanece obrigatória antes do congelamento e da comparação de
+desempenho. Se não for possível validar todas as quatro formulações, excluirei
+a necessidade do conjunto principal completo, registrarei o motivo e reportarei
+o N efetivo. A meta de 50 necessidades no conjunto completo não é uma garantia.
 
 O manifesto da etapa curta registra IDs G2/G3, ID e texto da forma curta,
 origem, status humano, revisor, data, referência de qrels e elegibilidade. O
@@ -282,9 +294,11 @@ geração (incluindo modelo/prompt/parâmetros/semente quando aplicável), statu
 de revisão, revisor humano, data, justificativa e elegibilidade para cada
 análise. Preservarei a triagem assistida original separadamente. A revisão e
 o congelamento desse manifesto devem anteceder a comparação de desempenho;
-não haverá seleção baseada em notas ou rankings. As definições do gerador
-coloquial e ortográfico continuam tarefas de preparação, não validações já
-realizadas.
+não haverá seleção baseada em notas ou rankings. O procedimento, as instruções,
+os metadados disponíveis e as limitações estão registrados em
+[`variantes-consultas.md`](variantes-consultas.md). O arquivo
+`variantes-coloquiais-ruido-validacao-assistida.csv` é um registro intermediário
+versionado, não o manifesto final congelado.
 
 **A — Avaliação descritiva do benchmark:** G1, G2 e G3 com seus qrels oficiais,
 separadamente. Não atribuir diferenças entre grupos exclusivamente à
@@ -481,8 +495,11 @@ volumosos permanecerão fora do Git conforme `.gitignore`.
   `KEY`, somente `ENUNCIADO`, sem *chunking* e com entrada textual comum aos
   três métodos.
 - [ ] Implementar avaliação cruzada, Judged@10, Overlap@10 e testes de casos-limite.
-- [ ] Definir procedimento e registro de revisão humana das variantes
-  coloquiais e com ruído ortográfico.
+- [x] Definir e registrar o procedimento de geração e revisão assistida das
+  variantes coloquiais e com ruído ortográfico.
+- [x] Produzir 50 variantes coloquiais e 50 com ruído; validar completude,
+  alinhamento de IDs e alteração de um único token no braço ortográfico.
+- [ ] Confirmar humanamente as 100 variantes e congelar o manifesto completo.
 - [ ] Fixar versões de Python, `rank-bm25`, `sentence-transformers`,
   `ir-measures` e dependências transitivas relevantes.
 - [x] Fixar a revisão inicial do modelo `intfloat/multilingual-e5-base`.
@@ -490,7 +507,6 @@ volumosos permanecerão fora do Git conforme `.gitignore`.
 - [ ] Testar alinhamento `DOC_ID`/`KEY`, métricas, empates e truncamentos.
 - [ ] Implementar e testar o registrador automático de execuções junto com o piloto BM25.
 - [x] Fixar o método percentil dos intervalos bootstrap de 95%.
-- [ ] Produzir e revisar as variantes coloquial e com ruído ortográfico.
 
 ## Entrega mínima de piloto desejável
 

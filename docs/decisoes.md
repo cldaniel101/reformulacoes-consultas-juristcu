@@ -87,7 +87,8 @@ trilhas de levantamento, e não como referências científicas, em
 ## Minhas decisões metodológicas atuais
 
 Estas escolhas vieram do protocolo v0.2 de 03/11/2026, atualizado em
-06/11/2026 e consolidado quanto ao pareamento e qrels em 01/12/2026 (v0.4):
+06/11/2026, consolidado quanto ao pareamento e qrels no v0.4 e atualizado com
+o protocolo de variantes no v0.5, ambos em 01/12/2026:
 
 | Aspecto | Minha decisão |
 | --- | --- |
@@ -97,6 +98,9 @@ Estas escolhas vieram do protocolo v0.2 de 03/11/2026, atualizado em
 | Qrels de sensibilidade | Avaliação cruzada com G2/G3 fixos nos 46 pares oficiais aceitos; não misturar agregados |
 | Documento de origem | Origem comum pretendida sustentada pelo artigo; KEY não verificável; não condicionar experimento à obtenção da tabela dos autores |
 | Pares não validados | Usar as quatro formas curtas derivadas de G3 já validadas, com IDs próprios; excluir do principal completo se alguma das demais variantes não for validada |
+| Variante coloquial | Uma paráfrase derivada de cada G3, em registro cotidiano, sem omitir intenção, entidades, condições, exceções, escopo ou polaridade |
+| Ruído ortográfico | Uma única perturbação em um token de cada G3; deleção, transposição adjacente, remoção de diacrítico ou duplicação; preservar números, siglas, negações e referências legais |
+| Revisão das 100 variantes | Revisão semântica assistida e validação estrutural concluídas; confirmação humana continua obrigatória antes do congelamento e da comparação |
 | Novos julgamentos | Fora do escopo principal; preservar qrels originais sem fusão de notas |
 | Estabilidade | Overlap@10 complementar, sem substituir efetividade |
 | Unidade e identificador | Um registro de `doc.csv`, identificado por `KEY`, sem *chunking* |
@@ -123,9 +127,35 @@ Minha revisão semântica humana da etapa curta foi concluída antes da observa�
 de resultados: 46 G2 oficiais foram aceitas e quatro formas curtas derivadas de
 G3 foram validadas para substituir as G2 mantidas como duvidosas. Resultados
 com qrels próprios distintos não serão interpretados como efeito causado apenas
-pela reformulação. O [protocolo v0.4](protocolo-experimental.md) especifica a
+pela reformulação. O [protocolo v0.5](protocolo-experimental.md) especifica a
 matriz cruzada 2 × 2, os contrastes e a interação, a avaliação descritiva
 separada, a cobertura e a análise condensada.
+
+### Geração e revisão assistida das variantes — 01/12/2026
+
+Gerei 50 variantes coloquiais e 50 com ruído ortográfico a partir das consultas
+G3, sem observar resultados de recuperação. Para as coloquiais, mantive os seis
+critérios usados na revisão dos pares: intenção, entidades, condições,
+exceções, escopo e polaridade. Para o ruído, decidi alterar exatamente um token
+por consulta, mantendo todo o restante idêntico a G3. Essa intensidade única
+isola melhor a perturbação e reduz o risco de mudar a necessidade, embora não
+represente a frequência natural de erros de usuários.
+
+Usei o Codex baseado em GPT-5. O identificador exato da revisão do modelo e os
+parâmetros de amostragem não foram expostos pela interface; não configurei
+semente. Registrei essas ausências em vez de inventar metadados. O procedimento,
+as instruções e as contagens estão em
+[`variantes-consultas.md`](variantes-consultas.md), e os textos e checklists em
+[`variantes-coloquiais-ruido-validacao-assistida.csv`](variantes-coloquiais-ruido-validacao-assistida.csv).
+
+As 100 variantes foram classificadas como equivalentes em revisão assistida.
+Também implementei uma verificação que exige 50 registros de cada tipo, IDs
+únicos, alinhamento com G3 e alteração de exatamente um token em cada variante
+ortográfica. Não apresento essa etapa como validação humana: o mesmo sistema
+auxiliou a geração e a revisão. A confirmação humana e o congelamento do
+manifesto completo permanecem pendentes e deverão ocorrer antes da observação
+de rankings ou métricas. Esta preparação não é execução experimental nem
+resultado científico.
 
 ### Evidência de pareamento registrada em 01/12/2026
 
@@ -238,8 +268,10 @@ Esses diagnósticos são complementares e não mudam o objeto central da pesquis
 - [x] Definir e auditar a unidade de indexação, o campo textual comum e a
   unidade documental de relevância.
 - [ ] Implementar e testar avaliação cruzada, Judged@10 e Overlap@10.
-- [ ] Definir geração, parâmetros, sementes e revisão humana das variantes
-  coloquiais e com ruído ortográfico.
+- [x] Definir e registrar geração, metadados disponíveis e revisão assistida
+  das variantes coloquiais e com ruído ortográfico.
+- [x] Gerar 50 variantes coloquiais e 50 com ruído e validar sua estrutura.
+- [ ] Confirmar humanamente as 100 variantes e congelar o manifesto completo.
 - [ ] Fixar versões das bibliotecas; a revisão inicial do
   `multilingual-e5-base` foi fixada em
   `d128750597153bb5987e10b1c3493a34e5a4502a`.
@@ -265,8 +297,11 @@ executei avaliações comparativas.
   cobertura, política de variantes não validadas, limitação de origem e ausência
   de novos julgamentos no escopo principal. Também concluí a revisão humana dos
   50 pares, validei quatro variantes curtas derivadas e defini as amostras
-  elegíveis 50/46/37. As variantes coloquiais e ortográficas, a implementação e
-  a execução permanecem pendentes.
+  elegíveis 50/46/37.
+- **01/12/2026 — v0.5:** gerei as 50 variantes coloquiais e as 50 com ruído,
+  concluí a revisão semântica assistida e a validação estrutural e documentei o
+  procedimento. A confirmação humana, o manifesto final, a implementação e a
+  execução permanecem pendentes.
 
 Este histórico preserva a evolução do projeto sem manter como atuais decisões
 que foram substituídas.

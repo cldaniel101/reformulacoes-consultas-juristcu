@@ -139,8 +139,10 @@ como definitivamente não equivalente. Minha revisão humana posterior aceitou
 criei e validei variantes curtas derivadas de G3, com IDs próprios. Assim, a
 etapa curta possui 50 necessidades elegíveis; a avaliação cruzada G2/G3 possui
 46 pares oficiais elegíveis, e 37 deles formam o subconjunto concordante entre
-as duas revisões. O conjunto principal completo ainda depende das variantes
-coloquiais e com ruído ortográfico.
+as duas revisões. Em 01/12/2026, gerei também 50 variantes coloquiais e 50 com
+ruído ortográfico e concluí uma revisão semântica assistida das 100. A
+confirmação humana dessas variantes permanece pendente; por isso, o conjunto
+principal completo ainda não foi congelado.
 
 O artigo informa que cada par G2/G3 foi derivado da mesma pergunta refinada e
 do mesmo documento entre os 50 mais acessados. Porém, os arquivos distribuídos
@@ -194,16 +196,21 @@ As variantes planejadas são:
 
 O desenho inicial considera 50 necessidades × 4 variantes × 3 métodos. Esse
 total é planejamento, não execução realizada. A variante curta já foi validada
-para as 50 necessidades; reportarei o N efetivo do conjunto completo depois de
-gerar e revisar as variantes coloquiais e com ruído ortográfico.
+para as 50 necessidades. As 100 variantes restantes já foram geradas e
+classificadas como equivalentes em revisão assistida, com uma perturbação em um
+único token por consulta no braço de ruído. Reportarei o N efetivo somente
+depois da confirmação humana e do congelamento do manifesto; não tratarei a
+revisão assistida como validação humana.
 
-**Protocolo v0.4 (01/12/2026):** avaliação descritiva dos grupos com seus
+**Protocolo v0.5 (01/12/2026):** mantém a avaliação descritiva dos grupos com seus
 qrels oficiais; experimento principal com qrels G3 fixos por necessidade;
 avaliação cruzada G2/G3 no subconjunto de pares oficiais validados, mantendo
 cada referência fixa e os agregados separados. Judged@10 mede cobertura;
 Overlap@10 é diagnóstico complementar independente dos qrels. Não produzirei
 novos julgamentos jurídicos no escopo principal. A matriz, os contrastes e as
-ameaças à validade estão em [protocolo experimental](docs/protocolo-experimental.md).
+ameaças à validade estão em [protocolo experimental](docs/protocolo-experimental.md),
+e a geração das novas consultas está em
+[geração e revisão das variantes](docs/variantes-consultas.md).
 
 A diferença absoluta pareada contra G3 será o indicador principal dos efeitos
 de cada reformulação:
@@ -231,6 +238,8 @@ necessidade e semente `42`; usando intervalo percentil (2,5% e 97,5%).
 │   ├── pareamento-g2-g3-validacao-humana.csv  # Revisão humana dos 50 pares
 │   ├── pareamento-g2-g3-variantes-curtas-validacao-humana.csv
 │   ├── pareamento-g2-g3-elegibilidade-experimental.csv
+│   ├── variantes-consultas.md       # Protocolo das variantes coloquial/ruído
+│   ├── variantes-coloquiais-ruido-validacao-assistida.csv
 │   ├── protocolo-experimental.md  # Planejamento metodológico e verificações
 │   └── referencias.md             # Referências comentadas e trilhas de busca
 ├── data/
@@ -266,8 +275,12 @@ modelo denso.
   `ENUNCIADO`, sem *chunking* e com a mesma string limpa para BM25, Dense e
   Hybrid.
 - [ ] Implementar e testar avaliação cruzada, Judged@10 e Overlap@10.
-- [ ] Definir e registrar a geração e a revisão humana das variantes coloquiais
-  e com ruído ortográfico.
+- [x] Definir e registrar a geração das variantes coloquiais e com ruído
+  ortográfico.
+- [x] Gerar 50 variantes coloquiais e 50 com ruído e executar revisão
+  semântica assistida e validação estrutural.
+- [ ] Confirmar humanamente as 100 variantes e congelar o manifesto completo
+  antes de observar rankings ou métricas.
 - [x] Fixar método percentil dos intervalos bootstrap.
 - [ ] Fixar versões das dependências; a revisão inicial do modelo já foi fixada.
 - [x] Fixar a revisão inicial do `intfloat/multilingual-e5-base`.

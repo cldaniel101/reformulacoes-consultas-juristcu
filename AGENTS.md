@@ -124,7 +124,8 @@ pares G2/G3 foi concluída: 46 G2 oficiais foram aceitas, quatro permaneceram
 duvidosas e receberam variantes curtas derivadas de G3, também validadas. A
 etapa curta tem 50 necessidades elegíveis, a avaliação cruzada tem 46 pares e o
 subconjunto concordante tem 37. Os CSVs em `docs/` são registros de auditoria e
-devem ser preservados. Ainda faltam definir, gerar e validar as 50 variantes
-coloquiais e as 50 com ruído ortográfico e congelar o manifesto final. A
-prioridade acadêmica imediata também inclui formalizar administrativamente a
-mudança de tema. O piloto BM25 é desejável, não obrigatório no TCC I.
+devem ser preservados. Ainda faltam confirmar humanamente as 50 variantes
+coloquiais e as 50 com ruído ortográfico, já geradas e revisadas de forma
+assistida, e congelar o manifesto final. A prioridade acadêmica imediata também
+inclui formalizar administrativamente a mudança de tema. O piloto BM25 é
+desejável, não obrigatório no TCC I.
