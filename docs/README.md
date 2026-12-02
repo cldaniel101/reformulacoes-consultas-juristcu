@@ -23,7 +23,8 @@ docs/
 ├── experimentos/                              # Implementação dos métodos, execuções e análises
 │   ├── baseline-bm25-e-avaliacao.md           # Baseline BM25, avaliação, consultas originais e conferência com o artigo
 │   ├── dense-e5-e-avaliacao.md                # Retriever Dense (multilingual-e5-base), truncamentos e consultas originais
-│   └── hybrid-rrf-e-avaliacao.md              # Retriever Hybrid (RRF k=60), estratégia de combinação e consultas originais
+│   ├── hybrid-rrf-e-avaliacao.md              # Retriever Hybrid (RRF k=60), estratégia de combinação e consultas originais
+│   └── validacao-dense-e-hybrid.md            # Validação técnica independente de rankings e compatibilidade com a avaliação
 ├── bibliografia/                              # Literatura científica e levantamentos
 │   └── referencias.md                         # Referências comentadas e trilhas de busca (BibTeX na raiz)
 └── historico/                                 # Registros consolidados e notas operacionais arquivadas

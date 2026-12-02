@@ -81,6 +81,16 @@ A estratégia de combinação, decisões de implementação e leitura comparativ
 descritiva dos três métodos estão em
 [`docs/experimentos/hybrid-rrf-e-avaliacao.md`](../docs/experimentos/hybrid-rrf-e-avaliacao.md).
 
+## Relatório versionado de validação técnica — Dense e Hybrid
+
+- [`validacao_dense_hybrid_resumo.json`](validacao_dense_hybrid_resumo.json) —
+  gerado por `python scripts/validate_dense_hybrid.py`; registra a conferência
+  independente de integridade SHA-256 dos artefatos de BM25/Dense/Hybrid,
+  invariantes dos rankings top-100/top-10, recálculo independente de Dense e
+  Hybrid RRF (150/150 exatas) e compatibilidade com o pipeline de avaliação
+  (`max_abs_diff = 0,0` em 1.800 valores `@10`). Ver
+  [`docs/experimentos/validacao-dense-e-hybrid.md`](../docs/experimentos/validacao-dense-e-hybrid.md).
+
 O [manifesto de elegibilidade da etapa curta](../data/manifests/pareamento-g2-g3-elegibilidade-experimental.csv)
 registra 50 necessidades elegíveis, 46 pares oficiais elegíveis para a
 avaliação cruzada e 37 pares no subconjunto concordante. Essas contagens são de

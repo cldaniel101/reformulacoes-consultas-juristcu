@@ -541,6 +541,34 @@ semântico dos qrels), **não concluo superioridade entre métodos** antes da
 análise condensada aos julgados e dos intervalos bootstrap. A hipótese comparativa
 sobre reformulações **continua não testada**.
 
+### Validação técnica independente de Dense e Hybrid — 02/12/2026
+
+**Status:** **validação técnica aprovada** (`scripts/validate_dense_hybrid.py`,
+relatório em [`results/validacao_dense_hybrid_resumo.json`](../../results/validacao_dense_hybrid_resumo.json)
+e registro em [`../experimentos/validacao-dense-e-hybrid.md`](../experimentos/validacao-dense-e-hybrid.md)).
+Não é resultado científico comparativo sobre reformulações.
+
+Conferi de forma independente, sobre as execuções oficiais de BM25, Dense e
+Hybrid nas 150 consultas originais:
+
+- paridade integral de corpus (`clean_corpus_sha256` idêntico nos três métodos)
+  e de embeddings (`embeddings_sha256` idêntico entre Dense e Hybrid);
+- integridade de todos os 41 artefatos registrados em `run_manifest.json`
+  (`12` BM25, `14` Dense, `15` Hybrid) por tamanho e SHA-256;
+- invariantes de `ranking.csv` (15.000 linhas/método) e `ranking_top10.csv`
+  (1.500 linhas/método), faixas de *score*, `qrels_score`/`judgment_status` e
+  igualdade bit a bit nos `849` grupos de `ENUNCIADO` duplicado no top-100 do
+  Dense (`0` divergências);
+- recálculo independente do Dense (matriz Float32 `14.612 × 768`, erro máximo de
+  norma L2 `1,52e-7`, `150/150` consultas exatas com `max_abs_score_diff = 0,0`
+  e mesmos `4` `KEY`s truncados) e do Hybrid RRF (`150/150` consultas exatas a
+  partir dos `ranking.csv` de BM25 e Dense, `max_abs_score_diff = 0,0`);
+- compatibilidade com o pipeline de avaliação: recálculo em Python puro de
+  `900` valores por método (`1.800` no total) e `36` linhas agregadas com
+  diferença máxima `0,0` frente a `ir-measures`, aos CSVs em `results/runs/` e
+  às tabelas versionadas em `results/`, além de teste automatizado do contrato
+  `QuerySpec(query_id != qrels_id)` e `Overlap@10`.
+
 ### Organização estrutural de `docs/` e `data/` — 01/12/2026
 
 Para separar estritamente documentação em prosa de artefatos de dados e
@@ -673,8 +701,12 @@ variantes reformuladas e as avaliações comparativas pareadas seguem pendentes.
   iguais, entradas top-100 de BM25 e Dense com aritmética racional exata),
   executei-o nas mesmas 150 consultas originais
   (`20261202T123115Z_hybrid_originais_2f4783`) com conferência 100% exata contra
-  as execuções oficiais de BM25 e Dense, e registrei as decisões H1–H8. Variantes
-  reformuladas e comparação pareada continuam pendentes.
+  as execuções oficiais de BM25 e Dense, e registrei as decisões H1–H8.
+- **02/12/2026 — Validação técnica Dense e Hybrid:** implementei e executei
+  auditoria independente de proveniência, rankings, recálculo de cosseno/RRF e
+  compatibilidade com `ir-measures`/`QuerySpec` (130 testes passando; diferença
+  máxima `0,0` nos 1.800 valores de métricas `@10`). Variantes reformuladas e
+  comparação pareada continuam pendentes.
 
 Este histórico preserva a evolução do projeto sem manter como atuais decisões
 que foram substituídas.
