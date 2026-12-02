@@ -1,8 +1,11 @@
-# Dependências diretas fixadas em 01/12/2026 (Python 3.11.9, Windows).
-# Escopo: baseline BM25 e pipeline de avaliação.
-# `sentence-transformers` e a pilha do Dense ainda NÃO estão fixadas: serão
-# fixadas quando o Dense for implementado (modelo na revisão
-# d128750597153bb5987e10b1c3493a34e5a4502a).
+# Dependencias diretas fixadas (Python 3.11.9, Windows).
+# 01/12/2026: baseline BM25 e pipeline de avaliacao.
+# 02/12/2026: pilha do Dense (sentence-transformers e torch).
+#
+# Modelo Dense: intfloat/multilingual-e5-base na revisao
+# d128750597153bb5987e10b1c3493a34e5a4502a (baixada via huggingface_hub; nao e
+# um pacote pip). O torch 2.15.0 instalado do PyPI no Windows e a build CPU
+# (2.15.0+cpu); o experimento principal roda em CPU, Float32.
 #
 # Ambiente:  python -m venv .venv
 #            .venv\Scripts\python -m pip install -r requirements.txt
@@ -11,4 +14,8 @@ ir-measures==0.4.3
 pytrec-eval-terrier==0.5.11
 numpy==2.4.6
 scipy==1.17.1
+sentence-transformers==6.3.0
+torch==2.15.0
+transformers==5.25.0
+huggingface-hub==2.5.0
 pytest==9.2.0

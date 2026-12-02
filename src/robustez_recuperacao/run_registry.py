@@ -37,6 +37,7 @@ TRACKED_PACKAGES = (
     "sentence-transformers",
     "torch",
     "transformers",
+    "huggingface-hub",
     "pytest",
 )
 

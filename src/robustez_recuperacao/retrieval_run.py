@@ -226,24 +226,27 @@ def execute_retrieval_run(
         )
 
         query_rows = []
+        describe_query = getattr(retriever, "describe_query", None)
         for spec, evaluation in zip(specs, evaluations, strict=True):
             cleaned = clean_text(spec.text)
-            query_rows.append(
-                {
-                    "query_id": spec.query_id,
-                    "group": spec.group,
-                    "variant": spec.variant,
-                    "qrels_id": spec.qrels_id,
-                    "evaluation_arm": evaluation_arm,
-                    "text": spec.text,
-                    "text_clean": cleaned,
-                    "n_tokens": len(tokenize(cleaned)),
-                    "ranking_length": evaluation.ranking_length,
-                    "top10_length": len(top10_rankings[spec.query_id]),
-                    "included_in_aggregates": evaluation.included,
-                    "exclusion_reason": evaluation.exclusion_reason,
-                }
-            )
+            row = {
+                "query_id": spec.query_id,
+                "group": spec.group,
+                "variant": spec.variant,
+                "qrels_id": spec.qrels_id,
+                "evaluation_arm": evaluation_arm,
+                "text": spec.text,
+                "text_clean": cleaned,
+                "n_tokens": len(tokenize(cleaned)),
+                "ranking_length": evaluation.ranking_length,
+                "top10_length": len(top10_rankings[spec.query_id]),
+                "included_in_aggregates": evaluation.included,
+                "exclusion_reason": evaluation.exclusion_reason,
+            }
+            if callable(describe_query):
+                # Diagnóstico opcional do retriever (ex.: tokens e truncamento do Dense).
+                row.update(describe_query(spec.text))
+            query_rows.append(row)
         recorder.write_csv("queries.csv", list(query_rows[0]), query_rows)
 
         metric_rows = []
@@ -322,6 +325,15 @@ def execute_retrieval_run(
             "queries_with_fewer_than_10_results": len(short_rankings),
             "query_ids_with_fewer_than_10_results": short_rankings,
         }
+        # Artefatos e resumo opcionais do próprio retriever (ex.: truncamentos
+        # do Dense). Gravados antes do resumo para que ele os inclua.
+        extra_artifacts = getattr(retriever, "extra_artifacts", None)
+        if callable(extra_artifacts):
+            for name, (fields, rows) in extra_artifacts().items():
+                recorder.write_csv(name, fields, rows)
+        run_summary = getattr(retriever, "run_summary", None)
+        if callable(run_summary):
+            diagnostics_summary.update(run_summary())
         recorder.write_json("diagnostics_summary.json", diagnostics_summary)
         run_id = recorder.run_id
         directory = recorder.directory
