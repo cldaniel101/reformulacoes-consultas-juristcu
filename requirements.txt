@@ -1,0 +1,14 @@
+# Dependências diretas fixadas em 01/12/2026 (Python 3.11.9, Windows).
+# Escopo: baseline BM25 e pipeline de avaliação.
+# `sentence-transformers` e a pilha do Dense ainda NÃO estão fixadas: serão
+# fixadas quando o Dense for implementado (modelo na revisão
+# d128750597153bb5987e10b1c3493a34e5a4502a).
+#
+# Ambiente:  python -m venv .venv
+#            .venv\Scripts\python -m pip install -r requirements.txt
+rank-bm25==0.2.2
+ir-measures==0.4.3
+pytrec-eval-terrier==0.5.11
+numpy==2.4.6
+scipy==1.17.1
+pytest==9.2.0

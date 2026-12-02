@@ -8,8 +8,12 @@ assistida e confirmação humana destas 100 variantes ainda pendente.
 **Status:** Loula aprovou o tema e o direcionamento científico em Recuperação de
 Informação em 06/11/2026. As configurações deste protocolo são decisões
 metodológicas que defini para orientar a implementação; a aprovação do tema não
-significa aprovação individual de cada detalhe. Este documento não relata
-retrievers implementados, índices construídos nem experimentos executados.
+significa aprovação individual de cada detalhe. Em 01/12/2026, implementei o
+baseline BM25 e o pipeline de avaliação (ver
+[`baseline-bm25-e-avaliacao.md`](baseline-bm25-e-avaliacao.md)) e executei um
+piloto técnico de 15 consultas oficiais para testar a infraestrutura. Este
+documento continua sem relatar resultados científicos, retrievers Dense ou
+Hybrid ou experimentos comparativos executados.
 
 ## Fundamentação e adaptação proposta
 
@@ -138,7 +142,10 @@ avaliados. Não usarei `EXCERTO` ou metadados apenas para desempatar.
 
 O texto de documentos e consultas será submetido à mesma limpeza conservadora:
 
-- remover marcações HTML e interpretar entidades HTML;
+- remover marcações HTML e interpretar entidades HTML (marcações de bloco, como
+  `p`, `br` e `td`, viram um espaço; marcações em linha, como `b`, `i` e `u`,
+  são removidas sem espaço para não partir palavras, regra implementada em
+  01/12/2026);
 - normalizar Unicode em NFC;
 - normalizar espaços em branco e remover espaços nas extremidades;
 - preservar acentos, números, siglas, negações e conteúdo semântico;
@@ -376,6 +383,17 @@ Para `ir-measures`, a configuração conceitual é `R(rel=1)@10` e
 nDCG deverá fixar explicitamente a formulação de DCG e o mapa de ganhos, sem
 depender de padrões implícitos da biblioteca.
 
+**Notas de implementação (01/12/2026):** com `ir-measures` 0.4.3, usei
+`nDCG(dcg='log2', gains={0:0,1:1,2:3,3:7})@10`, `R(rel=1)@10` e
+`RR(rel=1)@10`. Duas particularidades da biblioteca exigiram ajustes que não
+alteram o protocolo: (i) `pytrec_eval` desempata *scores* iguais por
+identificador decrescente, então o avaliador substitui os *scores* por valores
+derivados da posição para preservar o desempate por `KEY` crescente; (ii)
+`Judged@10` da biblioteca divide pelo número de documentos retornados em
+rankings curtos, então calculo `Judged@10` no projeto com denominador fixo 10,
+conferido contra a biblioteca em rankings de 10 itens. Detalhes em
+[`baseline-bm25-e-avaliacao.md`](baseline-bm25-e-avaliacao.md).
+
 Documentos não julgados terão contribuição zero na avaliação principal, sem
 serem descritos como comprovadamente irrelevantes. Recall@10 será interpretado
 como recuperação dos relevantes **conhecidos**, não como recall exaustivo do
@@ -495,17 +513,24 @@ volumosos permanecerão fora do Git conforme `.gitignore`.
   `KEY`, somente `ENUNCIADO`, sem *chunking* e com entrada textual comum aos
   três métodos.
 - [ ] Implementar avaliação cruzada, Judged@10, Overlap@10 e testes de casos-limite.
+  Parcial (01/12/2026): `Judged@10` (denominador fixo 10) e `Overlap@10`
+  implementados com testes de casos-limite; avaliação cruzada pendente do
+  manifesto congelado.
 - [x] Definir e registrar o procedimento de geração e revisão assistida das
   variantes coloquiais e com ruído ortográfico.
 - [x] Produzir 50 variantes coloquiais e 50 com ruído; validar completude,
   alinhamento de IDs e alteração de um único token no braço ortográfico.
 - [ ] Confirmar humanamente as 100 variantes e congelar o manifesto completo.
 - [ ] Fixar versões de Python, `rank-bm25`, `sentence-transformers`,
-  `ir-measures` e dependências transitivas relevantes.
+  `ir-measures` e dependências transitivas relevantes. Parcial: Python 3.11.9,
+  `rank-bm25 0.2.2`, `ir-measures 0.4.3`, `pytrec-eval-terrier 0.5.11`,
+  `numpy 2.4.6` e `scipy 1.17.1` fixados; `sentence-transformers` pendente.
 - [x] Fixar a revisão inicial do modelo `intfloat/multilingual-e5-base`.
-- [ ] Testar a conversão HTML, NFC e a tokenização `\w+` em casos-limite.
-- [ ] Testar alinhamento `DOC_ID`/`KEY`, métricas, empates e truncamentos.
-- [ ] Implementar e testar o registrador automático de execuções junto com o piloto BM25.
+- [x] Testar a conversão HTML, NFC e a tokenização `\w+` em casos-limite.
+- [x] Testar alinhamento `DOC_ID`/`KEY`, métricas, empates e desempates por `KEY`
+  (truncamentos do Dense permanecem pendentes).
+- [x] Implementar e testar o registrador automático de execuções junto com o
+  piloto BM25.
 - [x] Fixar o método percentil dos intervalos bootstrap de 95%.
 
 ## Entrega mínima de piloto desejável

@@ -230,8 +230,11 @@ necessidade e semente `42`; usando intervalo percentil (2,5% e 97,5%).
 ├── README.md                      # Apresentação do TCC e da pesquisa
 ├── AGENTS.md                      # Instruções para assistentes de programação
 ├── references.bib                 # Referências em BibTeX
+├── requirements.txt               # Dependências diretas fixadas
+├── requirements-lock.txt          # pip freeze completo do ambiente
 ├── docs/
 │   ├── decisoes.md                # Decisões, histórico e pendências
+│   ├── baseline-bm25-e-avaliacao.md  # Implementação do BM25 e da avaliação
 │   ├── dataset.md                 # Aquisição, versão e integridade do JurisTCU
 │   ├── historico-validacao-e-qrels.md  # Consolidação metodológica da validação
 │   ├── pareamento-g2-g3.md        # Triagem, validação e auditoria dos qrels
@@ -246,16 +249,28 @@ necessidade e semente `42`; usando intervalo percentil (2,5% e 97,5%).
 │   ├── README.md                  # Política de dados
 │   ├── raw/                       # CSVs originais, não versionados
 │   └── processed/                 # Dados derivados, não versionados
-├── src/                           # Código Python reutilizável
-├── scripts/                       # Aquisição e inspeção do benchmark
+├── src/                           # Código Python reutilizável (BM25, avaliação, registrador)
+├── scripts/                       # Aquisição, inspeção e piloto BM25
 ├── tests/                         # Testes automatizados pequenos
-└── results/runs/                  # Execuções grandes, não versionadas
+└── results/runs/                  # Execuções registradas, não versionadas
 ```
 
-Os scripts atuais adquirem e auditam o JurisTCU. **Ainda não existe um
-retriever funcional nem experimento de recuperação executado.** Antes da
-implementação, ainda preciso fixar versões das bibliotecas e a revisão exata do
-modelo denso.
+Os scripts adquirem e auditam o JurisTCU e executam o piloto técnico do BM25.
+Em 01/12/2026, implementei o baseline BM25, a verificação de alinhamento de IDs
+entre documentos, consultas e qrels, a avaliação com `ir-measures` e o
+registrador automático de execuções. **Ainda não existem Dense, Hybrid nem
+resultados científicos.** O piloto de 15 consultas oficiais só verificou a
+infraestrutura. Detalhes e decisões em
+[`docs/baseline-bm25-e-avaliacao.md`](docs/baseline-bm25-e-avaliacao.md).
+Ainda preciso fixar a pilha do Dense (`sentence-transformers`); a revisão do
+modelo já está fixada.
+
+```text
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m pytest -q
+.venv\Scripts\python scripts\run_bm25_pilot.py
+```
 
 ## Próximos passos
 
@@ -274,7 +289,8 @@ modelo denso.
 - [x] Definir e auditar a unidade de indexação: um registro por `KEY`, somente
   `ENUNCIADO`, sem *chunking* e com a mesma string limpa para BM25, Dense e
   Hybrid.
-- [ ] Implementar e testar avaliação cruzada, Judged@10 e Overlap@10.
+- [ ] Implementar e testar avaliação cruzada, Judged@10 e Overlap@10. Parcial:
+  `Judged@10` e `Overlap@10` prontos; falta a avaliação cruzada.
 - [x] Definir e registrar a geração das variantes coloquiais e com ruído
   ortográfico.
 - [x] Gerar 50 variantes coloquiais e 50 com ruído e executar revisão
@@ -282,11 +298,17 @@ modelo denso.
 - [ ] Confirmar humanamente as 100 variantes e congelar o manifesto completo
   antes de observar rankings ou métricas.
 - [x] Fixar método percentil dos intervalos bootstrap.
-- [ ] Fixar versões das dependências; a revisão inicial do modelo já foi fixada.
+- [ ] Fixar versões das dependências. Parcial: BM25 e avaliação fixados; falta
+  a pilha do Dense.
 - [x] Fixar a revisão inicial do `intfloat/multilingual-e5-base`.
-- [ ] Implementar, junto com o piloto BM25, o registrador automático em
+- [x] Implementar, junto com o piloto BM25, o registrador automático em
   `results/runs/`.
-- [ ] Implementar e avaliar o piloto BM25, se viável no TCC I.
+- [x] Implementar o baseline BM25 e executar um piloto técnico pequeno (15
+  consultas oficiais) para verificar o ranking.
+- [x] Implementar o pipeline de avaliação com `ir-measures` e verificar o
+  alinhamento de IDs entre consultas, documentos e qrels.
+- [ ] Executar a avaliação descritiva completa (150 consultas oficiais) a partir
+  de um *commit* do código.
 - [ ] No TCC II, evoluir para Dense, Hybrid e análise pareada dos resultados.
 - [ ] Aprofundar as duas trilhas bibliográficas encaminhadas por Loula.
 

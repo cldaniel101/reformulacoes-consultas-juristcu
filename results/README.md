@@ -1,6 +1,7 @@
 # Resultados experimentais
 
-Ainda **não há resultados experimentais**.
+Ainda **não há resultados científicos**: só existe um piloto técnico do BM25
+(ver abaixo).
 
 O [manifesto de elegibilidade da etapa curta](../docs/pareamento-g2-g3-elegibilidade-experimental.csv)
 registra 50 necessidades elegíveis, 46 pares oficiais elegíveis para a
@@ -9,7 +10,23 @@ preparação metodológica, não resultados de recuperação. O manifesto final 
 quatro formulações permanece pendente das variantes coloquiais e com ruído
 ortográfico.
 
-## Tarefa vinculada ao piloto BM25
+## Registrador automático de execuções (implementado em 01/12/2026)
+
+O registrador (`src/robustez_recuperacao/run_registry.py`) cria uma pasta
+identificada `results/runs/<UTC>_<método>_<rótulo>_<6 hex>/` por execução, sem
+exigir anotação manual. Cada pasta contém `config.json`, `provenance.json`,
+`run_manifest.json` (estado, horários e SHA-256 dos artefatos) e os artefatos do
+método: `ranking.csv`, `queries.csv`, `metrics_per_query.csv`,
+`metrics_aggregate.csv`, `alignment_report.json`, `duplicate_text_groups.csv`,
+`content_ties_in_rankings.csv` e `score_ties.csv`. Dense e Hybrid reutilizarão a
+mesma infraestrutura. A pasta é ignorada pelo Git.
+
+A execução `20261202T012434Z_bm25_piloto_22abf4` (UTC) é um **piloto técnico** de
+15 consultas oficiais para verificar a infraestrutura; não é resultado
+científico e suas métricas não devem ser citadas como tal. Ver
+[`docs/baseline-bm25-e-avaliacao.md`](../docs/baseline-bm25-e-avaliacao.md).
+
+## Tarefa vinculada ao piloto BM25 (concluída em 01/12/2026)
 
 Ao implementar o BM25, também vou implementar o registrador automático de
 execuções. Cada teste deverá criar uma pasta identificada em `results/runs/` e

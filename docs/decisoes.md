@@ -200,8 +200,11 @@ descrito como reprodução exata do artigo.
 ### Auditoria da unidade de indexação e do limite do Dense — 01/12/2026
 
 **Status da tarefa:** decisão metodológica concluída. A implementação que
-materializará o texto limpo e verificará sua igualdade entre os retrievers
-permanece pendente e não deve ser confundida com esta definição.
+materializa o texto limpo (`data/processed/corpus_enunciado_limpo.csv`) e
+registra seu *hash* para verificar igualdade entre os retrievers foi feita em
+01/12/2026 (ver mais abaixo); a verificação efetiva para Dense e Hybrid
+permanece pendente, e as contagens de duplicados e de tokens abaixo foram
+obtidas com uma regra preliminar de limpeza.
 
 Inspecionei os 16.045 documentos da revisão
 `3315ff726bd0870cf857623a4c88860c9c60ec6a` do JurisTCU com o tokenizador do
@@ -240,6 +243,66 @@ Não acrescentarei `EXCERTO` ou metadados apenas para romper os empates, pois
 isso alteraria o conteúdo experimental e, no caso de `EXCERTO`, criaria
 truncamento generalizado no Dense.
 
+### Implementação do baseline BM25 e do pipeline de avaliação — 01/12/2026
+
+**Status:** implementação e verificação técnica concluídas; piloto executado
+apenas como teste da infraestrutura. Não há resultado científico. O registro
+completo está em
+[`baseline-bm25-e-avaliacao.md`](baseline-bm25-e-avaliacao.md).
+
+Implementei o BM25 (`BM25Okapi`, `k1=1.2`, `b=0.75`, `epsilon=0.25`) sobre
+`ENUNCIADO` limpo, a verificação de alinhamento de IDs entre corpus, consultas e
+qrels, a avaliação com `ir-measures` e o registrador automático de execuções
+em `results/runs/`. Autorizei a mim mesmo a tomar as decisões de engenharia
+abaixo, sem consultar Loula, por não alterarem o protocolo; todas estão
+justificadas no documento de implementação:
+
+- **I1** — HTML removido com `html.parser`: marcações de bloco viram espaço;
+  marcações em linha somem sem espaço (evita partir `<b>N</b>ão`).
+- **I2** — consultas recebem a mesma limpeza dos documentos.
+- **I3** — BM25 devolve só *score* `> 0`; empates por `KEY` em ordem
+  lexicográfica de *strings* (`"10" < "9"`).
+- **I4** — termos repetidos na consulta contam repetidamente, como em
+  `rank-bm25`.
+- **I5** — o avaliador converte o ranking em *scores* por posição antes de
+  chamar `ir-measures`, pois `pytrec_eval` desempata por identificador
+  decrescente, contrariando meu desempate por `KEY` crescente.
+- **I6** — nDCG@10 com `dcg='log2'` e mapa explícito `{0:0, 1:1, 2:3, 3:7}`;
+  Recall e RR com `rel=1` (secundárias `rel=2`).
+- **I7** — `Judged@10` calculado no projeto com denominador fixo 10: o
+  `ir-measures` divide pelo número de documentos retornados em rankings curtos
+  (1 julgado em 2 retornados = 0,5), o que contraria o protocolo.
+- **I8** — `Overlap@10` implementado e testado, sem completar rankings curtos.
+- **I9** — agregados por grupo e variante, sem misturar; exclusão de consultas
+  sem positivo com N explícito; métricas `_rel2` com N próprio; ranking vazio
+  vale zero.
+- **I10** — `QuerySpec` separa `query_id` de `qrels_id`, para que variantes
+  apontem para os qrels de G3 sem criar julgamentos.
+- **I11** — piloto com as cinco menores IDs de cada grupo (15 consultas),
+  somente consultas oficiais. Não executei coloquial/ruído antes da confirmação
+  humana e do congelamento do manifesto.
+- **I12** — corpus limpo materializado em `data/processed/` com SHA-256
+  canônico registrado em cada execução.
+- **I13** — registrador: pasta única por execução, `config.json`,
+  `provenance.json` (hashes conferidos contra o manifesto, *commit*, estado da
+  árvore, versões) e `run_manifest.json` com hashes dos artefatos.
+- **I14** — diagnósticos de texto duplicado e de empates em cada execução.
+- **I15** — ambiente `.venv` com versões fixadas em `requirements.txt` e
+  `requirements-lock.txt`; a pilha do Dense continua por fixar.
+
+**Divergência a corrigir no histórico:** com a regra final de limpeza (I1) há 997
+grupos de `ENUNCIADO` duplicado, 2.430 `KEY`s e 202 documentos dos qrels, e não
+987, 2.409 e 200, valores obtidos com uma regra preliminar que trocava toda
+marcação por espaço. Os valores do código passam a ser os vigentes; a decisão de
+manter os documentos distintos permanece. A auditoria de tokens do Dense deve
+ser refeita ao implementar o Dense.
+
+**Piloto:** a execução `20261202T012434Z_bm25_piloto_22abf4` (UTC) usou 15
+consultas oficiais e validou o alinhamento e a coerência dos rankings. Rodou com
+a árvore Git não commitada, o que ficou registrado na proveniência; execuções
+oficiais devem ocorrer depois do *commit*. Não reproduzo as métricas do piloto
+em tabelas do TCC.
+
 ## Diagnósticos adicionais propostos
 
 Sem tratá-los como aprovados ou executados, posso acrescentar análises
@@ -267,21 +330,34 @@ Esses diagnósticos são complementares e não mudam o objeto central da pesquis
 - [x] Fundamentar qrels G3 fixos, avaliação cruzada e cobertura; não gerar novos qrels no escopo principal.
 - [x] Definir e auditar a unidade de indexação, o campo textual comum e a
   unidade documental de relevância.
-- [ ] Implementar e testar avaliação cruzada, Judged@10 e Overlap@10.
+- [ ] Implementar e testar avaliação cruzada, Judged@10 e Overlap@10. Parcial:
+  `Judged@10` e `Overlap@10` implementados e testados; falta a avaliação
+  cruzada, que depende do manifesto das variantes congelado.
 - [x] Definir e registrar geração, metadados disponíveis e revisão assistida
   das variantes coloquiais e com ruído ortográfico.
 - [x] Gerar 50 variantes coloquiais e 50 com ruído e validar sua estrutura.
 - [ ] Confirmar humanamente as 100 variantes e congelar o manifesto completo.
-- [ ] Fixar versões das bibliotecas; a revisão inicial do
-  `multilingual-e5-base` foi fixada em
+- [ ] Fixar versões das bibliotecas. Parcial: Python 3.11.9, `rank-bm25`,
+  `ir-measures`, `pytrec-eval-terrier`, `numpy` e `scipy` fixados em
+  `requirements.txt`/`requirements-lock.txt`; falta `sentence-transformers` e
+  sua pilha. A revisão inicial do `multilingual-e5-base` foi fixada em
   `d128750597153bb5987e10b1c3493a34e5a4502a`.
-- [ ] Testar tokenização, truncamento, busca exata, RRF e desempates.
+- [ ] Testar tokenização, truncamento, busca exata, RRF e desempates. Parcial:
+  limpeza HTML/NFC, tokenização `\w+`, desempate por `KEY` e BM25 testados;
+  truncamento, busca exata Dense e RRF pendentes.
 - [x] Fixar o método percentil dos intervalos bootstrap de 95%.
-- [ ] Implementar o registrador automático junto com o piloto BM25.
+- [x] Implementar o registrador automático junto com o piloto BM25.
+- [x] Implementar o baseline BM25 e executar um piloto técnico pequeno (15
+  consultas oficiais) para verificar o ranking.
+- [x] Implementar o pipeline de avaliação com `ir-measures` e verificar o
+  alinhamento de IDs entre consultas, documentos e qrels.
+- [ ] Executar a avaliação descritiva completa (150 consultas oficiais) a
+  partir de um *commit* do código.
 - [ ] Aprofundar as duas trilhas bibliográficas indicadas por Loula.
 
-Ainda não obtive resultados experimentais, não implementei retrievers e não
-executei avaliações comparativas.
+Ainda não obtive resultados científicos. Implementei o BM25 e o pipeline de
+avaliação, mas não implementei Dense nem Hybrid e não executei avaliações
+comparativas; o piloto BM25 foi apenas uma verificação técnica.
 
 ## Histórico da evolução científica
 
@@ -300,8 +376,12 @@ executei avaliações comparativas.
   elegíveis 50/46/37.
 - **01/12/2026 — v0.5:** gerei as 50 variantes coloquiais e as 50 com ruído,
   concluí a revisão semântica assistida e a validação estrutural e documentei o
-  procedimento. A confirmação humana, o manifesto final, a implementação e a
-  execução permanecem pendentes.
+  procedimento. A confirmação humana, o manifesto final e a execução
+  experimental permanecem pendentes.
+- **01/12/2026 — implementação:** implementei o BM25, o pipeline de avaliação e
+  o registrador de execuções, com testes e um piloto técnico de 15 consultas
+  oficiais. Registrei 15 decisões de engenharia (I1–I15) e uma divergência nas
+  contagens de texto duplicado. Nenhum resultado científico foi produzido.
 
 Este histórico preserva a evolução do projeto sem manter como atuais decisões
 que foram substituídas.

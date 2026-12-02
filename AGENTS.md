@@ -118,9 +118,12 @@ Loula não deve ser apresentada como aprovação individual destes detalhes:
 
 ## Estado atual
 
-O repositório contém auditoria estrutural do dataset, mas ainda não possui
-retrievers funcionais nem resultados experimentais. A revisão humana dos 50
-pares G2/G3 foi concluída: 46 G2 oficiais foram aceitas, quatro permaneceram
+O repositório contém auditoria estrutural do dataset, o baseline BM25, o
+pipeline de avaliação (`ir-measures`, `Judged@10`, `Overlap@10`) com verificação
+de alinhamento de IDs e o registrador automático de execuções
+(`docs/baseline-bm25-e-avaliacao.md`). Há apenas um piloto técnico do BM25 com
+15 consultas oficiais, sem valor científico; Dense, Hybrid e resultados
+experimentais ainda não existem. A revisão humana dos 50 pares G2/G3 foi concluída: 46 G2 oficiais foram aceitas, quatro permaneceram
 duvidosas e receberam variantes curtas derivadas de G3, também validadas. A
 etapa curta tem 50 necessidades elegíveis, a avaliação cruzada tem 46 pares e o
 subconjunto concordante tem 37. Os CSVs em `docs/` são registros de auditoria e

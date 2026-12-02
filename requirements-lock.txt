@@ -1,0 +1,13 @@
+# `pip freeze` do ambiente usado em 01/12/2026 (Python 3.11.9, Windows),
+# incluindo dependências transitivas. Registro de reprodutibilidade.
+colorama==0.4.6
+iniconfig==2.3.1
+ir_measures==0.4.3
+numpy==2.4.6
+packaging==26.4
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==9.2.0
+pytrec_eval-terrier==0.5.11
+rank-bm25==0.2.2
+scipy==1.17.1

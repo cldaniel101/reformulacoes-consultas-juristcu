@@ -22,4 +22,6 @@ de Recall@10 e dos documentos não julgados.
 O experimento principal usará um documento por registro, preservará `KEY` e
 derivará o texto somente de `ENUNCIADO`, sem alterar os CSVs originais. Texto
 limpo ou outras representações derivadas deverão permanecer em
-`data/processed/`.
+`data/processed/`. O texto limpo de `ENUNCIADO` é gerado pelo piloto em
+`data/processed/corpus_enunciado_limpo.csv` (`KEY`, `ENUNCIADO_LIMPO`), não
+versionado, com o SHA-256 canônico registrado em cada execução.
