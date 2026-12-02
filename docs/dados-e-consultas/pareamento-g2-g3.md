@@ -4,7 +4,7 @@
 
 Eu gerei esta tabela a partir de `query.csv` do JurisTCU, revisão `3315ff726bd0870cf857623a4c88860c9c60ec6a`, usando somente a regra candidata `ID_G3 = ID_G2 + 50`. Essa regra confirma a disponibilidade e o alinhamento estrutural dos IDs, mas não demonstra que os textos preservam a mesma intenção de consulta.
 
-As anotações versionadas ficam em `docs/pareamento-g2-g3-revisao.csv`; a planilha derivada completa fica em `data/processed/g2_g3_pairs_review.csv`. O script combina as anotações com `query.csv` e `qrel.csv`, sem modificar os dados originais.
+As anotações versionadas ficam em `data/validation/pareamento-g2-g3-revisao.csv`; a planilha derivada completa fica em `data/processed/g2_g3_pairs_review.csv`. O script combina as anotações com `query.csv` e `qrel.csv`, sem modificar os dados originais.
 
 ## Documento de origem
 
@@ -31,7 +31,7 @@ Entretanto, `query.csv`, `qrel.csv` e `doc.csv` não registram a ligação entre
 - Pares no subconjunto concordante: **37**.
 - Necessidades ainda pendentes no conjunto completo: **50**.
 
-Os registros humanos permanecem separados da triagem assistida: [`pareamento-g2-g3-validacao-humana.csv`](pareamento-g2-g3-validacao-humana.csv), [`pareamento-g2-g3-variantes-curtas-validacao-humana.csv`](pareamento-g2-g3-variantes-curtas-validacao-humana.csv) e [`pareamento-g2-g3-elegibilidade-experimental.csv`](pareamento-g2-g3-elegibilidade-experimental.csv). O [histórico metodológico](historico-validacao-e-qrels.md) registra as decisões e limitações.
+Os registros humanos permanecem separados da triagem assistida: [`pareamento-g2-g3-validacao-humana.csv`](../../data/validation/pareamento-g2-g3-validacao-humana.csv), [`pareamento-g2-g3-variantes-curtas-validacao-humana.csv`](../../data/validation/pareamento-g2-g3-variantes-curtas-validacao-humana.csv) e [`pareamento-g2-g3-elegibilidade-experimental.csv`](../../data/manifests/pareamento-g2-g3-elegibilidade-experimental.csv). O [histórico metodológico](../historico/historico-validacao-e-qrels.md) registra as decisões e limitações.
 
 As variantes coloquiais e com ruído ortográfico já foram geradas e passaram por revisão assistida. O conjunto principal completo continua pendente da confirmação humana dessas 100 variantes e do congelamento do manifesto.
 
@@ -115,6 +115,6 @@ A decisão sobre equivalência não valida automaticamente o compartilhamento de
 
 1. Não exigir a tabela `consulta -> KEY` como pré-condição; registrar a impossibilidade de verificar a origem documental individual.
 2. A validação humana dos pares e das quatro formas curtas derivadas foi concluída antes de observar resultados. Preservar os originais e excluir do principal completo necessidades sem quatro variantes validadas.
-3. Usar qrels G3 fixos no principal e avaliação cruzada G2/G3 no subconjunto com par oficial validado, conforme [protocolo v0.5](protocolo-experimental.md). Reportar Judged@10 e Overlap@10 separadamente.
+3. Usar qrels G3 fixos no principal e avaliação cruzada G2/G3 no subconjunto com par oficial validado, conforme [protocolo v0.5](../metodologia/protocolo-experimental.md). Reportar Judged@10 e Overlap@10 separadamente.
 4. Não gerar novos julgamentos jurídicos no escopo principal nem unir automaticamente notas dos qrels. Registrar a incompletude como ameaça à validade.
 5. A revisão humana dos 50 pares e das quatro variantes curtas derivadas está registrada separadamente da triagem assistida. O manifesto atual define a elegibilidade da etapa curta. As 100 novas variantes e sua revisão assistida estão em registro separado; o manifesto final ainda depende de confirmação humana.

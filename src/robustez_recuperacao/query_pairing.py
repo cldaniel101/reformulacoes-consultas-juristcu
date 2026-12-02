@@ -440,7 +440,7 @@ def render_review_markdown(
         "não demonstra que os textos preservam a mesma intenção de consulta.",
         "",
         "As anotações versionadas ficam em "
-        "`docs/pareamento-g2-g3-revisao.csv`; a planilha derivada completa fica em "
+        "`data/validation/pareamento-g2-g3-revisao.csv`; a planilha derivada completa fica em "
         "`data/processed/g2_g3_pairs_review.csv`. O script combina as anotações com "
         "`query.csv` e `qrel.csv`, sem modificar os dados originais.",
         "",
@@ -493,10 +493,10 @@ def render_review_markdown(
                 f"**{validation_summary['full_pending']}**.",
                 "",
                 "Os registros humanos permanecem separados da triagem assistida: "
-                "[`pareamento-g2-g3-validacao-humana.csv`](pareamento-g2-g3-validacao-humana.csv), "
-                "[`pareamento-g2-g3-variantes-curtas-validacao-humana.csv`](pareamento-g2-g3-variantes-curtas-validacao-humana.csv) "
-                "e [`pareamento-g2-g3-elegibilidade-experimental.csv`](pareamento-g2-g3-elegibilidade-experimental.csv). "
-                "O [histórico metodológico](historico-validacao-e-qrels.md) registra "
+                "[`pareamento-g2-g3-validacao-humana.csv`](../../data/validation/pareamento-g2-g3-validacao-humana.csv), "
+                "[`pareamento-g2-g3-variantes-curtas-validacao-humana.csv`](../../data/validation/pareamento-g2-g3-variantes-curtas-validacao-humana.csv) "
+                "e [`pareamento-g2-g3-elegibilidade-experimental.csv`](../../data/manifests/pareamento-g2-g3-elegibilidade-experimental.csv). "
+                "O [histórico metodológico](../historico/historico-validacao-e-qrels.md) registra "
                 "as decisões e limitações.",
                 "",
                 "As variantes coloquiais e com ruído ortográfico já foram geradas "
@@ -578,7 +578,7 @@ def render_review_markdown(
             "foi concluída antes de observar resultados. Preservar os originais e "
             "excluir do principal completo necessidades sem quatro variantes "
             "validadas.",
-            "3. Usar qrels G3 fixos no principal e avaliação cruzada G2/G3 no subconjunto com par oficial validado, conforme [protocolo v0.5](protocolo-experimental.md). Reportar Judged@10 e Overlap@10 separadamente.",
+            "3. Usar qrels G3 fixos no principal e avaliação cruzada G2/G3 no subconjunto com par oficial validado, conforme [protocolo v0.5](../metodologia/protocolo-experimental.md). Reportar Judged@10 e Overlap@10 separadamente.",
             "4. Não gerar novos julgamentos jurídicos no escopo principal nem unir automaticamente notas dos qrels. Registrar a incompletude como ameaça à validade.",
             "5. A revisão humana dos 50 pares e das quatro variantes curtas derivadas "
             "está registrada separadamente da triagem assistida. O manifesto atual "

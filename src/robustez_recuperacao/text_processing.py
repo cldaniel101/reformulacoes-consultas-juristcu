@@ -19,7 +19,7 @@ from html.parser import HTMLParser
 # blocos distintos não sejam coladas. Marcações em linha (<b>, <i>, <u>, <s> e
 # as marcações específicas do corpus, como <acordao_decisao_tcu>) são removidas
 # sem inserir espaço, pois podem ocorrer no meio de uma palavra (ex.:
-# "<b>N</b>ão"). Decisão registrada em docs/decisoes.md (01/12/2026).
+# "<b>N</b>ão"). Decisão registrada em docs/metodologia/decisoes.md (01/12/2026).
 BLOCK_TAGS = frozenset(
     {
         "address",

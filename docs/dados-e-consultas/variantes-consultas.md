@@ -12,7 +12,7 @@ aprovação individual de decisões técnicas por Loula.
 ## Artefato e contagens
 
 O arquivo
-[`variantes-coloquiais-ruido-validacao-assistida.csv`](variantes-coloquiais-ruido-validacao-assistida.csv)
+[`variantes-coloquiais-ruido-validacao-assistida.csv`](../../data/validation/variantes-coloquiais-ruido-validacao-assistida.csv)
 contém duas variantes derivadas de cada uma das 50 consultas G3:
 
 | Tipo | Quantidade | ID |

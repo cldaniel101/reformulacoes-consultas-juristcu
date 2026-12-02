@@ -2,7 +2,7 @@
 
 Este documento distingue publicações científicas, recursos de dados ou código e
 consultas exploratórias em mecanismos de busca. Os metadados BibTeX estão em
-[`../references.bib`](../references.bib).
+[`../../references.bib`](../../references.bib).
 
 ## Publicações principais
 

@@ -8,7 +8,7 @@ há resultados comparativos sobre o impacto das reformulações (Braços B e C),
 nem execuções de Dense ou Hybrid.
 
 Este documento separa, conforme as diretrizes do projeto, **decisão
-metodológica** (já registrada no [protocolo](protocolo-experimental.md)),
+metodológica** (já registrada no [protocolo](../metodologia/protocolo-experimental.md)),
 **implementação** (código e testes), **execução de verificação** (piloto de 15
 consultas) e **execução experimental descritiva** (150 consultas originais de
 `query.csv`, separadas em `G1`, `G2` e `G3`, incluindo a âncora `ORIGINAL_G3`).
@@ -19,16 +19,16 @@ protocolo, estão na seção [Decisões de implementação](#decisões-de-implem
 
 | Componente | Arquivo | Função |
 | --- | --- | --- |
-| Limpeza compartilhada | [`text_processing.py`](../src/robustez_recuperacao/text_processing.py) | HTML, entidades, NFC, espaços; tokenização `\w+` em minúsculas |
-| Corpus | [`corpus.py`](../src/robustez_recuperacao/corpus.py) | Carga de `doc.csv` (`KEY` + `ENUNCIADO` limpo), impressão digital do corpus, grupos duplicados |
-| BM25 | [`bm25_retriever.py`](../src/robustez_recuperacao/bm25_retriever.py) | `BM25Okapi` (`k1=1.2`, `b=0.75`, `epsilon=0.25`), top-100, desempate por `KEY` |
-| Consultas e qrels | [`qrels.py`](../src/robustez_recuperacao/qrels.py) | Carga, `QuerySpec`, seleção por grupo/piloto, conferência de `ORIGINAL_G3` contra o manifesto congelado e **verificação de alinhamento de IDs** |
-| Avaliação | [`evaluation.py`](../src/robustez_recuperacao/evaluation.py) | Métricas com `ir-measures`, extração de top-10, `judgment_status`, `Judged@10`, `Overlap@10`, agregação e validação de rankings |
-| Diagnósticos | [`diagnostics.py`](../src/robustez_recuperacao/diagnostics.py) | Grupos de `ENUNCIADO` duplicado e empates que alcançam os rankings |
-| Registrador | [`run_registry.py`](../src/robustez_recuperacao/run_registry.py) | Pasta única por execução em `results/runs/`, proveniência, hashes dos dados e dos fontes Python |
-| Orquestrador | [`retrieval_run.py`](../src/robustez_recuperacao/retrieval_run.py) | Execução reutilizável (top-100 + `ranking_top10.csv` + avaliação @10 + checagem de consistência) |
-| Piloto técnico | [`run_bm25_pilot.py`](../scripts/run_bm25_pilot.py) | Verificação rápida com 5 consultas oficiais por grupo |
-| Consultas originais | [`run_bm25_originals.py`](../scripts/run_bm25_originals.py) | Gera top-100 e top-10 e calcula `nDCG@10`, `Recall@10` e `MRR@10` nas 150 consultas originais |
+| Limpeza compartilhada | [`text_processing.py`](../../src/robustez_recuperacao/text_processing.py) | HTML, entidades, NFC, espaços; tokenização `\w+` em minúsculas |
+| Corpus | [`corpus.py`](../../src/robustez_recuperacao/corpus.py) | Carga de `doc.csv` (`KEY` + `ENUNCIADO` limpo), impressão digital do corpus, grupos duplicados |
+| BM25 | [`bm25_retriever.py`](../../src/robustez_recuperacao/bm25_retriever.py) | `BM25Okapi` (`k1=1.2`, `b=0.75`, `epsilon=0.25`), top-100, desempate por `KEY` |
+| Consultas e qrels | [`qrels.py`](../../src/robustez_recuperacao/qrels.py) | Carga, `QuerySpec`, seleção por grupo/piloto, conferência de `ORIGINAL_G3` contra o manifesto congelado e **verificação de alinhamento de IDs** |
+| Avaliação | [`evaluation.py`](../../src/robustez_recuperacao/evaluation.py) | Métricas com `ir-measures`, extração de top-10, `judgment_status`, `Judged@10`, `Overlap@10`, agregação e validação de rankings |
+| Diagnósticos | [`diagnostics.py`](../../src/robustez_recuperacao/diagnostics.py) | Grupos de `ENUNCIADO` duplicado e empates que alcançam os rankings |
+| Registrador | [`run_registry.py`](../../src/robustez_recuperacao/run_registry.py) | Pasta única por execução em `results/runs/`, proveniência, hashes dos dados e dos fontes Python |
+| Orquestrador | [`retrieval_run.py`](../../src/robustez_recuperacao/retrieval_run.py) | Execução reutilizável (top-100 + `ranking_top10.csv` + avaliação @10 + checagem de consistência) |
+| Piloto técnico | [`run_bm25_pilot.py`](../../scripts/run_bm25_pilot.py) | Verificação rápida com 5 consultas oficiais por grupo |
+| Consultas originais | [`run_bm25_originals.py`](../../scripts/run_bm25_originals.py) | Gera top-100 e top-10 e calcula `nDCG@10`, `Recall@10` e `MRR@10` nas 150 consultas originais |
 
 Testes: `tests/test_text_processing.py`, `test_corpus.py`, `test_bm25_retriever.py`,
 `test_qrels.py`, `test_evaluation.py`, `test_run_registry_and_diagnostics.py` e
@@ -82,7 +82,7 @@ auditoria estrutural anterior.
 
 Registro aqui o que decidi sem consultar Loula, por serem escolhas de
 engenharia que não alteram o protocolo. Também as resumi em
-[`decisoes.md`](decisoes.md).
+[`../metodologia/decisoes.md`](../metodologia/decisoes.md).
 
 | # | Decisão | Justificativa |
 | --- | --- | --- |
@@ -101,7 +101,7 @@ engenharia que não alteram o protocolo. Também as resumi em
 | I13 | Cada execução cria `results/runs/<UTC>_<método>_<rótulo>_<6 hex>/` com `config.json`, `provenance.json`, artefatos e `run_manifest.json` (estado `completed` ou `failed`, horários, SHA-256 dos artefatos). A proveniência registra hashes dos CSVs conferidos contra `juristcu-manifest.json`, *commit* Git, **estado sujo** da árvore e versões das bibliotecas. | Protocolo: registro automático, sem anotação manual, reutilizável por Dense e Hybrid. O estado sujo é registrado, não ocultado. |
 | I14 | Diagnósticos por execução: `duplicate_text_groups.csv`, `content_ties_in_rankings.csv` e `score_ties.csv`. | Saídas mínimas do protocolo (grupos duplicados e empates que alcançam os rankings). |
 | I15 | Ambiente em `.venv` (ignorado pelo Git) com versões fixadas em `requirements.txt` e `requirements-lock.txt`. | Atende parcialmente a pendência de fixar versões. |
-| I16 | **Escopo de "consultas originais":** executar todas as **150 consultas oficiais de `query.csv`** (`G1`, `G2` e `G3`, 50 por grupo), mantendo cada grupo estritamente separado. Além disso, o script confere automaticamente que as 50 consultas de `G3` (IDs 101–150) coincidem 100% em ID, `QRELS_PRINCIPAL_ID` e texto com as linhas `ORIGINAL_G3` de [`manifesto-consultas-experimentais-v1.csv`](manifesto-consultas-experimentais-v1.csv) (`sha256: 75635b42…`). | Atende sem ambiguidade às duas leituras possíveis de "consultas originais": (a) todas as consultas oficiais do benchmark (**Braço A — avaliação descritiva** com qrels próprios) e (b) as 50 consultas de referência `ORIGINAL_G3` do desenho de reformulações, sem misturar agregados e sem tocar nas variantes derivadas. |
+| I16 | **Escopo de "consultas originais":** executar todas as **150 consultas oficiais de `query.csv`** (`G1`, `G2` e `G3`, 50 por grupo), mantendo cada grupo estritamente separado. Além disso, o script confere automaticamente que as 50 consultas de `G3` (IDs 101–150) coincidem 100% em ID, `QRELS_PRINCIPAL_ID` e texto com as linhas `ORIGINAL_G3` de [`manifesto-consultas-experimentais-v1.csv`](../../data/manifests/manifesto-consultas-experimentais-v1.csv) (`sha256: 75635b42…`). | Atende sem ambiguidade às duas leituras possíveis de "consultas originais": (a) todas as consultas oficiais do benchmark (**Braço A — avaliação descritiva** com qrels próprios) e (b) as 50 consultas de referência `ORIGINAL_G3` do desenho de reformulações, sem misturar agregados e sem tocar nas variantes derivadas. |
 | I17 | **Geração conjunta de `ranking.csv` (top-100) e `ranking_top10.csv` (top-10):** o retriever busca até profundidade 100 e o orquestrador extrai o prefixo top-10 em `ranking_top10.csv`, conferindo em tempo de execução que avaliar `ranking_top10.csv` produz exatamente os mesmos valores por consulta que avaliar `ranking.csv` no corte `@10`. | Concilia a tarefa explícita de gerar o top-10 das consultas originais com a regra metodológica do protocolo ("gerar rankings até profundidade 100 e avaliar os dez primeiros"), preservando a entrada top-100 exigida futuramente pelo RRF Hybrid. |
 | I18 | **Coluna `judgment_status` nos rankings:** cada item de `ranking.csv` e `ranking_top10.csv` recebe `NAO_JULGADO` (`qrels_score` vazio), `JULGADO_IRRELEVANTE` (`SCORE = 0`) ou `JULGADO_RELEVANTE` (`SCORE >= 1`). | Torna explícita nos artefatos a separação conceitual entre documento não julgado e documento julgado irrelevante. |
 | I19 | **Tabelas-resumo versionadas em `results/` e rankings fora do Git:** `bm25_consultas_originais_agregado.csv`, `bm25_consultas_originais_por_consulta.csv` (somente IDs, contagens e métricas numéricas) e `bm25_consultas_originais_resumo.json` ficam versionados em `results/`; `ranking.csv` e `ranking_top10.csv` ficam apenas em `results/runs/<run_id>/`. Os agregados passaram a incluir `median`, `min` e `max` além de `mean` e `stdev`. | Segue literalmente o protocolo ("resumos pequenos e verificáveis poderão ser versionados; rankings, índices, embeddings e demais artefatos volumosos permanecerão fora do Git") e evita redistribuir textos do corpus. |
@@ -160,9 +160,9 @@ Dense for implementado**.
   149 consultas com 100 documentos e a consulta `43` de G1 com 46 documentos de
   *score* positivo, `sha256: c51c96a7…`).
 - **Tabelas verificáveis versionadas no Git:**
-  [`results/bm25_consultas_originais_agregado.csv`](../results/bm25_consultas_originais_agregado.csv),
-  [`results/bm25_consultas_originais_por_consulta.csv`](../results/bm25_consultas_originais_por_consulta.csv)
-  e [`results/bm25_consultas_originais_resumo.json`](../results/bm25_consultas_originais_resumo.json).
+  [`results/bm25_consultas_originais_agregado.csv`](../../results/bm25_consultas_originais_agregado.csv),
+  [`results/bm25_consultas_originais_por_consulta.csv`](../../results/bm25_consultas_originais_por_consulta.csv)
+  e [`results/bm25_consultas_originais_resumo.json`](../../results/bm25_consultas_originais_resumo.json).
 - **Proveniência:** dataset `LeandroRibeiro/JurisTCU` na revisão
   `3315ff726bd0870cf857623a4c88860c9c60ec6a` (todos os hashes conferidos),
   `clean_corpus_sha256 = e8a3b917ff995012d61ccb37f18326c01977a044e30fff074fc4ca9045e977f9`

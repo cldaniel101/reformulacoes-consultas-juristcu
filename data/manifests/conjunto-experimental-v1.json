@@ -66,7 +66,7 @@
     },
     "manifest": {
       "bytes": 59026,
-      "path": "docs/manifesto-consultas-experimentais-v1.csv",
+      "path": "data/manifests/manifesto-consultas-experimentais-v1.csv",
       "sha256": "75635b42843b1e390ed2c22e95bf35d81e6c648cac485aaf07c8c39f4e1804cc"
     },
     "manifest_rows": 200,
@@ -86,31 +86,31 @@
     "source_artifacts": {
       "pareamento-g2-g3-elegibilidade-experimental.csv": {
         "bytes": 7564,
-        "path": "docs/pareamento-g2-g3-elegibilidade-experimental.csv",
+        "path": "data/manifests/pareamento-g2-g3-elegibilidade-experimental.csv",
         "rows": 50,
         "sha256": "9c33c7b253391de9e02ce3ff6efb3cf95144da3e2c2306043ac74b3301d1e4ee"
       },
       "pareamento-g2-g3-revisao.csv": {
         "bytes": 7991,
-        "path": "docs/pareamento-g2-g3-revisao.csv",
+        "path": "data/validation/pareamento-g2-g3-revisao.csv",
         "rows": 50,
         "sha256": "22f384a715442a7a9f44feb4403d706c6257e8317576f36d7907cfc37c7e298e"
       },
       "pareamento-g2-g3-validacao-humana.csv": {
         "bytes": 9220,
-        "path": "docs/pareamento-g2-g3-validacao-humana.csv",
+        "path": "data/validation/pareamento-g2-g3-validacao-humana.csv",
         "rows": 50,
         "sha256": "9e935aa64a8e927be659d0c80b58ccaec1bbf8e290334774da063a72710809d0"
       },
       "pareamento-g2-g3-variantes-curtas-validacao-humana.csv": {
         "bytes": 937,
-        "path": "docs/pareamento-g2-g3-variantes-curtas-validacao-humana.csv",
+        "path": "data/validation/pareamento-g2-g3-variantes-curtas-validacao-humana.csv",
         "rows": 4,
         "sha256": "107ab4cec385e1d8ed87af0ce0d0a0358a7fb04917270e78ea54ea443699a40a"
       },
       "variantes-coloquiais-ruido-validacao-assistida.csv": {
         "bytes": 61601,
-        "path": "docs/variantes-coloquiais-ruido-validacao-assistida.csv",
+        "path": "data/validation/variantes-coloquiais-ruido-validacao-assistida.csv",
         "rows": 100,
         "sha256": "8c0a1050454fedb136cac7872664f77a291a965b3085c139313ee24738e1d9b9"
       }

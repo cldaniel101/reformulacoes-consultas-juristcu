@@ -1,4 +1,11 @@
-# Integração do pacote ao repositório e Notion
+# Integração do pacote ao repositório e Notion (registro histórico arquivado)
+
+> **Nota de arquivo (01/12/2026):** este documento foi o roteiro operacional
+> usado para integrar a revisão humana G2/G3 (commit `ff2d649`). Ele está
+> preservado apenas como histórico; **não contém instruções ativas** nem reflete
+> a estrutura atual de pastas. Para instruções ativas e estado atual, consulte
+> [`../../AGENTS.md`](../../AGENTS.md) e
+> [`../metodologia/decisoes.md`](../metodologia/decisoes.md).
 
 Repositório: `cldaniel101/reformulacoes-consultas-juristcu`. Última revisão conhecida nesta conversa: `a9c40a4671899fa1fbe32b63cd8e3c3722d512da` (não reconfirmada nesta etapa devido à indisponibilidade do conector).
 

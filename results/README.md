@@ -28,9 +28,9 @@ entre `G2` (qrels G2) e `G3` (qrels G3) pertence ao **Braço A descritivo** e n�
 mede efeito causal isolado de reformulação; nenhuma das 100 variantes
 coloquiais/ruído foi executada. A primeira tabela formatada, o parágrafo único
 de interpretação para o TCC I e a análise completa estão em
-[`docs/baseline-bm25-e-avaliacao.md`](../docs/baseline-bm25-e-avaliacao.md).
+[`docs/experimentos/baseline-bm25-e-avaliacao.md`](../docs/experimentos/baseline-bm25-e-avaliacao.md).
 
-O [manifesto de elegibilidade da etapa curta](../docs/pareamento-g2-g3-elegibilidade-experimental.csv)
+O [manifesto de elegibilidade da etapa curta](../data/manifests/pareamento-g2-g3-elegibilidade-experimental.csv)
 registra 50 necessidades elegíveis, 46 pares oficiais elegíveis para a
 avaliação cruzada e 37 pares no subconjunto concordante. Essas contagens são de
 preparação metodológica, não resultados de recuperação. O manifesto final das
@@ -53,7 +53,7 @@ a mesma infraestrutura (`src/robustez_recuperacao/retrieval_run.py`). A pasta
 A execução `20261202T012434Z_bm25_piloto_22abf4` (UTC) é um **piloto técnico** de
 15 consultas oficiais para verificar a infraestrutura; não é resultado
 científico e suas métricas não devem ser citadas como tal. Ver
-[`docs/baseline-bm25-e-avaliacao.md`](../docs/baseline-bm25-e-avaliacao.md).
+[`docs/experimentos/baseline-bm25-e-avaliacao.md`](../docs/experimentos/baseline-bm25-e-avaliacao.md).
 
 ## Tarefa vinculada ao piloto BM25 (concluída em 01/12/2026)
 
@@ -73,7 +73,7 @@ ou G2/G3 fixos (sensibilidade). Salvar o ID da referência, o manifesto de
 variantes, os subconjuntos elegíveis, a matriz cruzada 2 × 2, os contrastes e a
 interação, Judged@10, Overlap@10 e comprimento dos rankings. Não misturar
 agregados ou amostras; rotular separadamente mudanças de limiar e avaliação
-condensada aos julgados. Ver [protocolo v0.4](../docs/protocolo-experimental.md).
+condensada aos julgados. Ver [protocolo v0.5](../docs/metodologia/protocolo-experimental.md).
 
 Preferir tabelas pequenas auditáveis no Git; armazenar resultados volumosos,
 embeddings e índices em `results/runs/`, que é ignorada pelo Git.

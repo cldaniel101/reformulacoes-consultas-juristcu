@@ -11,7 +11,7 @@ metodológicas que defini para orientar a implementação; a aprovação do tema
 significa aprovação individual de cada detalhe. Em 01/12/2026, implementei o
 baseline BM25 e o pipeline de avaliação e executei tanto o piloto técnico (15
 consultas) quanto a avaliação descritiva nas 150 consultas originais oficiais
-(ver [`baseline-bm25-e-avaliacao.md`](baseline-bm25-e-avaliacao.md)). Este
+(ver [`../experimentos/baseline-bm25-e-avaliacao.md`](../experimentos/baseline-bm25-e-avaliacao.md)). Este
 documento continua sendo o planejamento metodológico e não relata execuções de
 Dense, Hybrid ou experimentos comparativos de reformulações.
 
@@ -85,17 +85,17 @@ de origem ainda não foi verificada par a par, e `RANK` dos qrels não será usa
 como substituto dessa ligação.
 
 Eu gerei a tabela dos 50 pares em
-[`docs/pareamento-g2-g3.md`](pareamento-g2-g3.md), com os textos G2 e G3 lado a
+[`../dados-e-consultas/pareamento-g2-g3.md`](../dados-e-consultas/pareamento-g2-g3.md), com os textos G2 e G3 lado a
 lado, justificativas e diagnósticos dos qrels. A triagem assistida de 01/12/2026
 classificou 37 pares como equivalentes e 13 como duvidosos. A planilha derivada
 fica em `data/processed/g2_g3_pairs_review.csv` e pode ser recriada com
 `python scripts/prepare_g2_g3_review.py`; as anotações versionadas ficam em
-`docs/pareamento-g2-g3-revisao.csv`. Minha revisão humana posterior aceitou 46
+[`data/validation/pareamento-g2-g3-revisao.csv`](../../data/validation/pareamento-g2-g3-revisao.csv). Minha revisão humana posterior aceitou 46
 G2 oficiais e manteve quatro como duvidosas. Para esses quatro casos, criei e
 validei variantes curtas derivadas de G3. A etapa curta contém 50 necessidades
 elegíveis, a avaliação cruzada contém 46 pares oficiais e o subconjunto
 concordante contém 37 pares. O
-[histórico de validação e qrels](historico-validacao-e-qrels.md) registra o
+[histórico de validação e qrels](../historico/historico-validacao-e-qrels.md) registra o
 procedimento, as limitações e os arquivos de evidência.
 
 ## Configuração comum de indexação
@@ -303,8 +303,8 @@ análise. Preservarei a triagem assistida original separadamente. A revisão e
 o congelamento desse manifesto devem anteceder a comparação de desempenho;
 não haverá seleção baseada em notas ou rankings. O procedimento, as instruções,
 os metadados disponíveis e as limitações estão registrados em
-[`variantes-consultas.md`](variantes-consultas.md). O arquivo
-`variantes-coloquiais-ruido-validacao-assistida.csv` é um registro intermediário
+[`../dados-e-consultas/variantes-consultas.md`](../dados-e-consultas/variantes-consultas.md). O arquivo
+[`data/validation/variantes-coloquiais-ruido-validacao-assistida.csv`](../../data/validation/variantes-coloquiais-ruido-validacao-assistida.csv) é um registro intermediário
 versionado, não o manifesto final congelado.
 
 **A — Avaliação descritiva do benchmark:** G1, G2 e G3 com seus qrels oficiais,
@@ -392,7 +392,7 @@ derivados da posição para preservar o desempate por `KEY` crescente; (ii)
 `Judged@10` da biblioteca divide pelo número de documentos retornados em
 rankings curtos, então calculo `Judged@10` no projeto com denominador fixo 10,
 conferido contra a biblioteca em rankings de 10 itens. Detalhes em
-[`baseline-bm25-e-avaliacao.md`](baseline-bm25-e-avaliacao.md).
+[`../experimentos/baseline-bm25-e-avaliacao.md`](../experimentos/baseline-bm25-e-avaliacao.md).
 
 Documentos não julgados terão contribuição zero na avaliação principal, sem
 serem descritos como comprovadamente irrelevantes. Recall@10 será interpretado
@@ -452,7 +452,7 @@ Comparações numéricas diretas deverão explicitar diferenças de campos,
 implementação, modelos e protocolo. A conferência linha a linha do baseline BM25
 com as Seções 3 e 4 e as Tabelas 5–7 de Fernandes et al. (2026) foi concluída em
 01/12/2026 e registrada em
-[`baseline-bm25-e-avaliacao.md`](baseline-bm25-e-avaliacao.md).
+[`../experimentos/baseline-bm25-e-avaliacao.md`](../experimentos/baseline-bm25-e-avaliacao.md).
 
 ## Diagnósticos explicativos possíveis
 
@@ -547,6 +547,6 @@ volumosos permanecerão fora do Git conforme `.gitignore`.
 
 Concluída para o BM25 sobre as consultas originais em 01/12/2026
 (`20261202T014811Z_bm25_originais_ecac93`; ver
-[`baseline-bm25-e-avaliacao.md`](baseline-bm25-e-avaliacao.md)). O piloto é
+[`../experimentos/baseline-bm25-e-avaliacao.md`](../experimentos/baseline-bm25-e-avaliacao.md)). O piloto é
 **desejável**, mas **não uma obrigação regulamentar de TCC I**. Não preencher
 tabelas com valores que não vieram de execuções verificáveis.

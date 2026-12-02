@@ -12,7 +12,7 @@ separados conforme o protocolo experimental v0.5:
   reformulação.
 * **Âncora de G3 (`ORIGINAL_G3`):** os valores de `G3` (IDs 101–150) coincidem
   com as 50 consultas de referência `ORIGINAL_G3` do manifesto congelado
-  `docs/manifesto-consultas-experimentais-v1.csv` (conferido automaticamente por
+  `data/manifests/manifesto-consultas-experimentais-v1.csv` (conferido automaticamente por
   SHA-256 e igualdade textual). Nenhuma variante derivada (curta derivada,
   coloquial ou ruído ortográfico) é executada aqui.
 
@@ -87,12 +87,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--experimental-set-json",
         type=Path,
-        default=ROOT / "docs" / "conjunto-experimental-v1.json",
+        default=ROOT / "data" / "manifests" / "conjunto-experimental-v1.json",
     )
     parser.add_argument(
         "--experimental-manifest-csv",
         type=Path,
-        default=ROOT / "docs" / "manifesto-consultas-experimentais-v1.csv",
+        default=(
+            ROOT / "data" / "manifests" / "manifesto-consultas-experimentais-v1.csv"
+        ),
     )
     parser.add_argument(
         "--groups",

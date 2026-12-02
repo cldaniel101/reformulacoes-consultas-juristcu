@@ -82,7 +82,7 @@ exige decisão metodológica posterior.
 Loula encaminhou duas pesquisas no Google Scholar sobre recuperação documental
 com embeddings e representações vetoriais em português. Registrei-as como
 trilhas de levantamento, e não como referências científicas, em
-[`referencias.md`](referencias.md).
+[`../bibliografia/referencias.md`](../bibliografia/referencias.md).
 
 ## Minhas decisões metodológicas atuais
 
@@ -145,8 +145,8 @@ Usei o Codex baseado em GPT-5. O identificador exato da revisão do modelo e os
 parâmetros de amostragem não foram expostos pela interface; não configurei
 semente. Registrei essas ausências em vez de inventar metadados. O procedimento,
 as instruções e as contagens estão em
-[`variantes-consultas.md`](variantes-consultas.md), e os textos e checklists em
-[`variantes-coloquiais-ruido-validacao-assistida.csv`](variantes-coloquiais-ruido-validacao-assistida.csv).
+[`../dados-e-consultas/variantes-consultas.md`](../dados-e-consultas/variantes-consultas.md), e os textos e checklists em
+[`data/validation/variantes-coloquiais-ruido-validacao-assistida.csv`](../../data/validation/variantes-coloquiais-ruido-validacao-assistida.csv).
 
 As 100 variantes foram classificadas como equivalentes em revisão assistida.
 Também implementei uma verificação que exige 50 registros de cada tipo, IDs
@@ -165,7 +165,7 @@ Concluí uma triagem semântica assistida dos 50 pares candidatos. Ela classific
 como equivalentes e mantive quatro como duvidosos. Houve concordância em 41/50
 casos (82%); esse valor não representa concordância entre especialistas
 independentes. As justificativas e os limites da revisão estão no
-[histórico de validação e qrels](historico-validacao-e-qrels.md), e os registros
+[histórico de validação e qrels](../historico/historico-validacao-e-qrels.md), e os registros
 humanos permanecem separados da triagem assistida.
 
 O procedimento publicado por Fernandes et al. (2026) sustenta que as versões
@@ -248,7 +248,7 @@ truncamento generalizado no Dense.
 **Status:** implementação e verificação técnica concluídas; piloto executado
 apenas como teste da infraestrutura. Não há resultado científico. O registro
 completo está em
-[`baseline-bm25-e-avaliacao.md`](baseline-bm25-e-avaliacao.md).
+[`../experimentos/baseline-bm25-e-avaliacao.md`](../experimentos/baseline-bm25-e-avaliacao.md).
 
 Implementei o BM25 (`BM25Okapi`, `k1=1.2`, `b=0.75`, `epsilon=0.25`) sobre
 `ENUNCIADO` limpo, a verificação de alinhamento de IDs entre corpus, consultas e
@@ -309,8 +309,8 @@ em tabelas do TCC.
 consultas oficiais originais** concluída (`20261202T014811Z_bm25_originais_ecac93`,
 UTC). Ainda **não** existem resultados comparativos sobre o impacto das
 reformulações (Braços B e C), nem execuções de Dense ou Hybrid. Tabelas
-verificáveis em [`results/`](../results/README.md) e análise completa em
-[`baseline-bm25-e-avaliacao.md`](baseline-bm25-e-avaliacao.md).
+verificáveis em [`results/`](../../results/README.md) e análise completa em
+[`../experimentos/baseline-bm25-e-avaliacao.md`](../experimentos/baseline-bm25-e-avaliacao.md).
 
 Tomei e registrei mais cinco decisões de engenharia (**I16–I20**, sem exigir
 nova consulta a Loula):
@@ -319,7 +319,7 @@ nova consulta a Loula):
   grupo: executei as 150 consultas oficiais de `query.csv` (`G1`, `G2` e `G3`,
   `N = 50` cada, sem misturar médias), conferindo automaticamente que as 50
   consultas de `G3` (`ID` 101–150) são idênticas às linhas `ORIGINAL_G3` de
-  [`manifesto-consultas-experimentais-v1.csv`](manifesto-consultas-experimentais-v1.csv)
+  [`manifesto-consultas-experimentais-v1.csv`](../../data/manifests/manifesto-consultas-experimentais-v1.csv)
   (`sha256: 75635b42…`). Isso entrega simultaneamente o **Braço A descritivo** e
   a **âncora `ORIGINAL_G3` do BM25**, sem executar nenhuma variante derivada ou
   assistida.
@@ -364,8 +364,8 @@ Conferi minha execução `20261202T014811Z_bm25_originais_ecac93` diretamente
 contra o texto integral publicado na Springer (*Language Resources and
 Evaluation*, v. 60, artigo 23, 2026, Seções 3, 4.1 e 4.2, Tabelas 3–7 e
 Apêndice A, Figuras 7–8; registro completo em
-[`baseline-bm25-e-avaliacao.md`](baseline-bm25-e-avaliacao.md) e
-[`dataset.md`](dataset.md)):
+[`../experimentos/baseline-bm25-e-avaliacao.md`](../experimentos/baseline-bm25-e-avaliacao.md) e
+[`../dados-e-consultas/dataset.md`](../dados-e-consultas/dataset.md)):
 
 - **Comparabilidade direta:** as configurações de BM25 **não são diretamente
   comparáveis em valores absolutos**. Embora coincidam em corpus (`16.045`),
@@ -396,6 +396,22 @@ Apêndice A, Figuras 7–8; registro completo em
   `BM25Okapi` sem *stopwords*/*stemming*, `k1=1,2`, `b=0,75`, `epsilon=0,25` e
   métricas centrais). Os números de Fernandes et al. (2026) ficam registrados
   como referência contextual, com todas as diferenças documentadas.
+
+### Organização estrutural de `docs/` e `data/` — 01/12/2026
+
+Para separar estritamente documentação em prosa de artefatos de dados e
+facilitar a localização por humanos e assistentes de IA:
+
+- organizei `docs/` em cinco subpastas temáticas com um índice central em
+  [`../README.md`](../README.md): `metodologia/`, `dados-e-consultas/`,
+  `experimentos/`, `bibliografia/` e `historico/` (arquivando `INTEGRACAO.md` em
+  `historico/integracao-pacote-v0.4.md` com aviso explícito de que não contém
+  instruções ativas);
+- movi os quatro CSVs imutáveis de revisão semântica para `data/validation/` e
+  os dois CSVs de manifesto mais `conjunto-experimental-v1.json` para
+  `data/manifests/`, preservando **byte a byte** os seis arquivos CSV e seus
+  hashes SHA-256 originais (atualizando apenas os campos `"path"` em
+  `conjunto-experimental-v1.json` e os caminhos padrão nos scripts).
 
 ## Diagnósticos adicionais propostos
 

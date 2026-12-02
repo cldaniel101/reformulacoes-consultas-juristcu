@@ -86,7 +86,7 @@ Uma comparação com os números publicados exige registrar, no mínimo:
 Por essas razões, uso os resultados do artigo como referência contextual, não
 como baseline numericamente reproduzido sem ressalvas. O confronto detalhado
 com minha execução do BM25 nas consultas originais está em
-[`baseline-bm25-e-avaliacao.md`](baseline-bm25-e-avaliacao.md).
+[`../experimentos/baseline-bm25-e-avaliacao.md`](../experimentos/baseline-bm25-e-avaliacao.md).
 
 ## Download reproduzível
 
@@ -185,8 +185,8 @@ Antes dos experimentos, ainda é necessário registrar:
   ortográfico; a etapa curta já possui 50 necessidades elegíveis, sendo 46
   pares oficiais elegíveis para avaliação cruzada e 37 no subconjunto
   concordante, conforme o
-  [histórico de validação e qrels](historico-validacao-e-qrels.md);
-- aplicar o [protocolo v0.5](protocolo-experimental.md): qrels G3 fixos, sensibilidade
+  [histórico de validação e qrels](../historico/historico-validacao-e-qrels.md);
+- aplicar o [protocolo v0.5](../metodologia/protocolo-experimental.md): qrels G3 fixos, sensibilidade
   cruzada nos pares oficiais validados e cobertura; a falta do KEY de origem é
   limitação registrada, não pré-requisito para iniciar;
 - manter os qrels originais, sem fusão ou novos julgamentos no escopo principal;

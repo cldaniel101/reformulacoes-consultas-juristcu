@@ -153,9 +153,9 @@ igualdade não pode ser conferida por identificador. Não exigirei confirmação
 dos autores como pré-condição; registrarei a limitação. Documentos não julgados não
 serão descritos como comprovadamente irrelevantes.
 
-Consulte [`docs/dataset.md`](docs/dataset.md) para proveniência, integridade,
+Consulte [`docs/dados-e-consultas/dataset.md`](docs/dados-e-consultas/dataset.md) para proveniência, integridade,
 resultados publicados e limitações de comparação. O
-[histórico de validação e qrels](docs/historico-validacao-e-qrels.md) reúne a
+[histórico de validação e qrels](docs/historico/historico-validacao-e-qrels.md) reúne a
 trilha metodológica e aponta para os registros humanos e de elegibilidade.
 
 ## Métodos e avaliação
@@ -185,7 +185,7 @@ avaliada por documento (`DOC_ID` dos qrels associado a `KEY`), não por trecho.
 
 Os rankings terão profundidade 100 e a avaliação usará o top-10. As métricas
 centrais serão `nDCG@10`, `Recall@10` e `MRR@10`; `Judged@10` será um diagnóstico
-de cobertura. O [protocolo experimental](docs/protocolo-experimental.md) fixa
+de cobertura. O [protocolo experimental](docs/metodologia/protocolo-experimental.md) fixa
 `SCORE >= 1` para as métricas binárias e ganho `2^SCORE - 1` para nDCG@10.
 
 As variantes planejadas são:
@@ -210,9 +210,9 @@ avaliação cruzada G2/G3 no subconjunto de pares oficiais validados, mantendo
 cada referência fixa e os agregados separados. Judged@10 mede cobertura;
 Overlap@10 é diagnóstico complementar independente dos qrels. Não produzirei
 novos julgamentos jurídicos no escopo principal. A matriz, os contrastes e as
-ameaças à validade estão em [protocolo experimental](docs/protocolo-experimental.md),
+ameaças à validade estão em [protocolo experimental](docs/metodologia/protocolo-experimental.md),
 e a geração das novas consultas está em
-[geração e revisão das variantes](docs/variantes-consultas.md).
+[geração e revisão das variantes](docs/dados-e-consultas/variantes-consultas.md).
 
 A diferença absoluta pareada contra G3 será o indicador principal dos efeitos
 de cada reformulação:
@@ -234,23 +234,19 @@ necessidade e semente `42`; usando intervalo percentil (2,5% e 97,5%).
 ├── references.bib                 # Referências em BibTeX
 ├── requirements.txt               # Dependências diretas fixadas
 ├── requirements-lock.txt          # pip freeze completo do ambiente
-├── docs/
-│   ├── decisoes.md                # Decisões, histórico e pendências
-│   ├── baseline-bm25-e-avaliacao.md  # Implementação do BM25 e da avaliação
-│   ├── dataset.md                 # Aquisição, versão e integridade do JurisTCU
-│   ├── historico-validacao-e-qrels.md  # Consolidação metodológica da validação
-│   ├── pareamento-g2-g3.md        # Triagem, validação e auditoria dos qrels
-│   ├── pareamento-g2-g3-validacao-humana.csv  # Revisão humana dos 50 pares
-│   ├── pareamento-g2-g3-variantes-curtas-validacao-humana.csv
-│   ├── pareamento-g2-g3-elegibilidade-experimental.csv
-│   ├── variantes-consultas.md       # Protocolo das variantes coloquial/ruído
-│   ├── variantes-coloquiais-ruido-validacao-assistida.csv
-│   ├── protocolo-experimental.md  # Planejamento metodológico e verificações
-│   └── referencias.md             # Referências comentadas e trilhas de busca
+├── docs/                          # Documentação em Markdown organizada por tema
+│   ├── README.md                  # Índice navegável da documentação
+│   ├── metodologia/               # decisoes.md e protocolo-experimental.md
+│   ├── dados-e-consultas/         # dataset.md, pareamento-g2-g3.md e variantes-consultas.md
+│   ├── experimentos/              # baseline-bm25-e-avaliacao.md
+│   ├── bibliografia/              # referencias.md
+│   └── historico/                 # historico-validacao-e-qrels.md e notas arquivadas
 ├── data/
-│   ├── README.md                  # Política de dados
+│   ├── README.md                  # Política e mapa dos dados
 │   ├── raw/                       # CSVs originais, não versionados
-│   └── processed/                 # Dados derivados, não versionados
+│   ├── processed/                 # Dados derivados regeneráveis, não versionados
+│   ├── validation/                # Revisões semânticas humanas/assistidas (versionadas)
+│   └── manifests/                 # Manifestos experimentais e conjunto congelado v1 (versionados)
 ├── src/                           # Código Python reutilizável (BM25, avaliação, registrador)
 ├── scripts/                       # Aquisição, inspeção, piloto e consultas originais BM25
 ├── tests/                         # Testes automatizados pequenos
@@ -265,7 +261,7 @@ execuções, e gerei o top-100 e o top-10 com `nDCG@10`, `Recall@10`, `MRR@10` e
 separadamente, incluindo as 50 âncoras `ORIGINAL_G3`: `nDCG@10 = 0,6428`,
 `Recall@10 = 0,3855`, `MRR@10 = 0,9900` em G3). **Ainda não existem Dense,
 Hybrid nem resultados comparativos sobre o impacto das reformulações.** Tabelas
-e decisões em [`docs/baseline-bm25-e-avaliacao.md`](docs/baseline-bm25-e-avaliacao.md)
+e decisões em [`docs/experimentos/baseline-bm25-e-avaliacao.md`](docs/experimentos/baseline-bm25-e-avaliacao.md)
 e [`results/`](results/README.md). Ainda preciso fixar a pilha do Dense
 (`sentence-transformers`); a revisão do modelo já está fixada.
 
@@ -325,10 +321,10 @@ python -m venv .venv
 ## Referências
 
 As referências científicas e suas funções no TCC estão em
-[`docs/referencias.md`](docs/referencias.md), com metadados BibTeX em
+[`docs/bibliografia/referencias.md`](docs/bibliografia/referencias.md), com metadados BibTeX em
 [`references.bib`](references.bib). As duas referências centrais são o artigo
 do JurisTCU e o trabalho de Penha, Câmara e Hauff sobre variações de consultas.
 
 Para a trilha das decisões e incertezas, consulte
-[`docs/decisoes.md`](docs/decisoes.md) e
-[`docs/protocolo-experimental.md`](docs/protocolo-experimental.md).
+[`docs/metodologia/decisoes.md`](docs/metodologia/decisoes.md) e
+[`docs/metodologia/protocolo-experimental.md`](docs/metodologia/protocolo-experimental.md).

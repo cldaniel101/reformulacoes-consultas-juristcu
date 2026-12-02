@@ -132,7 +132,7 @@ geração e a revisão; portanto, essa conferência não é independente nem hum
 O registro usa `ASSISTIDA_NAO_HUMANA` e mantém `VALIDACAO_HUMANA=PENDENTE`.
 Minha confirmação humana continua obrigatória antes de congelar o manifesto e
 observar rankings ou métricas. O procedimento completo está em
-[`variantes-consultas.md`](variantes-consultas.md).
+[`../dados-e-consultas/variantes-consultas.md`](../dados-e-consultas/variantes-consultas.md).
 
 ## 5. Elegibilidade experimental consolidada
 
@@ -148,12 +148,16 @@ Os quatro pares cujas consultas curtas foram substituídas não participam da av
 
 ## 6. Rastreabilidade e arquivos
 
-- `pareamento-g2-g3-revisao.csv`: triagem assistida original (50 registros), manter sem alterações.
-- `pareamento-g2-g3-validacao-humana.csv`: revisão humana dos pares oficiais (50 registros, com data de submissão e justificativas originais).
-- `pareamento-g2-g3-variantes-curtas-validacao-humana.csv`: quatro variantes derivadas, com IDs próprios e referência G3.
-- `pareamento-g2-g3-elegibilidade-experimental.csv`: manifesto de elegibilidade da etapa curta (50 registros), origem da variante, referências de qrels, elegibilidade cruzada e subconjunto de concordância; foi preservado como registro da etapa v0.4.
-- `variantes-coloquiais-ruido-validacao-assistida.csv`: 100 variantes derivadas, checklists, justificativas e metadados da revisão assistida; não é o manifesto final congelado.
-- `variantes-consultas.md`: protocolo, instruções, parâmetros disponíveis, decisões e limitações da geração.
+Após a reorganização estrutural de 01/12/2026, os CSVs de auditoria e manifestos
+passaram a residir em `data/validation/` e `data/manifests/` (preservados byte a
+byte, com os mesmos hashes SHA-256):
+
+- [`data/validation/pareamento-g2-g3-revisao.csv`](../../data/validation/pareamento-g2-g3-revisao.csv): triagem assistida original (50 registros), manter sem alterações.
+- [`data/validation/pareamento-g2-g3-validacao-humana.csv`](../../data/validation/pareamento-g2-g3-validacao-humana.csv): revisão humana dos pares oficiais (50 registros, com data de submissão e justificativas originais).
+- [`data/validation/pareamento-g2-g3-variantes-curtas-validacao-humana.csv`](../../data/validation/pareamento-g2-g3-variantes-curtas-validacao-humana.csv): quatro variantes derivadas, com IDs próprios e referência G3.
+- [`data/manifests/pareamento-g2-g3-elegibilidade-experimental.csv`](../../data/manifests/pareamento-g2-g3-elegibilidade-experimental.csv): manifesto de elegibilidade da etapa curta (50 registros), origem da variante, referências de qrels, elegibilidade cruzada e subconjunto de concordância; foi preservado como registro da etapa v0.4.
+- [`data/validation/variantes-coloquiais-ruido-validacao-assistida.csv`](../../data/validation/variantes-coloquiais-ruido-validacao-assistida.csv): 100 variantes derivadas, checklists, justificativas e metadados da revisão assistida; não é o manifesto final congelado.
+- [`docs/dados-e-consultas/variantes-consultas.md`](../dados-e-consultas/variantes-consultas.md): protocolo, instruções, parâmetros disponíveis, decisões e limitações da geração.
 
 Todos os CSVs de validação foram conferidos pelas chaves aplicáveis
 (`NUMERO_PAR`, `ID_G2`, `ID_G3` e `ID_VARIANTE`), contagens, classificações e

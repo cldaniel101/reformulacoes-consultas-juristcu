@@ -27,7 +27,7 @@ from robustez_recuperacao.run_registry import code_hashes  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
-MANIFEST_CSV = ROOT / "docs" / "manifesto-consultas-experimentais-v1.csv"
+MANIFEST_CSV = ROOT / "data" / "manifests" / "manifesto-consultas-experimentais-v1.csv"
 
 
 class TopKAndJudgmentStatusTest(unittest.TestCase):

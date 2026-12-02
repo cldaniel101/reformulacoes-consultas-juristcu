@@ -22,7 +22,7 @@ def _read_csv(path: Path) -> list[dict[str, str]]:
 def main() -> None:
     queries = _read_csv(ROOT / "data" / "raw" / "query.csv")
     variants = _read_csv(
-        ROOT / "docs" / "variantes-coloquiais-ruido-validacao-assistida.csv"
+        ROOT / "data" / "validation" / "variantes-coloquiais-ruido-validacao-assistida.csv"
     )
     summary = validate_variant_rows(variants, queries)
     print(json.dumps(summary, ensure_ascii=False, indent=2))

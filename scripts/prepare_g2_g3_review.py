@@ -41,19 +41,25 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--review-file",
         type=Path,
-        default=REPOSITORY_ROOT / "docs" / "pareamento-g2-g3-revisao.csv",
+        default=REPOSITORY_ROOT / "data" / "validation" / "pareamento-g2-g3-revisao.csv",
     )
     parser.add_argument(
         "--human-review-file",
         type=Path,
-        default=REPOSITORY_ROOT / "docs" / "pareamento-g2-g3-validacao-humana.csv",
+        default=(
+            REPOSITORY_ROOT
+            / "data"
+            / "validation"
+            / "pareamento-g2-g3-validacao-humana.csv"
+        ),
     )
     parser.add_argument(
         "--derived-review-file",
         type=Path,
         default=(
             REPOSITORY_ROOT
-            / "docs"
+            / "data"
+            / "validation"
             / "pareamento-g2-g3-variantes-curtas-validacao-humana.csv"
         ),
     )
@@ -62,7 +68,8 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=(
             REPOSITORY_ROOT
-            / "docs"
+            / "data"
+            / "manifests"
             / "pareamento-g2-g3-elegibilidade-experimental.csv"
         ),
     )
@@ -81,7 +88,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--markdown-output",
         type=Path,
-        default=REPOSITORY_ROOT / "docs" / "pareamento-g2-g3.md",
+        default=(
+            REPOSITORY_ROOT / "docs" / "dados-e-consultas" / "pareamento-g2-g3.md"
+        ),
     )
     return parser.parse_args()
 
