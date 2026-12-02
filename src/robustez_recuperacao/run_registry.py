@@ -74,8 +74,23 @@ def _git(root: Path, *args: str) -> str | None:
     return completed.stdout.strip()
 
 
+def code_hashes(
+    root: Path, subdirs: Sequence[str] = ("src", "scripts")
+) -> dict[str, str]:
+    """SHA-256 dos arquivos `.py` em `src/` e `scripts/`, por caminho relativo POSIX."""
+    hashes: dict[str, str] = {}
+    for subdir in subdirs:
+        folder = root / subdir
+        if not folder.exists():
+            continue
+        for path in sorted(folder.rglob("*.py")):
+            rel = path.relative_to(root).as_posix()
+            hashes[rel] = sha256_file(path)
+    return hashes
+
+
 def git_state(root: Path) -> dict[str, object]:
-    """*Commit* atual e arquivos modificados (rastreados ou não)."""
+    """*Commit* atual, arquivos modificados e SHA-256 dos fontes Python."""
     commit = _git(root, "rev-parse", "HEAD")
     status = _git(root, "status", "--porcelain")
     dirty_files = [line for line in (status or "").splitlines() if line.strip()]
@@ -83,6 +98,7 @@ def git_state(root: Path) -> dict[str, object]:
         "commit": commit,
         "dirty": bool(dirty_files) if status is not None else None,
         "dirty_files": dirty_files,
+        "source_files_sha256": code_hashes(root),
     }
 
 

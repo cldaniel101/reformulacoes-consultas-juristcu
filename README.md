@@ -17,8 +17,10 @@ de Computação
 > científico em Recuperação de Informação. Ainda preciso concluir a formalização
 > administrativa da mudança. A redação atual do título e as decisões técnicas
 > documentadas são consolidações minhas e não devem ser confundidas com
-> aprovações individuais de Loula. Ainda não há resultados experimentais deste
-> TCC.
+> aprovações individuais de Loula. Até aqui, executei apenas a avaliação
+> descritiva do baseline BM25 nas 150 consultas originais oficiais; ainda não há
+> resultados comparativos sobre o impacto das reformulações, nem execuções de
+> Dense ou Hybrid.
 
 ## Visão geral
 
@@ -250,26 +252,29 @@ necessidade e semente `42`; usando intervalo percentil (2,5% e 97,5%).
 │   ├── raw/                       # CSVs originais, não versionados
 │   └── processed/                 # Dados derivados, não versionados
 ├── src/                           # Código Python reutilizável (BM25, avaliação, registrador)
-├── scripts/                       # Aquisição, inspeção e piloto BM25
+├── scripts/                       # Aquisição, inspeção, piloto e consultas originais BM25
 ├── tests/                         # Testes automatizados pequenos
-└── results/runs/                  # Execuções registradas, não versionadas
+└── results/                       # Tabelas-resumo verificáveis + runs/ (não versionada)
 ```
 
-Os scripts adquirem e auditam o JurisTCU e executam o piloto técnico do BM25.
-Em 01/12/2026, implementei o baseline BM25, a verificação de alinhamento de IDs
-entre documentos, consultas e qrels, a avaliação com `ir-measures` e o
-registrador automático de execuções. **Ainda não existem Dense, Hybrid nem
-resultados científicos.** O piloto de 15 consultas oficiais só verificou a
-infraestrutura. Detalhes e decisões em
-[`docs/baseline-bm25-e-avaliacao.md`](docs/baseline-bm25-e-avaliacao.md).
-Ainda preciso fixar a pilha do Dense (`sentence-transformers`); a revisão do
-modelo já está fixada.
+Os scripts adquirem e auditam o JurisTCU e executam o baseline BM25 (piloto e
+consultas originais). Em 01/12/2026, implementei o BM25, a verificação de
+alinhamento de IDs, a avaliação com `ir-measures` e o registrador automático de
+execuções, e gerei o top-100 e o top-10 com `nDCG@10`, `Recall@10`, `MRR@10` e
+`Judged@10` nas **150 consultas originais oficiais** (`G1`, `G2` e `G3`
+separadamente, incluindo as 50 âncoras `ORIGINAL_G3`: `nDCG@10 = 0,6428`,
+`Recall@10 = 0,3855`, `MRR@10 = 0,9900` em G3). **Ainda não existem Dense,
+Hybrid nem resultados comparativos sobre o impacto das reformulações.** Tabelas
+e decisões em [`docs/baseline-bm25-e-avaliacao.md`](docs/baseline-bm25-e-avaliacao.md)
+e [`results/`](results/README.md). Ainda preciso fixar a pilha do Dense
+(`sentence-transformers`); a revisão do modelo já está fixada.
 
 ```text
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m pytest -q
 .venv\Scripts\python scripts\run_bm25_pilot.py
+.venv\Scripts\python scripts\run_bm25_originals.py
 ```
 
 ## Próximos passos
@@ -307,8 +312,9 @@ python -m venv .venv
   consultas oficiais) para verificar o ranking.
 - [x] Implementar o pipeline de avaliação com `ir-measures` e verificar o
   alinhamento de IDs entre consultas, documentos e qrels.
-- [ ] Executar a avaliação descritiva completa (150 consultas oficiais) a partir
-  de um *commit* do código.
+- [x] Gerar rankings top-100 e top-10 do BM25 nas 150 consultas originais
+  oficiais (`G1`, `G2`, `G3` separadamente) e calcular `nDCG@10`, `Recall@10`,
+  `MRR@10` e `Judged@10`.
 - [ ] No TCC II, evoluir para Dense, Hybrid e análise pareada dos resultados.
 - [ ] Aprofundar as duas trilhas bibliográficas encaminhadas por Loula.
 

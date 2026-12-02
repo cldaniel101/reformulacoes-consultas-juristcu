@@ -303,6 +303,61 @@ a árvore Git não commitada, o que ficou registrado na proveniência; execuçõ
 oficiais devem ocorrer depois do *commit*. Não reproduzo as métricas do piloto
 em tabelas do TCC.
 
+### Execução do BM25 nas consultas originais — 01/12/2026
+
+**Status:** execução experimental descritiva do baseline BM25 nas **150
+consultas oficiais originais** concluída (`20261202T014811Z_bm25_originais_ecac93`,
+UTC). Ainda **não** existem resultados comparativos sobre o impacto das
+reformulações (Braços B e C), nem execuções de Dense ou Hybrid. Tabelas
+verificáveis em [`results/`](../results/README.md) e análise completa em
+[`baseline-bm25-e-avaliacao.md`](baseline-bm25-e-avaliacao.md).
+
+Tomei e registrei mais cinco decisões de engenharia (**I16–I20**, sem exigir
+nova consulta a Loula):
+
+- **I16** — interpretei "consultas originais" de modo abrangente e separado por
+  grupo: executei as 150 consultas oficiais de `query.csv` (`G1`, `G2` e `G3`,
+  `N = 50` cada, sem misturar médias), conferindo automaticamente que as 50
+  consultas de `G3` (`ID` 101–150) são idênticas às linhas `ORIGINAL_G3` de
+  [`manifesto-consultas-experimentais-v1.csv`](manifesto-consultas-experimentais-v1.csv)
+  (`sha256: 75635b42…`). Isso entrega simultaneamente o **Braço A descritivo** e
+  a **âncora `ORIGINAL_G3` do BM25**, sem executar nenhuma variante derivada ou
+  assistida.
+- **I17** — materializei em cada execução tanto `ranking.csv` (top-100, regra do
+  protocolo e entrada futura do RRF Hybrid) quanto `ranking_top10.csv` (top-10
+  explícito), verificando automaticamente a igualdade numérica exata das
+  métricas `@10` entre ambos.
+- **I18** — adicionei `judgment_status` (`NAO_JULGADO`, `JULGADO_IRRELEVANTE`,
+  `JULGADO_RELEVANTE`) aos CSVs de ranking para explicitar a distinção entre não
+  julgados e irrelevantes.
+- **I19** — versionei somente tabelas-resumo pequenas e verificáveis em
+  `results/` (`bm25_consultas_originais_agregado.csv`,
+  `bm25_consultas_originais_por_consulta.csv` e
+  `bm25_consultas_originais_resumo.json`, incluindo `median`, `min` e `max`),
+  mantendo `ranking.csv` e `ranking_top10.csv` fora do Git em `results/runs/`.
+- **I20** — gravei `source_files_sha256` de todos os `.py` em `src/` e
+  `scripts/` na proveniência e registrei a salvaguarda metodológica: os textos
+  das 100 variantes coloquiais/ruído já estavam congelados por hash (`75635b42…`)
+  antes desta execução, nenhuma variante foi executada, e minha confirmação
+  humana pendente das 100 variantes permanecerá cega aos escores de recuperação.
+
+**Métricas descritivas observadas no BM25 (`@10`, `SCORE >= 1` para binárias,
+`2^SCORE - 1` para `nDCG@10`, `N = 50` por grupo, `0` exclusões):**
+
+- **G3 (`ORIGINAL_G3`, IDs 101–150):** `nDCG@10 = 0,6428` (± 0,1625),
+  `Recall@10 = 0,3855` (± 0,1976), `MRR@10 = 0,9900` (± 0,0707),
+  `Judged@10 = 0,4360` (± 0,2174).
+- **G2 (IDs 51–100, qrels G2 próprios):** `nDCG@10 = 0,6738` (± 0,1508),
+  `Recall@10 = 0,4004` (± 0,1871), `MRR@10 = 0,9667` (± 0,1347),
+  `Judged@10 = 0,4840` (± 0,2074).
+- **G1 (IDs 1–50, qrels G1 próprios):** `nDCG@10 = 0,3390` (± 0,2369),
+  `Recall@10 = 0,2421` (± 0,1725), `MRR@10 = 0,6024` (± 0,3973),
+  `Judged@10 = 0,2940` (± 0,1994).
+
+Esses valores descrevem o baseline BM25 nas consultas oficiais sob qrels
+próprios; a diferença entre G2 e G3 aqui **não** representa efeito causal isolado
+de reformulação, e a hipótese comparativa do TCC **continua não testada**.
+
 ## Diagnósticos adicionais propostos
 
 Sem tratá-los como aprovados ou executados, posso acrescentar análises
@@ -351,13 +406,15 @@ Esses diagnósticos são complementares e não mudam o objeto central da pesquis
   consultas oficiais) para verificar o ranking.
 - [x] Implementar o pipeline de avaliação com `ir-measures` e verificar o
   alinhamento de IDs entre consultas, documentos e qrels.
-- [ ] Executar a avaliação descritiva completa (150 consultas oficiais) a
-  partir de um *commit* do código.
+- [x] Gerar rankings top-100 e top-10 do BM25 para as 150 consultas originais
+  oficiais (`G1`, `G2`, `G3` separadamente) e calcular `nDCG@10`, `Recall@10`,
+  `MRR@10` e `Judged@10` (`20261202T014811Z_bm25_originais_ecac93`).
 - [ ] Aprofundar as duas trilhas bibliográficas indicadas por Loula.
 
-Ainda não obtive resultados científicos. Implementei o BM25 e o pipeline de
-avaliação, mas não implementei Dense nem Hybrid e não executei avaliações
-comparativas; o piloto BM25 foi apenas uma verificação técnica.
+Obtive apenas as métricas descritivas do baseline BM25 nas consultas oficiais
+originais (Braço A e âncora `ORIGINAL_G3`). Ainda não implementei Dense nem
+Hybrid, não confirmei humanamente as 100 variantes coloquiais/ruído e não
+executei avaliações comparativas de reformulações.
 
 ## Histórico da evolução científica
 
@@ -382,6 +439,12 @@ comparativas; o piloto BM25 foi apenas uma verificação técnica.
   o registrador de execuções, com testes e um piloto técnico de 15 consultas
   oficiais. Registrei 15 decisões de engenharia (I1–I15) e uma divergência nas
   contagens de texto duplicado. Nenhum resultado científico foi produzido.
+- **01/12/2026 — consultas originais no BM25:** executei o BM25 nas 150
+  consultas oficiais originais (`G1`, `G2`, `G3` separados, incluindo a âncora
+  `ORIGINAL_G3`), gerei `ranking_top10.csv` e `ranking.csv`, versionei os
+  resumos verificáveis em `results/` e registrei as decisões I16–I20. As
+  variantes derivadas/assistidas, Dense, Hybrid e a comparação pareada continuam
+  pendentes.
 
 Este histórico preserva a evolução do projeto sem manter como atuais decisões
 que foram substituídas.

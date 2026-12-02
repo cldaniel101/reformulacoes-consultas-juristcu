@@ -1,17 +1,19 @@
-# Baseline BM25 e pipeline de avaliação — implementação e verificação
+# Baseline BM25 e pipeline de avaliação — implementação, piloto e consultas originais
 
 **Data:** 01/12/2026 (horário local).
 
-**Status:** implementação e verificação técnica concluídas. A execução do piloto
-descrito abaixo é uma **verificação técnica da implementação**, não um
-experimento científico: não há resultado científico deste TCC.
+**Status:** implementação, verificação técnica e **avaliação descritiva do
+baseline BM25 nas 150 consultas originais oficiais** concluídas. Ainda **não**
+há resultados comparativos sobre o impacto das reformulações (Braços B e C),
+nem execuções de Dense ou Hybrid.
 
 Este documento separa, conforme as diretrizes do projeto, **decisão
 metodológica** (já registrada no [protocolo](protocolo-experimental.md)),
-**implementação** (código e testes), **execução** (piloto) e **resultado
-científico** (inexistente até aqui). As decisões de engenharia que tomei nesta
-etapa, por não estarem definidas no protocolo, estão na seção
-[Decisões de implementação](#decisões-de-implementação).
+**implementação** (código e testes), **execução de verificação** (piloto de 15
+consultas) e **execução experimental descritiva** (150 consultas originais de
+`query.csv`, separadas em `G1`, `G2` e `G3`, incluindo a âncora `ORIGINAL_G3`).
+As decisões de engenharia que tomei nesta etapa, por não estarem definidas no
+protocolo, estão na seção [Decisões de implementação](#decisões-de-implementação).
 
 ## O que foi implementado
 
@@ -20,14 +22,17 @@ etapa, por não estarem definidas no protocolo, estão na seção
 | Limpeza compartilhada | [`text_processing.py`](../src/robustez_recuperacao/text_processing.py) | HTML, entidades, NFC, espaços; tokenização `\w+` em minúsculas |
 | Corpus | [`corpus.py`](../src/robustez_recuperacao/corpus.py) | Carga de `doc.csv` (`KEY` + `ENUNCIADO` limpo), impressão digital do corpus, grupos duplicados |
 | BM25 | [`bm25_retriever.py`](../src/robustez_recuperacao/bm25_retriever.py) | `BM25Okapi` (`k1=1.2`, `b=0.75`, `epsilon=0.25`), top-100, desempate por `KEY` |
-| Consultas e qrels | [`qrels.py`](../src/robustez_recuperacao/qrels.py) | Carga, `QuerySpec`, seleção do piloto e **verificação de alinhamento de IDs** |
-| Avaliação | [`evaluation.py`](../src/robustez_recuperacao/evaluation.py) | Métricas com `ir-measures`, `Judged@10`, `Overlap@10`, agregação, validação de rankings |
+| Consultas e qrels | [`qrels.py`](../src/robustez_recuperacao/qrels.py) | Carga, `QuerySpec`, seleção por grupo/piloto, conferência de `ORIGINAL_G3` contra o manifesto congelado e **verificação de alinhamento de IDs** |
+| Avaliação | [`evaluation.py`](../src/robustez_recuperacao/evaluation.py) | Métricas com `ir-measures`, extração de top-10, `judgment_status`, `Judged@10`, `Overlap@10`, agregação e validação de rankings |
 | Diagnósticos | [`diagnostics.py`](../src/robustez_recuperacao/diagnostics.py) | Grupos de `ENUNCIADO` duplicado e empates que alcançam os rankings |
-| Registrador | [`run_registry.py`](../src/robustez_recuperacao/run_registry.py) | Pasta única por execução em `results/runs/`, proveniência e hashes |
-| Piloto | [`run_bm25_pilot.py`](../scripts/run_bm25_pilot.py) | Orquestra tudo em um comando |
+| Registrador | [`run_registry.py`](../src/robustez_recuperacao/run_registry.py) | Pasta única por execução em `results/runs/`, proveniência, hashes dos dados e dos fontes Python |
+| Orquestrador | [`retrieval_run.py`](../src/robustez_recuperacao/retrieval_run.py) | Execução reutilizável (top-100 + `ranking_top10.csv` + avaliação @10 + checagem de consistência) |
+| Piloto técnico | [`run_bm25_pilot.py`](../scripts/run_bm25_pilot.py) | Verificação rápida com 5 consultas oficiais por grupo |
+| Consultas originais | [`run_bm25_originals.py`](../scripts/run_bm25_originals.py) | Gera top-100 e top-10 e calcula `nDCG@10`, `Recall@10` e `MRR@10` nas 150 consultas originais |
 
 Testes: `tests/test_text_processing.py`, `test_corpus.py`, `test_bm25_retriever.py`,
-`test_qrels.py`, `test_evaluation.py` e `test_run_registry_and_diagnostics.py`.
+`test_qrels.py`, `test_evaluation.py`, `test_run_registry_and_diagnostics.py` e
+`test_retrieval_run.py` (92 testes automatizados no repositório).
 
 ## Como reproduzir
 
@@ -36,6 +41,7 @@ python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m pytest -q
 .venv\Scripts\python scripts\run_bm25_pilot.py
+.venv\Scripts\python scripts\run_bm25_originals.py
 ```
 
 `requirements.txt` fixa as dependências diretas e `requirements-lock.txt`
@@ -95,6 +101,11 @@ engenharia que não alteram o protocolo. Também as resumi em
 | I13 | Cada execução cria `results/runs/<UTC>_<método>_<rótulo>_<6 hex>/` com `config.json`, `provenance.json`, artefatos e `run_manifest.json` (estado `completed` ou `failed`, horários, SHA-256 dos artefatos). A proveniência registra hashes dos CSVs conferidos contra `juristcu-manifest.json`, *commit* Git, **estado sujo** da árvore e versões das bibliotecas. | Protocolo: registro automático, sem anotação manual, reutilizável por Dense e Hybrid. O estado sujo é registrado, não ocultado. |
 | I14 | Diagnósticos por execução: `duplicate_text_groups.csv`, `content_ties_in_rankings.csv` e `score_ties.csv`. | Saídas mínimas do protocolo (grupos duplicados e empates que alcançam os rankings). |
 | I15 | Ambiente em `.venv` (ignorado pelo Git) com versões fixadas em `requirements.txt` e `requirements-lock.txt`. | Atende parcialmente a pendência de fixar versões. |
+| I16 | **Escopo de "consultas originais":** executar todas as **150 consultas oficiais de `query.csv`** (`G1`, `G2` e `G3`, 50 por grupo), mantendo cada grupo estritamente separado. Além disso, o script confere automaticamente que as 50 consultas de `G3` (IDs 101–150) coincidem 100% em ID, `QRELS_PRINCIPAL_ID` e texto com as linhas `ORIGINAL_G3` de [`manifesto-consultas-experimentais-v1.csv`](manifesto-consultas-experimentais-v1.csv) (`sha256: 75635b42…`). | Atende sem ambiguidade às duas leituras possíveis de "consultas originais": (a) todas as consultas oficiais do benchmark (**Braço A — avaliação descritiva** com qrels próprios) e (b) as 50 consultas de referência `ORIGINAL_G3` do desenho de reformulações, sem misturar agregados e sem tocar nas variantes derivadas. |
+| I17 | **Geração conjunta de `ranking.csv` (top-100) e `ranking_top10.csv` (top-10):** o retriever busca até profundidade 100 e o orquestrador extrai o prefixo top-10 em `ranking_top10.csv`, conferindo em tempo de execução que avaliar `ranking_top10.csv` produz exatamente os mesmos valores por consulta que avaliar `ranking.csv` no corte `@10`. | Concilia a tarefa explícita de gerar o top-10 das consultas originais com a regra metodológica do protocolo ("gerar rankings até profundidade 100 e avaliar os dez primeiros"), preservando a entrada top-100 exigida futuramente pelo RRF Hybrid. |
+| I18 | **Coluna `judgment_status` nos rankings:** cada item de `ranking.csv` e `ranking_top10.csv` recebe `NAO_JULGADO` (`qrels_score` vazio), `JULGADO_IRRELEVANTE` (`SCORE = 0`) ou `JULGADO_RELEVANTE` (`SCORE >= 1`). | Torna explícita nos artefatos a separação conceitual entre documento não julgado e documento julgado irrelevante. |
+| I19 | **Tabelas-resumo versionadas em `results/` e rankings fora do Git:** `bm25_consultas_originais_agregado.csv`, `bm25_consultas_originais_por_consulta.csv` (somente IDs, contagens e métricas numéricas) e `bm25_consultas_originais_resumo.json` ficam versionados em `results/`; `ranking.csv` e `ranking_top10.csv` ficam apenas em `results/runs/<run_id>/`. Os agregados passaram a incluir `median`, `min` e `max` além de `mean` e `stdev`. | Segue literalmente o protocolo ("resumos pequenos e verificáveis poderão ser versionados; rankings, índices, embeddings e demais artefatos volumosos permanecerão fora do Git") e evita redistribuir textos do corpus. |
+| I20 | **Hashes dos fontes Python e salvaguarda sobre a validação humana pendente:** `provenance.json` grava `source_files_sha256` de todos os `.py` em `src/` e `scripts/`. Nenhuma das 100 variantes coloquiais/ruído nem das 4 curtas derivadas foi executada; seus textos já estavam congelados por hash (`75635b42…`) antes desta execução, e minha confirmação humana das 100 variantes permanecerá estritamente semântica, sem usar escores do BM25 em G3/G2 para selecionar ou alterar consultas. | Garante rastreabilidade criptográfica exata do código executado e protege a validade experimental contra viés de seleção pós-observação. |
 
 ### Divergência numérica registrada: grupos de `ENUNCIADO` duplicado
 
@@ -138,16 +149,88 @@ Dense for implementado**.
 > com parâmetros e métodos ainda não congelados em manifesto completo, e
 > servem apenas para testar o pipeline. **Não são resultados científicos.**
 
+## Avaliação descritiva nas consultas originais (`20261202T014811Z_bm25_originais_ecac93`)
+
+- **Execução:** `20261202T014811Z_bm25_originais_ecac93` (início UTC:
+  `2026-12-02T01:48:11Z`; local: `01/12/2026 22:48`; duração: `4,524 s`).
+- **Artefatos da execução (fora do Git):**
+  `results/runs/20261202T014811Z_bm25_originais_ecac93/`, incluindo
+  `ranking_top10.csv` (1.500 linhas de dados: 10 documentos para cada uma das
+  150 consultas, `sha256: d8778e14…`) e `ranking.csv` (14.946 linhas de dados:
+  149 consultas com 100 documentos e a consulta `43` de G1 com 46 documentos de
+  *score* positivo, `sha256: c51c96a7…`).
+- **Tabelas verificáveis versionadas no Git:**
+  [`results/bm25_consultas_originais_agregado.csv`](../results/bm25_consultas_originais_agregado.csv),
+  [`results/bm25_consultas_originais_por_consulta.csv`](../results/bm25_consultas_originais_por_consulta.csv)
+  e [`results/bm25_consultas_originais_resumo.json`](../results/bm25_consultas_originais_resumo.json).
+- **Proveniência:** dataset `LeandroRibeiro/JurisTCU` na revisão
+  `3315ff726bd0870cf857623a4c88860c9c60ec6a` (todos os hashes conferidos),
+  `clean_corpus_sha256 = e8a3b917ff995012d61ccb37f18326c01977a044e30fff074fc4ca9045e977f9`
+  (16.045 documentos, somente `ENUNCIADO`), manifesto experimental
+  `juristcu-reformulacoes-v1` conferido (`sha256: 75635b42…`), *commit* base
+  `15e5e50` com hashes SHA-256 de todos os `.py` registrados em
+  `source_files_sha256` (a árvore continha os novos arquivos desta etapa ainda
+  não commitados no instante da execução; após o *commit*, os mesmos hashes de
+  código podem ser conferidos diretamente).
+
+### Métricas centrais e cobertura por grupo oficial (`@10`)
+
+Configuração de avaliação conforme protocolo v0.5: `nDCG@10` com ganho
+`2^SCORE - 1` (`{0:0, 1:1, 2:3, 3:7}`) e desconto `log2`; `Recall@10` e `MRR@10`
+com relevância binária `SCORE >= 1`; `Judged@10` com denominador fixo 10
+(incluindo `SCORE = 0`). Nenhuma consulta precisou ser excluída (`N = 50`,
+`n_excluded = 0` em cada grupo). **Os grupos nunca são misturados em uma média
+única de 150 consultas.**
+
+| Grupo | Papel metodológico | N | `nDCG@10` média (± dp) | `Recall@10` média (± dp) | `MRR@10` média (± dp) | `Judged@10` média (± dp) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| **G3** (`ID` 101–150) | Braço A descritivo **e** âncora `ORIGINAL_G3` | 50 | **0,6428** (± 0,1625) | **0,3855** (± 0,1976) | **0,9900** (± 0,0707) | 0,4360 (± 0,2174) |
+| **G2** (`ID` 51–100) | Braço A descritivo (qrels G2 próprios) | 50 | **0,6738** (± 0,1508) | **0,4004** (± 0,1871) | **0,9667** (± 0,1347) | 0,4840 (± 0,2074) |
+| **G1** (`ID` 1–50) | Braço A descritivo (qrels G1 próprios) | 50 | **0,3390** (± 0,2369) | **0,2421** (± 0,1725) | **0,6024** (± 0,3973) | 0,2940 (± 0,1994) |
+
+Métricas secundárias com limiar estrito `SCORE >= 2` (rotuladas separadamente,
+`N = 50` em cada grupo):
+
+- **G3:** `Recall@10_rel2 = 0,5127` (± 0,2241), `MRR@10_rel2 = 0,9900` (± 0,0707).
+- **G2:** `Recall@10_rel2 = 0,5927` (± 0,2222), `MRR@10_rel2 = 0,9667` (± 0,1347).
+- **G1:** `Recall@10_rel2 = 0,3211` (± 0,2656), `MRR@10_rel2 = 0,5924` (± 0,4061).
+
+### Diagnósticos estruturais e limites de interpretação
+
+- **Cobertura incompleta dos qrels no top-10:** em média, 56,4% do top-10 em G3
+  (`Judged@10 = 0,4360`), 51,6% em G2 (`0,4840`) e 70,6% em G1 (`0,2940`)
+  correspondem a documentos **não julgados** (`NAO_JULGADO`), que recebem ganho
+  operacional zero na avaliação principal sem serem comprovadamente
+  irrelevantes. Em G3, 49 de 50 consultas posicionam um documento relevante na
+  1ª posição (`MRR@10 = 0,9900`), consistente com o fato descrito no artigo de
+  que as perguntas sintéticas partiram de documentos do próprio corpus.
+- **Empates de conteúdo e de *score*:** nenhuma das 150 consultas retornou menos
+  de 10 documentos. Em **73 das 150 consultas** (23 em G1, 22 em G2, 28 em G3),
+  ao menos um grupo de documentos com `ENUNCIADO` limpo idêntico teve 2+ membros
+  no ranking alcançando o top-10. Houve empate exato de *score* na fronteira
+  entre as posições 10 e 11 em **14 consultas** (`10, 14, 17, 19, 22, 27, 42,
+  43` em G1; `63, 65, 86` em G2; `127, 140, 147` em G3), resolvido por `KEY`
+  lexicográfica.
+- **Proibição de inferência causal G2 vs. G3 nesta tabela:** a diferença entre
+  G2 (`nDCG@10 = 0,6738`) e G3 (`nDCG@10 = 0,6428`) acima usa **qrels distintos**
+  para cada grupo (corresponde a `D − A` no protocolo v0.5, além de incluir os 4
+  pares G2 classificados como duvidosos na revisão humana). Ela **não** mede o
+  impacto isolado da reformulação de consulta.
+- **Comparação com Fernandes et al. (2026):** contextual, não reprodução exata,
+  porque indexo somente `ENUNCIADO` (excluindo `EXCERTO` para manter a mesma
+  entrada textual do futuro Dense).
+- **Amostra de G3 no Braço B futuro:** os valores por consulta de `G3`
+  (`101–150`) já são os valores `M_G3` de referência para o BM25; caso alguma
+  necessidade venha a ser excluída na confirmação humana pendente das 100
+  variantes coloquiais/ruído, `M_G3` será reagregado sobre o `N` efetivo final.
+
 ## Limitações e pendências
 
-- Avaliação cruzada G2/G3, matriz 2 × 2, contrastes, interação, avaliação
-  condensada aos julgados, deltas pareados e *bootstrap* continuam **não
-  implementados** (dependem do manifesto das variantes congelado).
-- `Judged@10` e `Overlap@10` já têm funções testadas, mas `Overlap@10` ainda
-  não é gravado por nenhuma execução; o item "avaliação cruzada, Judged@10 e
-  Overlap@10" permanece **parcialmente** pendente.
-- A avaliação descritiva completa (150 consultas oficiais) **ainda não foi
-  executada**.
-- O BM25 deste TCC (apenas `ENUNCIADO`) não reproduz exatamente o BM25 do
-  artigo do JurisTCU (que também indexa `EXCERTO`).
-- Dense, Hybrid, bootstrap e a análise pareada seguem pendentes.
+- Confirmação humana das 100 variantes coloquiais/ruído e liberação do manifesto
+  para comparação pareada permanecem **pendentes**.
+- Avaliação cruzada G2/G3 (Braço C, 46 pares oficiais validados), matriz 2 × 2,
+  contrastes, interação, avaliação condensada aos julgados, deltas pareados e
+  *bootstrap* continuam **não implementados**.
+- `Judged@10` já é calculado e reportado; `Overlap@10` já está implementado e
+  testado, mas só será gravado nas execuções comparativas entre variantes.
+- Dense, Hybrid e a análise pareada das reformulações seguem pendentes.

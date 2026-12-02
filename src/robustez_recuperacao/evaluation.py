@@ -90,6 +90,24 @@ class QueryEvaluation:
     exclusion_reason: str
 
 
+def extract_top_k(
+    rankings: Mapping[str, Ranking], k: int = CUTOFF
+) -> dict[str, list[RankedDocument]]:
+    """Extrai o prefixo top-`k` de cada ranking, preservando posições e ordem."""
+    if k < 1:
+        raise ValueError("k deve ser positivo.")
+    return {query_id: list(ranking[:k]) for query_id, ranking in rankings.items()}
+
+
+def judgment_status(score: int | None, threshold: int = 1) -> str:
+    """Rótulo explícito que distingue não julgados de julgados irrelevantes."""
+    if score is None:
+        return "NAO_JULGADO"
+    if score >= threshold:
+        return "JULGADO_RELEVANTE"
+    return "JULGADO_IRRELEVANTE"
+
+
 def judged_at_k(ranking: Ranking, judgments: Mapping[str, int], k: int = CUTOFF) -> float:
     """Judged@k com denominador fixo `k`, inclusive para rankings curtos."""
     return sum(1 for item in ranking[:k] if item.key in judgments) / k
@@ -243,6 +261,9 @@ def aggregate(evaluations: Sequence[QueryEvaluation]) -> list[dict[str, object]]
                     "n_excluded": len(items) - len(data),
                     "mean": statistics.fmean(data) if data else None,
                     "stdev": statistics.stdev(data) if len(data) > 1 else None,
+                    "median": statistics.median(data) if data else None,
+                    "min": min(data) if data else None,
+                    "max": max(data) if data else None,
                 }
             )
     return rows

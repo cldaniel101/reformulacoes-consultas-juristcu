@@ -111,6 +111,80 @@ def build_original_specs(
     return specs
 
 
+def select_group_ids(
+    queries: Sequence[Mapping[str, str]],
+    groups: Sequence[str] = ("G1", "G2", "G3"),
+) -> list[str]:
+    """Seleciona todos os IDs dos grupos indicados, em ordem numérica por grupo."""
+    if not groups:
+        raise ValueError("Informe ao menos um grupo.")
+    unknown = [group for group in groups if group not in GROUP_ID_RANGES]
+    if unknown:
+        raise ValueError(f"Grupos desconhecidos: {unknown}")
+    ordered_groups = list(dict.fromkeys(groups))
+    by_group: dict[str, list[str]] = defaultdict(list)
+    for row in queries:
+        by_group[group_of(row["ID"])].append(row["ID"])
+    selected: list[str] = []
+    for group in ordered_groups:
+        selected.extend(sorted(by_group[group], key=int))
+    return selected
+
+
+def verify_g3_against_manifest(
+    queries: Sequence[Mapping[str, str]], manifest_path: Path
+) -> dict[str, object]:
+    """Confere se as 50 consultas `ORIGINAL_G3` do manifesto batem com `query.csv`."""
+    errors: list[str] = []
+    g3_by_id = {
+        row["ID"]: row["TEXT"]
+        for row in queries
+        if group_of(row["ID"]) == "G3"
+    }
+    with manifest_path.open("r", encoding="utf-8-sig", newline="") as source:
+        rows = [
+            row
+            for row in csv.DictReader(source)
+            if row.get("TIPO_VARIANTE") == "ORIGINAL_G3"
+        ]
+
+    if len(rows) != 50:
+        errors.append(f"Esperadas 50 linhas ORIGINAL_G3; encontradas {len(rows)}.")
+
+    seen_ids: set[str] = set()
+    freeze_ids: set[str] = set()
+    for row in rows:
+        query_id = row.get("ID_VARIANTE", "")
+        need_id = row.get("ID_NECESSIDADE_G3", "")
+        official_id = row.get("ID_CONSULTA_OFICIAL", "")
+        qrels_id = row.get("QRELS_PRINCIPAL_ID", "")
+        freeze_ids.add(row.get("FREEZE_ID", ""))
+        if query_id in seen_ids:
+            errors.append(f"ID_VARIANTE ORIGINAL_G3 duplicado: {query_id}")
+        seen_ids.add(query_id)
+        if len({query_id, need_id, official_id, qrels_id}) != 1:
+            errors.append(
+                f"IDs divergentes na linha ORIGINAL_G3 de {query_id}: "
+                f"{(query_id, need_id, official_id, qrels_id)}"
+            )
+        if query_id not in g3_by_id:
+            errors.append(f"ORIGINAL_G3 {query_id} ausente de query.csv.")
+        elif row.get("TEXTO", "") != g3_by_id[query_id]:
+            errors.append(f"Texto de ORIGINAL_G3 {query_id} difere de query.csv.")
+
+    missing = sorted(set(g3_by_id) - seen_ids, key=int)
+    if missing:
+        errors.append(f"Consultas G3 ausentes do manifesto: {missing}")
+
+    return {
+        "manifest_name": manifest_path.name,
+        "freeze_ids": sorted(freeze_ids),
+        "original_g3_rows": len(rows),
+        "matches_query_csv": not errors,
+        "errors": errors,
+    }
+
+
 def select_pilot_ids(
     queries: Sequence[Mapping[str, str]], per_group: int
 ) -> list[str]:

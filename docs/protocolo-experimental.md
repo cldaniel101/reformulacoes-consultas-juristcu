@@ -9,11 +9,11 @@ assistida e confirmação humana destas 100 variantes ainda pendente.
 Informação em 06/11/2026. As configurações deste protocolo são decisões
 metodológicas que defini para orientar a implementação; a aprovação do tema não
 significa aprovação individual de cada detalhe. Em 01/12/2026, implementei o
-baseline BM25 e o pipeline de avaliação (ver
-[`baseline-bm25-e-avaliacao.md`](baseline-bm25-e-avaliacao.md)) e executei um
-piloto técnico de 15 consultas oficiais para testar a infraestrutura. Este
-documento continua sem relatar resultados científicos, retrievers Dense ou
-Hybrid ou experimentos comparativos executados.
+baseline BM25 e o pipeline de avaliação e executei tanto o piloto técnico (15
+consultas) quanto a avaliação descritiva nas 150 consultas originais oficiais
+(ver [`baseline-bm25-e-avaliacao.md`](baseline-bm25-e-avaliacao.md)). Este
+documento continua sendo o planejamento metodológico e não relata execuções de
+Dense, Hybrid ou experimentos comparativos de reformulações.
 
 ## Fundamentação e adaptação proposta
 
@@ -531,11 +531,17 @@ volumosos permanecerão fora do Git conforme `.gitignore`.
   (truncamentos do Dense permanecem pendentes).
 - [x] Implementar e testar o registrador automático de execuções junto com o
   piloto BM25.
+- [x] Executar o baseline BM25 nas 150 consultas originais oficiais (`G1`, `G2`
+  e `G3` separadamente, incluindo a âncora `ORIGINAL_G3`), gerando top-100 e
+  top-10 e calculando `nDCG@10`, `Recall@10`, `MRR@10` e `Judged@10`.
 - [x] Fixar o método percentil dos intervalos bootstrap de 95%.
 
 ## Entrega mínima de piloto desejável
 
 `JurisTCU preparado -> BM25 -> G3 validada -> ranking top-100 -> métricas top-10`.
 
-O piloto é **desejável**, mas **não uma obrigação regulamentar de TCC I**. Não
-preencher tabelas com valores que não vieram de execuções verificáveis.
+Concluída para o BM25 sobre as consultas originais em 01/12/2026
+(`20261202T014811Z_bm25_originais_ecac93`; ver
+[`baseline-bm25-e-avaliacao.md`](baseline-bm25-e-avaliacao.md)). O piloto é
+**desejável**, mas **não uma obrigação regulamentar de TCC I**. Não preencher
+tabelas com valores que não vieram de execuções verificáveis.

@@ -121,9 +121,11 @@ Loula não deve ser apresentada como aprovação individual destes detalhes:
 O repositório contém auditoria estrutural do dataset, o baseline BM25, o
 pipeline de avaliação (`ir-measures`, `Judged@10`, `Overlap@10`) com verificação
 de alinhamento de IDs e o registrador automático de execuções
-(`docs/baseline-bm25-e-avaliacao.md`). Há apenas um piloto técnico do BM25 com
-15 consultas oficiais, sem valor científico; Dense, Hybrid e resultados
-experimentais ainda não existem. A revisão humana dos 50 pares G2/G3 foi concluída: 46 G2 oficiais foram aceitas, quatro permaneceram
+(`docs/baseline-bm25-e-avaliacao.md`). O BM25 já foi executado nas 150 consultas
+originais oficiais (`G1`, `G2` e `G3` separados, com top-100 e top-10 em
+`results/runs/` e tabelas-resumo verificáveis em `results/`), cobrindo o Braço A
+descritivo e a âncora `ORIGINAL_G3`; Dense, Hybrid e resultados comparativos
+sobre o impacto das reformulações ainda não existem. A revisão humana dos 50 pares G2/G3 foi concluída: 46 G2 oficiais foram aceitas, quatro permaneceram
 duvidosas e receberam variantes curtas derivadas de G3, também validadas. A
 etapa curta tem 50 necessidades elegíveis, a avaliação cruzada tem 46 pares e o
 subconjunto concordante tem 37. Os CSVs em `docs/` são registros de auditoria e

@@ -1,7 +1,33 @@
 # Resultados experimentais
 
-Ainda **não há resultados científicos**: só existe um piloto técnico do BM25
-(ver abaixo).
+Existe até o momento apenas a **avaliação descritiva do baseline BM25 nas 150
+consultas originais oficiais** (`G1`, `G2` e `G3` separadamente, incluindo a
+âncora `ORIGINAL_G3`). **Ainda não há resultados comparativos sobre o impacto
+das reformulações**, nem execuções de Dense ou Hybrid.
+
+## Tabelas-resumo versionadas — BM25 nas consultas originais
+
+Geradas automaticamente por `python scripts/run_bm25_originals.py` na execução
+`20261202T014811Z_bm25_originais_ecac93` (UTC; 01/12/2026 no horário local):
+
+- [`bm25_consultas_originais_agregado.csv`](bm25_consultas_originais_agregado.csv)
+  — `nDCG@10`, `Recall@10`, `MRR@10`, `Judged@10` e métricas secundárias
+  (`SCORE >= 2`) por grupo oficial (`G1`, `G2`, `G3`, `N = 50` cada, `0`
+  exclusões), com média, desvio-padrão, mediana, mínimo e máximo.
+- [`bm25_consultas_originais_por_consulta.csv`](bm25_consultas_originais_por_consulta.csv)
+  — métricas individuais e contagens das 150 consultas oficiais (sem textos do
+  corpus).
+- [`bm25_consultas_originais_resumo.json`](bm25_consultas_originais_resumo.json)
+  — metadados, hashes SHA-256 dos dados, do manifesto experimental congelado,
+  dos fontes Python e dos artefatos completos (`ranking.csv` top-100 e
+  `ranking_top10.csv` top-10 em `results/runs/`, fora do Git), além do resumo de
+  empates e duplicatas.
+
+**Limites de leitura:** nenhuma média mistura `G1`, `G2` e `G3`; a diferença
+entre `G2` (qrels G2) e `G3` (qrels G3) pertence ao **Braço A descritivo** e não
+mede efeito causal isolado de reformulação; nenhuma das 100 variantes
+coloquiais/ruído foi executada. Análise completa em
+[`docs/baseline-bm25-e-avaliacao.md`](../docs/baseline-bm25-e-avaliacao.md).
 
 O [manifesto de elegibilidade da etapa curta](../docs/pareamento-g2-g3-elegibilidade-experimental.csv)
 registra 50 necessidades elegíveis, 46 pares oficiais elegíveis para a
@@ -18,8 +44,10 @@ exigir anotação manual. Cada pasta contém `config.json`, `provenance.json`,
 `run_manifest.json` (estado, horários e SHA-256 dos artefatos) e os artefatos do
 método: `ranking.csv`, `queries.csv`, `metrics_per_query.csv`,
 `metrics_aggregate.csv`, `alignment_report.json`, `duplicate_text_groups.csv`,
-`content_ties_in_rankings.csv` e `score_ties.csv`. Dense e Hybrid reutilizarão a
-mesma infraestrutura. A pasta é ignorada pelo Git.
+`content_ties_in_rankings.csv`, `score_ties.csv`, `diagnostics_summary.json` e
+`ranking_top10.csv` (top-10 explícito por consulta). Dense e Hybrid reutilizarão
+a mesma infraestrutura (`src/robustez_recuperacao/retrieval_run.py`). A pasta
+`results/runs/` é ignorada pelo Git.
 
 A execução `20261202T012434Z_bm25_piloto_22abf4` (UTC) é um **piloto técnico** de
 15 consultas oficiais para verificar a infraestrutura; não é resultado
