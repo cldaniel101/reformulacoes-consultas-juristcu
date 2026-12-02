@@ -1,9 +1,12 @@
 # Resultados experimentais
 
-Existem até o momento apenas as **avaliações descritivas de BM25, Dense e Hybrid
-nas 150 consultas originais oficiais** (`G1`, `G2` e `G3` separadamente,
-incluindo a âncora `ORIGINAL_G3`). **Ainda não há resultados comparativos sobre
-o impacto das reformulações.**
+Existem até o momento as **avaliações descritivas de BM25, Dense e Hybrid nas
+150 consultas originais oficiais** (`G1`, `G2` e `G3` separadamente, Braço A),
+a **validação técnica independente** de Dense e Hybrid e a **avaliação
+comparativa preliminar (Caminho B — TCC I)** sobre as 200 formulações do
+snapshot `juristcu-reformulacoes-v2` (Braço B sob qrels G3 fixos, sem
+bootstrap). Bootstrap pareado, avaliação cruzada G2/G3 e análise condensada
+ficam para o TCC II.
 
 ## Tabelas-resumo versionadas — BM25 nas consultas originais
 
@@ -91,12 +94,33 @@ descritiva dos três métodos estão em
   (`max_abs_diff = 0,0` em 1.800 valores `@10`). Ver
   [`docs/experimentos/validacao-dense-e-hybrid.md`](../docs/experimentos/validacao-dense-e-hybrid.md).
 
+## Tabelas-resumo preliminares — Variantes `juristcu-reformulacoes-v2` (Caminho B — TCC I)
+
+Geradas por `python scripts/run_v2_variants_preliminary.py --local-files-only`
+sobre as 200 formulações (50 necessidades × 4 variantes: `ORIGINAL_G3`,
+`CURTA`, `COLOQUIAL`, `RUIDO_ORTOGRAFICO`) sob qrels G3 fixos, para BM25,
+Dense e Hybrid:
+
+- [`variantes_v2_preliminar_agregado.csv`](variantes_v2_preliminar_agregado.csv)
+  — médias, desvios-padrão, diferenças absolutas pareadas contra `ORIGINAL_G3`,
+  variações relativas complementares, `Judged@10`, `Overlap@10` e contagens de
+  necessidades melhoradas/pioradas/empatadas por método e variante.
+- [`variantes_v2_preliminar_deltas_por_necessidade.csv`](variantes_v2_preliminar_deltas_por_necessidade.csv)
+  — métricas individuais, deltas pareados e `Overlap@10` das 600 combinações
+  `(método, necessidade, variante)` (sem textos do corpus).
+- [`variantes_v2_preliminar_resumo.json`](variantes_v2_preliminar_resumo.json)
+  — metadados, `run_id`s em `results/runs/`, verificação 50/50 das âncoras
+  `ORIGINAL_G3`, hashes e lista explícita das etapas reservadas ao TCC II.
+
+Tabela formatada e parágrafo de interpretação preliminar em
+[`docs/experimentos/variantes-v2-preliminar.md`](../docs/experimentos/variantes-v2-preliminar.md).
+
 O [manifesto de elegibilidade da etapa curta](../data/manifests/pareamento-g2-g3-elegibilidade-experimental.csv)
 registra 50 necessidades elegíveis, 46 pares oficiais elegíveis para a
-avaliação cruzada e 37 pares no subconjunto concordante. Essas contagens são de
-preparação metodológica, não resultados de recuperação. O snapshot
-`juristcu-reformulacoes-v2` com as quatro formulações foi liberado em 02/12/2026,
-mas nenhuma variante reformulada foi executada ainda.
+avaliação cruzada e 37 pares no subconjunto concordante. O snapshot
+`juristcu-reformulacoes-v2` foi liberado e executado de forma preliminar no
+Braço B em 02/12/2026; a avaliação cruzada G2/G3 (46/37 pares), o bootstrap e a
+análise condensada ficam para o TCC II.
 
 ## Registrador automático de execuções (implementado em 01/12/2026)
 

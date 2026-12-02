@@ -19,9 +19,14 @@ avaliação descritiva nas mesmas 150 consultas originais oficiais (ver
 [`../experimentos/dense-e5-e-avaliacao.md`](../experimentos/dense-e5-e-avaliacao.md)) e
 o retriever Hybrid (RRF `k=60`, pesos iguais, entradas top-100 de BM25 e Dense)
 sobre as mesmas 150 consultas originais oficiais (ver
-[`../experimentos/hybrid-rrf-e-avaliacao.md`](../experimentos/hybrid-rrf-e-avaliacao.md)). Este
-documento continua sendo o planejamento metodológico e não relata experimentos
-comparativos de reformulações (Braços B e C).
+[`../experimentos/hybrid-rrf-e-avaliacao.md`](../experimentos/hybrid-rrf-e-avaliacao.md)),
+validei tecnicamente Dense e Hybrid
+([`../experimentos/validacao-dense-e-hybrid.md`](../experimentos/validacao-dense-e-hybrid.md))
+e executei a avaliação preliminar sobre as 200 formulações de
+`juristcu-reformulacoes-v2`
+([`../experimentos/variantes-v2-preliminar.md`](../experimentos/variantes-v2-preliminar.md)).
+Este documento permanece como especificação metodológica; bootstrap, avaliação
+cruzada G2/G3 e análise condensada ficam reservados ao TCC II.
 
 ## Fundamentação e adaptação proposta
 
@@ -515,7 +520,8 @@ volumosos permanecerão fora do Git conforme `.gitignore`.
 ## Pendências antes da implementação comparativa
 
 - [x] Aprovar com Loula a mudança de tema e o direcionamento científico em IR.
-- [ ] Concluir a formalização administrativa da mudança de tema.
+- [x] Concluir a formalização administrativa da mudança de tema e enviá-la ao
+  coordenador (registrado em 02/12/2026).
 - [x] Gerar a tabela dos 50 pares candidatos G2/G3 para revisão.
 - [x] Realizar a triagem semântica assistida dos 50 pares e registrar as
   justificativas e a correspondência dos qrels.

@@ -36,7 +36,7 @@ Minha formulação de referência, consolidada a partir dessas recomendações, 
 Essa aprovação cobre a mudança de tema e o direcionamento científico. Ela não
 significa que Loula aprovou individualmente a redação exata do título, cada
 parâmetro, modelo ou decisão técnica. A formalização administrativa da mudança
-continua pendente.
+de tema já foi concluída e enviada ao coordenador (registrado em 02/12/2026).
 
 ### Orientação científica e autonomia
 
@@ -569,6 +569,36 @@ Hybrid nas 150 consultas originais:
   às tabelas versionadas em `results/`, além de teste automatizado do contrato
   `QuerySpec(query_id != qrels_id)` e `Overlap@10`.
 
+### Execução preliminar sobre `juristcu-reformulacoes-v2`, formalização e expansão bibliográfica — 02/12/2026
+
+**Status:** concluí o recorte enxuto (**Caminho B**) para o relatório parcial de
+TCC I:
+
+1. **Formalização administrativa:** registrei que a formalização da mudança de
+   tema já foi concluída e enviada ao coordenador.
+2. **Base bibliográfica:** expandi [`references.bib`](../../references.bib) de 3
+   para **16 referências verificadas** (cobrindo RI clássica, BM25, embeddings
+   densos/Sentence-BERT/DPR/Multilingual E5, fusão RRF, modelos/benchmarks em
+   português como BERTimbau e mMARCO, variabilidade de consultas, nDCG,
+   avaliação sob julgamentos incompletos/listas condensadas e bootstrap) e
+   organizei suas funções no TCC em [`../bibliografia/referencias.md`](../bibliografia/referencias.md).
+3. **Execução preliminar nas 200 formulações de `juristcu-reformulacoes-v2`:**
+   executei BM25 (`20261202T132445Z_bm25_variantes_v2_preliminar_e2c6a3`), Dense
+   (`20261202T132459Z_dense_variantes_v2_preliminar_85b575`) e Hybrid
+   (`20261202T132507Z_hybrid_variantes_v2_preliminar_25f836`) sobre as 50
+   necessidades × 4 variantes (`ORIGINAL_G3`, `CURTA`, `COLOQUIAL`,
+   `RUIDO_ORTOGRAFICO`) sob qrels G3 fixos (Braço B), conferindo 50/50 exatas
+   nas âncoras `ORIGINAL_G3`. Registro completo, tabela comparativa preliminar
+   e parágrafo cauteloso para o TCC I em
+   [`../experimentos/variantes-v2-preliminar.md`](../experimentos/variantes-v2-preliminar.md).
+
+**Decisão de recorte TCC I vs. TCC II:** para priorizar a escrita do relatório
+parcial (entrega em 07/12/2026), mantenho nesta etapa apenas as médias,
+diferenças absolutas pareadas, variação relativa complementar, `Judged@10` e
+`Overlap@10`. Bootstrap pareado (10.000 reamostragens, IC 95%), avaliação
+cruzada G2/G3 (46 pares / 37 concordantes), análise condensada aos julgados,
+gráficos definitivos e discussão científica aprofundada ficam para o **TCC II**.
+
 ### Organização estrutural de `docs/` e `data/` — 01/12/2026
 
 Para separar estritamente documentação em prosa de artefatos de dados e
@@ -602,7 +632,8 @@ Esses diagnósticos são complementares e não mudam o objeto central da pesquis
 
 ## Pendências explícitas
 
-- [ ] Concluir a formalização administrativa da mudança de tema.
+- [x] Concluir a formalização administrativa da mudança de tema e enviá-la ao
+  coordenador (registrado em 02/12/2026).
 - [x] Concluir a triagem semântica assistida dos 50 pares G2/G3 e registrar
   justificativas e correspondência dos qrels.
 - [x] Validar humanamente os 50 pares oficiais.
@@ -651,11 +682,23 @@ Esses diagnósticos são complementares e não mudam o objeto central da pesquis
   diferenças de indexação, pré-processamento, parâmetros e métricas.
 - [x] Produzir a primeira tabela de métricas e um parágrafo coeso de
   interpretação do BM25 nas consultas originais.
-- [ ] Aprofundar as duas trilhas bibliográficas indicadas por Loula.
+- [x] Validar independentemente Dense e Hybrid, seus rankings e a
+  compatibilidade com o pipeline de avaliação (`scripts/validate_dense_hybrid.py`).
+- [x] Executar BM25, Dense e Hybrid sobre todas as 200 formulações de
+  `juristcu-reformulacoes-v2` (`ORIGINAL_G3`, `CURTA`, `COLOQUIAL` e
+  `RUIDO_ORTOGRAFICO`) e produzir tabela comparativa preliminar e parágrafo de
+  interpretação inicial para o TCC I (`docs/experimentos/variantes-v2-preliminar.md`).
+- [x] Expandir a base bibliográfica verificada (`references.bib` com 16
+  referências).
+- [ ] No TCC II: realizar análise estatística com bootstrap pareado (IC 95%),
+  avaliação cruzada G2/G3 (Braço C), análise condensada aos julgados, gráficos
+  definitivos e discussão científica aprofundada.
+- [ ] Aprofundar continuamente as duas trilhas bibliográficas indicadas por Loula.
 
-Obtive apenas as métricas descritivas de BM25, Dense e Hybrid nas consultas
-oficiais originais (Braço A e âncora `ORIGINAL_G3`). As execuções sobre as
-variantes reformuladas e as avaliações comparativas pareadas seguem pendentes.
+Obtive as métricas descritivas de BM25, Dense e Hybrid nas consultas oficiais
+originais (Braço A) e a avaliação preliminar pareada sobre as 200 formulações de
+`juristcu-reformulacoes-v2` (Braço B sem bootstrap). Bootstrap, avaliação
+cruzada G2/G3 e análise condensada permanecem para o TCC II.
 
 ## Histórico da evolução científica
 
@@ -704,9 +747,16 @@ variantes reformuladas e as avaliações comparativas pareadas seguem pendentes.
   as execuções oficiais de BM25 e Dense, e registrei as decisões H1–H8.
 - **02/12/2026 — Validação técnica Dense e Hybrid:** implementei e executei
   auditoria independente de proveniência, rankings, recálculo de cosseno/RRF e
-  compatibilidade com `ir-measures`/`QuerySpec` (130 testes passando; diferença
-  máxima `0,0` nos 1.800 valores de métricas `@10`). Variantes reformuladas e
-  comparação pareada continuam pendentes.
+  compatibilidade com `ir-measures`/`QuerySpec` (diferença máxima `0,0` nos
+  1.800 valores de métricas `@10`).
+- **02/12/2026 — Formalização, bibliografia e execução preliminar `v2` (Caminho B):**
+  registrei o envio da formalização administrativa da mudança de tema ao
+  coordenador, expandi `references.bib` para 16 referências verificadas e
+  executei BM25, Dense e Hybrid nas 200 formulações de
+  `juristcu-reformulacoes-v2` (`ORIGINAL_G3`, `CURTA`, `COLOQUIAL`,
+  `RUIDO_ORTOGRAFICO`), gerando a tabela preliminar e o parágrafo cauteloso para
+  o TCC I. Bootstrap, avaliação cruzada G2/G3, análise condensada e gráficos
+  definitivos ficam para o TCC II.
 
 Este histórico preserva a evolução do projeto sem manter como atuais decisões
 que foram substituídas.

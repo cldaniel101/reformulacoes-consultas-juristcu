@@ -10,9 +10,9 @@ Este é meu TCC de Engenharia de Computação da UEFS. Meu tema de referência �
 documentos jurídicos em português brasileiro**.
 
 Loula aprovou a mudança de tema e o direcionamento científico em Recuperação de
-Informação na reunião de 06/11/2026. Essa aprovação não implica aprovação
-individual de todas as escolhas técnicas nem conclusão da formalização
-administrativa da mudança.
+Informação na reunião de 06/11/2026. A formalização administrativa da mudança já
+foi concluída e enviada ao coordenador (registrado em 02/12/2026). Essa
+aprovação não implica aprovação individual de todas as escolhas técnicas.
 
 Tenho autonomia para tomar e documentar decisões de pesquisa sem consultar
 Loula continuamente. Loula acompanha e aconselha o trabalho, mantendo suas
@@ -124,7 +124,8 @@ Loula não deve ser apresentada como aprovação individual destes detalhes:
   `variantes-consultas.md`.
 - `docs/experimentos/`: relatórios técnicos e conferências de métodos
   (`baseline-bm25-e-avaliacao.md`, `dense-e5-e-avaliacao.md`,
-  `hybrid-rrf-e-avaliacao.md`).
+  `hybrid-rrf-e-avaliacao.md`, `validacao-dense-e-hybrid.md`,
+  `variantes-v2-preliminar.md`).
 - `docs/bibliografia/`: `referencias.md` (`references.bib` fica na raiz).
 - `docs/historico/`: consolidações históricas e notas operacionais arquivadas
   (não usar como instruções ativas).
@@ -143,25 +144,20 @@ Loula não deve ser apresentada como aprovação individual destes detalhes:
 O repositório contém auditoria estrutural do dataset, o baseline BM25, o
 retriever Dense (`intfloat/multilingual-e5-base`), o retriever Hybrid (RRF
 `k=60`, pesos iguais, entradas top-100 de BM25 e Dense com aritmética racional
-exata), o pipeline de avaliação (`ir-measures`, `Judged@10`, `Overlap@10`) com
-verificação de alinhamento de IDs e o registrador automático de execuções
-(`docs/experimentos/baseline-bm25-e-avaliacao.md`,
-`docs/experimentos/dense-e5-e-avaliacao.md` e
-`docs/experimentos/hybrid-rrf-e-avaliacao.md`). BM25, Dense e Hybrid já foram
-executados nas 150 consultas originais oficiais (`G1`, `G2` e `G3` separados,
-sobre a mesma unidade de indexação — `clean_corpus_sha256` idêntico — com
-top-100 e top-10 em `results/runs/` e tabelas-resumo verificáveis em
-`results/`), cobrindo o Braço A descritivo e a âncora `ORIGINAL_G3`; o BM25
-também conta com a conferência com Fernandes et al. (2026) e a primeira tabela e
-parágrafo de interpretação para o TCC I. Resultados comparativos sobre o impacto
-das reformulações (Braços B e C) ainda não existem. A revisão humana dos 50
-pares G2/G3 foi concluída: 46 G2 oficiais foram aceitas, quatro permaneceram
-duvidosas e receberam variantes curtas derivadas de G3, também validadas. A
-etapa curta tem 50 necessidades elegíveis, a avaliação cruzada tem 46 pares e o
-subconjunto concordante tem 37. Em 02/12/2026, também foram confirmadas
-humanamente as 50 variantes coloquiais e as 50 com ruído ortográfico, liberando
-o snapshot `juristcu-reformulacoes-v2` para comparação. Os CSVs em
-`data/validation/` e `data/manifests/` são registros de auditoria e devem ser
-preservados. A prioridade acadêmica imediata também inclui formalizar
-administrativamente a mudança de tema. O piloto BM25 é desejável, não
-obrigatório no TCC I.
+exata), o pipeline de avaliação (`ir-measures`, `Judged@10`, `Overlap@10`), o
+módulo de validação técnica independente (`validation_dense_hybrid.py`), o
+executor preliminar de variantes (`variant_experiment.py`) e o registrador
+automático de execuções. BM25, Dense e Hybrid já foram executados nas 150
+consultas originais oficiais (`G1`, `G2` e `G3` separados, sobre a mesma unidade
+de indexação — `clean_corpus_sha256` idêntico), validados de forma independente
+(`validation_passed = true`, `max_abs_diff = 0,0`) e executados de forma
+preliminar sobre as 200 formulações do snapshot congelado e liberado
+`juristcu-reformulacoes-v2` (`ORIGINAL_G3`, `CURTA`, `COLOQUIAL`,
+`RUIDO_ORTOGRAFICO`, com qrels G3 fixos; resultados preliminares em
+`docs/experimentos/variantes-v2-preliminar.md` e `results/`). A formalização
+administrativa da mudança de tema já foi enviada ao coordenador, e
+`references.bib` foi expandido para 16 referências verificadas. Ficam para o
+TCC II: análise estatística com bootstrap pareado (IC 95%), avaliação cruzada
+G2/G3 (46 pares / 37 concordantes), análise condensada aos julgados, gráficos
+definitivos e discussão científica aprofundada. Os CSVs em `data/validation/` e
+`data/manifests/` são registros de auditoria e devem ser preservados.
