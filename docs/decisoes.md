@@ -101,10 +101,12 @@ Estas escolhas vieram do protocolo v0.2 de 03/11/2026, atualizado em
 | Estabilidade | Overlap@10 complementar, sem substituir efetividade |
 | Unidade e identificador | Um registro de `doc.csv`, identificado por `KEY`, sem *chunking* |
 | Texto indexado | Somente `ENUNCIADO` no experimento principal; excluir `EXCERTO` |
+| Relevância documental | Avaliar `DOC_ID` dos qrels contra `KEY`; não criar relevância por trecho |
 | Pré-processamento | Remover HTML, interpretar entidades, normalizar Unicode NFC e espaços; preservar acentos, números, siglas e negações; sem correção ortográfica |
 | Profundidades | Gerar rankings top-100 e avaliar top-10 |
 | BM25 | `rank-bm25/BM25Okapi`; `k1=1.2`, `b=0.75`, `epsilon=0.25`; `\w+` Unicode em minúsculas; sem *stopwords* ou *stemming* |
 | Dense | `intfloat/multilingual-e5-base` com `sentence-transformers`; prefixos `query:`/`passage:`, L2, cosseno, Float32, busca exata e sem *fine-tuning* |
+| Revisão inicial do Dense | `d128750597153bb5987e10b1c3493a34e5a4502a` |
 | Hybrid | RRF com `k=60`, top-100 de cada método, pesos iguais e ausência com contribuição zero |
 | Empates | Resolver por `KEY` em ordem lexicográfica |
 | Relevância binária | `SCORE >= 1`; análise secundária com `SCORE >= 2` |
@@ -165,6 +167,45 @@ artigo do JurisTCU indexa `ENUNCIADO` e `EXCERTO` no BM25 de referência e apena
 `ENUNCIADO` nos experimentos densos; portanto, meu futuro baseline não será
 descrito como reprodução exata do artigo.
 
+### Auditoria da unidade de indexação e do limite do Dense — 01/12/2026
+
+Inspecionei os 16.045 documentos da revisão
+`3315ff726bd0870cf857623a4c88860c9c60ec6a` do JurisTCU com o tokenizador do
+`intfloat/multilingual-e5-base` na revisão
+`d128750597153bb5987e10b1c3493a34e5a4502a`. A contagem incluiu o prefixo
+`passage:` e os tokens especiais. Esta foi uma auditoria de preparação do
+corpus, não uma execução de recuperação nem um resultado científico.
+
+- `ENUNCIADO` possui mediana de 67 tokens, percentil 95 de 135 e máximo de 871.
+- Apenas 4 documentos excedem 512 tokens (0,02% do corpus). Nenhum dos 1.651
+  documentos distintos presentes nos qrels e nenhum dos 507 documentos
+  positivos distintos de G3 excede esse limite.
+- `ENUNCIADO + EXCERTO` excederia 512 tokens em 12.569 documentos (78,34%), o
+  que tornaria o conteúdo efetivamente observado pelo Dense muito diferente do
+  conteúdo do BM25 sem introduzir segmentação ou outro modelo.
+- Há 987 grupos de `ENUNCIADO` limpo duplicado, envolvendo 2.409 `KEY`s
+  (15,01% do corpus). Duzentos documentos presentes nos qrels pertencem a esses
+  grupos. Em oito consultas, documentos julgados com o mesmo `ENUNCIADO` limpo
+  recebem notas diferentes.
+
+Com base nessa evidência, mantenho um registro de `doc.csv` como documento,
+`KEY` como identificador, somente `ENUNCIADO` como conteúdo e ausência de
+*chunking* no experimento principal. O Dense truncará somente os quatro casos
+acima de 512 tokens; não os excluirei e registrarei `KEY`, comprimento antes do
+truncamento e quantidade descartada. BM25 e Dense receberão exatamente a mesma
+string limpa antes das tokenizações próprias de cada método.
+
+A relevância será documental: `DOC_ID` nos qrels deve corresponder a `KEY`.
+Como não haverá trechos, não criarei IDs de trecho nem regras de agregação de
+trechos para documentos. Manterei documentos com texto duplicado como unidades
+distintas, porque os qrels distinguem seus `KEY`s; os empates continuarão sendo
+resolvidos por `KEY`. Registrarei grupos de texto idêntico e empates que atinjam
+os rankings avaliados como ameaça à validade: usando apenas `ENUNCIADO`, o
+retriever não dispõe de evidência textual para diferenciar esses documentos.
+Não acrescentarei `EXCERTO` ou metadados apenas para romper os empates, pois
+isso alteraria o conteúdo experimental e, no caso de `EXCERTO`, criaria
+truncamento generalizado no Dense.
+
 ## Diagnósticos adicionais propostos
 
 Sem tratá-los como aprovados ou executados, posso acrescentar análises
@@ -193,7 +234,9 @@ Esses diagnósticos são complementares e não mudam o objeto central da pesquis
 - [ ] Implementar e testar avaliação cruzada, Judged@10 e Overlap@10.
 - [ ] Definir geração, parâmetros, sementes e revisão humana das variantes
   coloquiais e com ruído ortográfico.
-- [ ] Fixar versões das bibliotecas e revisão do `multilingual-e5-base`.
+- [ ] Fixar versões das bibliotecas; a revisão inicial do
+  `multilingual-e5-base` foi fixada em
+  `d128750597153bb5987e10b1c3493a34e5a4502a`.
 - [ ] Testar tokenização, truncamento, busca exata, RRF e desempates.
 - [x] Fixar o método percentil dos intervalos bootstrap de 95%.
 - [ ] Implementar o registrador automático junto com o piloto BM25.

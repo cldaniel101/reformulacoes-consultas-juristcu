@@ -168,6 +168,17 @@ todos os métodos e excluirá `EXCERTO`. A transformação compartilhada remover
 HTML, interpretará entidades, normalizará Unicode NFC e espaços e preservará
 acentos, números, siglas e negações, sem correção ortográfica.
 
+Uma auditoria de comprimento realizada em 01/12/2026, ainda como preparação de
+dados e não como execução experimental, confirmou essa escolha. Com o
+tokenizador do `intfloat/multilingual-e5-base` na revisão
+`d128750597153bb5987e10b1c3493a34e5a4502a`, prefixo `passage:` e tokens
+especiais, somente 4 de 16.045 `ENUNCIADO`s excedem 512 tokens; nenhum dos
+1.651 documentos distintos presentes nos qrels excede o limite. A concatenação
+`ENUNCIADO + EXCERTO`, em contraste, excederia 512 tokens em 12.569 documentos
+(78,34%). Os quatro casos longos permanecerão no corpus e serão truncados pelo
+Dense, com seus `KEY`s e contagens registrados. A relevância continuará sendo
+avaliada por documento (`DOC_ID` dos qrels associado a `KEY`), não por trecho.
+
 Os rankings terão profundidade 100 e a avaliação usará o top-10. As métricas
 centrais serão `nDCG@10`, `Recall@10` e `MRR@10`; `Judged@10` será um diagnóstico
 de cobertura. O [protocolo experimental](docs/protocolo-experimental.md) fixa
@@ -255,7 +266,8 @@ modelo denso.
 - [ ] Definir e registrar a geração e a revisão humana das variantes coloquiais
   e com ruído ortográfico.
 - [x] Fixar método percentil dos intervalos bootstrap.
-- [ ] Fixar versões das dependências e revisão do modelo.
+- [ ] Fixar versões das dependências; a revisão inicial do modelo já foi fixada.
+- [x] Fixar a revisão inicial do `intfloat/multilingual-e5-base`.
 - [ ] Implementar, junto com o piloto BM25, o registrador automático em
   `results/runs/`.
 - [ ] Implementar e avaliar o piloto BM25, se viável no TCC I.

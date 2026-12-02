@@ -104,6 +104,8 @@ procedimento, as limitações e os arquivos de evidência.
 | Campo textual principal | `ENUNCIADO` |
 | Campo `EXCERTO` | Excluído do experimento principal |
 | Segmentação | Sem *chunking* |
+| Unidade de relevância | Documento: `DOC_ID` dos qrels associado a `KEY` |
+| Textos acima do limite Dense | Manter no corpus e truncar em 512 tokens; registrar `KEY` e perda |
 | Treinamento | Sem treinamento ou *fine-tuning* com o JurisTCU |
 | Reutilização | Uma indexação por configuração, reutilizada entre consultas |
 | Profundidade dos rankings | Top-100 por método |
@@ -114,6 +116,22 @@ indexa `SUMMARY`/`ENUNCIADO` e `EXCERPT`/`EXCERTO` no BM25 de referência e usa
 `SUMMARY`/`ENUNCIADO` nos embeddings densos. A escolha deste TCC de usar somente
 `ENUNCIADO` para BM25 e Dense controla o texto comparado entre os métodos, mas
 impede apresentar o futuro baseline como reprodução exata do artigo.
+
+Uma auditoria de preparação realizada em 01/12/2026 confirmou que essa escolha
+evita uma assimetria textual ampla. Com o tokenizador do
+`intfloat/multilingual-e5-base` na revisão
+`d128750597153bb5987e10b1c3493a34e5a4502a`, incluindo `passage:` e tokens
+especiais, `ENUNCIADO` tem mediana de 67 tokens, percentil 95 de 135 e apenas
+4 de 16.045 documentos acima de 512 tokens. Nenhum dos 1.651 documentos
+distintos presentes nos qrels é truncado. Se `EXCERTO` fosse concatenado,
+12.569 documentos (78,34%) excederiam o limite. Essas contagens caracterizam o
+corpus e não constituem resultados de recuperação.
+
+Há também 987 grupos de `ENUNCIADO` limpo duplicado, envolvendo 2.409 `KEY`s.
+Os documentos continuarão separados porque a unidade dos qrels é `KEY`. Como
+BM25 e Dense não podem distinguir documentos com a mesma string de entrada,
+registrarei os grupos duplicados e os empates que alcançarem os rankings
+avaliados. Não usarei `EXCERTO` ou metadados apenas para desempatar.
 
 ### Pré-processamento compartilhado
 
@@ -166,6 +184,7 @@ por `KEY` em ordem lexicográfica.
 | Parâmetro | Minha decisão |
 | --- | --- |
 | Modelo | `intfloat/multilingual-e5-base` |
+| Revisão do modelo | `d128750597153bb5987e10b1c3493a34e5a4502a` |
 | Biblioteca | `sentence-transformers` |
 | Dimensão | 768 |
 | Comprimento máximo | 512 tokens |
@@ -184,6 +203,13 @@ truncamento em 512 tokens. Cada execução deverá registrar a revisão/*commit*
 modelo, versões das bibliotecas e quantidade de documentos e consultas
 truncados. Como o corpus tem 16.045 documentos, a configuração inicial adotará
 busca vetorial exata para não introduzir erro e parâmetros de ANN.
+
+Aplicarei `passage:` antes da tokenização e configurarei explicitamente o
+limite total de 512 tokens, incluindo tokens especiais. Para cada texto,
+registrarei o comprimento sem truncamento e o indicador de truncamento. Os
+quatro documentos longos permanecerão recuperáveis pela representação
+truncada; não criarei trechos nem agregarei *scores* de trechos no experimento
+principal.
 
 Empates serão resolvidos por `KEY` em ordem lexicográfica.
 
@@ -427,6 +453,8 @@ Cada execução deverá produzir arquivos CSV ou JSON auditáveis com:
   interação por necessidade, método e métrica; `Overlap@10` e comprimento do ranking;
 - consultas incluídas e excluídas, com motivo;
 - `Judged@10` e contagens de truncamento do Dense;
+- grupos de `ENUNCIADO` duplicado e empates por conteúdo que alcancem os
+  rankings avaliados;
 - deltas pareados, dispersão e configuração do bootstrap.
 
 O piloto BM25 deverá inaugurar um registrador automático em `results/runs/`.
@@ -454,7 +482,7 @@ volumosos permanecerão fora do Git conforme `.gitignore`.
   coloquiais e com ruído ortográfico.
 - [ ] Fixar versões de Python, `rank-bm25`, `sentence-transformers`,
   `ir-measures` e dependências transitivas relevantes.
-- [ ] Fixar a revisão do modelo `intfloat/multilingual-e5-base`.
+- [x] Fixar a revisão inicial do modelo `intfloat/multilingual-e5-base`.
 - [ ] Testar a conversão HTML, NFC e a tokenização `\w+` em casos-limite.
 - [ ] Testar alinhamento `DOC_ID`/`KEY`, métricas, empates e truncamentos.
 - [ ] Implementar e testar o registrador automático de execuções junto com o piloto BM25.
