@@ -1,9 +1,9 @@
 # Resultados experimentais
 
-Existe até o momento apenas a **avaliação descritiva do baseline BM25 nas 150
+Existem até o momento apenas as **avaliações descritivas de BM25 e Dense nas 150
 consultas originais oficiais** (`G1`, `G2` e `G3` separadamente, incluindo a
-âncora `ORIGINAL_G3`). **Ainda não há resultados comparativos sobre o impacto
-das reformulações**, nem execuções de Dense ou Hybrid.
+âncora `ORIGINAL_G3`). **Ainda não há Hybrid nem resultados comparativos sobre o
+impacto das reformulações.**
 
 ## Tabelas-resumo versionadas — BM25 nas consultas originais
 
@@ -30,12 +30,39 @@ coloquiais/ruído foi executada. A primeira tabela formatada, o parágrafo únic
 de interpretação para o TCC I e a análise completa estão em
 [`docs/experimentos/baseline-bm25-e-avaliacao.md`](../docs/experimentos/baseline-bm25-e-avaliacao.md).
 
+## Tabelas-resumo versionadas — Dense nas consultas originais
+
+Geradas automaticamente por `python scripts/run_dense_originals.py --local-files-only`
+na execução `20261202T121252Z_dense_originais_832145` (UTC; 02/12/2026 no horário
+local), sobre a mesma unidade de indexação (`clean_corpus_sha256 = e8a3b917…e977f9`)
+e o mesmo conjunto experimental do BM25:
+
+- [`dense_consultas_originais_agregado.csv`](dense_consultas_originais_agregado.csv)
+  — `nDCG@10`, `Recall@10`, `MRR@10`, `Judged@10` e métricas secundárias
+  (`SCORE >= 2`) por grupo oficial (`G1`, `G2`, `G3`, `N = 50` cada, `0`
+  exclusões), com média, desvio-padrão, mediana, mínimo e máximo.
+- [`dense_consultas_originais_por_consulta.csv`](dense_consultas_originais_por_consulta.csv)
+  — métricas individuais e contagens das 150 consultas oficiais (sem textos do
+  corpus).
+- [`dense_consultas_originais_resumo.json`](dense_consultas_originais_resumo.json)
+  — metadados, revisão e SHA-256 dos pesos do `intfloat/multilingual-e5-base`,
+  hashes dos dados, do manifesto, dos fontes Python, dos embeddings e dos
+  artefatos completos em `results/runs/` (fora do Git), além dos diagnósticos de
+  truncamento e empates.
+- [`dense_documentos_truncados.csv`](dense_documentos_truncados.csv) — os 4
+  `KEY`s do corpus acima de 512 tokens com o total de tokens antes do
+  truncamento e a quantidade descartada (nenhum presente nos qrels nem no
+  top-10).
+
+A documentação completa e a leitura lado a lado com o BM25 estão em
+[`docs/experimentos/dense-e5-e-avaliacao.md`](../docs/experimentos/dense-e5-e-avaliacao.md).
+
 O [manifesto de elegibilidade da etapa curta](../data/manifests/pareamento-g2-g3-elegibilidade-experimental.csv)
 registra 50 necessidades elegíveis, 46 pares oficiais elegíveis para a
 avaliação cruzada e 37 pares no subconjunto concordante. Essas contagens são de
-preparação metodológica, não resultados de recuperação. O manifesto final das
-quatro formulações permanece pendente das variantes coloquiais e com ruído
-ortográfico.
+preparação metodológica, não resultados de recuperação. O snapshot
+`juristcu-reformulacoes-v2` com as quatro formulações foi liberado em 02/12/2026,
+mas nenhuma variante reformulada foi executada ainda.
 
 ## Registrador automático de execuções (implementado em 01/12/2026)
 
@@ -46,7 +73,9 @@ exigir anotação manual. Cada pasta contém `config.json`, `provenance.json`,
 método: `ranking.csv`, `queries.csv`, `metrics_per_query.csv`,
 `metrics_aggregate.csv`, `alignment_report.json`, `duplicate_text_groups.csv`,
 `content_ties_in_rankings.csv`, `score_ties.csv`, `diagnostics_summary.json` e
-`ranking_top10.csv` (top-10 explícito por consulta). Dense e Hybrid reutilizarão
+`ranking_top10.csv` (top-10 explícito por consulta), além de artefatos específicos
+do método quando aplicável (no Dense: `dense_truncated_documents.csv` e
+`dense_document_token_lengths.csv`). Dense já reutilizou e Hybrid reutilizará
 a mesma infraestrutura (`src/robustez_recuperacao/retrieval_run.py`). A pasta
 `results/runs/` é ignorada pelo Git.
 

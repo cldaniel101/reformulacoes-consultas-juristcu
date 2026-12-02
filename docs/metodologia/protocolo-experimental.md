@@ -12,9 +12,13 @@ metodológicas que defini para orientar a implementação; a aprovação do tema
 significa aprovação individual de cada detalhe. Em 01/12/2026, implementei o
 baseline BM25 e o pipeline de avaliação e executei tanto o piloto técnico (15
 consultas) quanto a avaliação descritiva nas 150 consultas originais oficiais
-(ver [`../experimentos/baseline-bm25-e-avaliacao.md`](../experimentos/baseline-bm25-e-avaliacao.md)). Este
+(ver [`../experimentos/baseline-bm25-e-avaliacao.md`](../experimentos/baseline-bm25-e-avaliacao.md)). Em
+02/12/2026, implementei o retriever Dense (`intfloat/multilingual-e5-base`) sobre
+a mesma unidade de indexação e o mesmo conjunto experimental do BM25 e executei a
+avaliação descritiva nas mesmas 150 consultas originais oficiais (ver
+[`../experimentos/dense-e5-e-avaliacao.md`](../experimentos/dense-e5-e-avaliacao.md)). Este
 documento continua sendo o planejamento metodológico e não relata execuções de
-Dense, Hybrid ou experimentos comparativos de reformulações.
+Hybrid ou experimentos comparativos de reformulações.
 
 ## Fundamentação e adaptação proposta
 
@@ -533,19 +537,23 @@ volumosos permanecerão fora do Git conforme `.gitignore`.
   unidade de indexação, consultas, variantes, qrels e hashes.
 - [x] Confirmar humanamente as 100 variantes e liberar o manifesto
   `juristcu-reformulacoes-v2` para comparação.
-- [ ] Fixar versões de Python, `rank-bm25`, `sentence-transformers`,
-  `ir-measures` e dependências transitivas relevantes. Parcial: Python 3.11.9,
+- [x] Fixar versões de Python, `rank-bm25`, `sentence-transformers`,
+  `ir-measures` e dependências transitivas relevantes (Python 3.11.9,
   `rank-bm25 0.2.2`, `ir-measures 0.4.3`, `pytrec-eval-terrier 0.5.11`,
-  `numpy 2.4.6` e `scipy 1.17.1` fixados; `sentence-transformers` pendente.
+  `numpy 2.4.6`, `scipy 1.17.1`, `sentence-transformers 6.3.0`,
+  `torch 2.15.0` CPU, `transformers 5.25.0`, `huggingface-hub 2.5.0`).
 - [x] Fixar a revisão inicial do modelo `intfloat/multilingual-e5-base`.
 - [x] Testar a conversão HTML, NFC e a tokenização `\w+` em casos-limite.
-- [x] Testar alinhamento `DOC_ID`/`KEY`, métricas, empates e desempates por `KEY`
-  (truncamentos do Dense permanecem pendentes).
+- [x] Testar alinhamento `DOC_ID`/`KEY`, métricas, empates, desempates por `KEY`
+  e truncamentos/busca exata do Dense (RRF do Hybrid permanece pendente).
 - [x] Implementar e testar o registrador automático de execuções junto com o
   piloto BM25.
 - [x] Executar o baseline BM25 nas 150 consultas originais oficiais (`G1`, `G2`
   e `G3` separadamente, incluindo a âncora `ORIGINAL_G3`), gerando top-100 e
   top-10 e calculando `nDCG@10`, `Recall@10`, `MRR@10` e `Judged@10`.
+- [x] Implementar o retriever Dense sobre a mesma unidade de indexação e o mesmo
+  conjunto experimental do BM25 e executá-lo nas 150 consultas originais
+  oficiais (`20261202T121252Z_dense_originais_832145`).
 - [x] Conferir resultados do BM25 com Fernandes et al. (2026) e consolidar a
   primeira tabela de métricas e o parágrafo de interpretação para o TCC I.
 - [x] Fixar o método percentil dos intervalos bootstrap de 95%.

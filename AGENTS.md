@@ -123,7 +123,7 @@ Loula não deve ser apresentada como aprovação individual destes detalhes:
 - `docs/dados-e-consultas/`: `dataset.md`, `pareamento-g2-g3.md` e
   `variantes-consultas.md`.
 - `docs/experimentos/`: relatórios técnicos e conferências de métodos
-  (`baseline-bm25-e-avaliacao.md`).
+  (`baseline-bm25-e-avaliacao.md`, `dense-e5-e-avaliacao.md`).
 - `docs/bibliografia/`: `referencias.md` (`references.bib` fica na raiz).
 - `docs/historico/`: consolidações históricas e notas operacionais arquivadas
   (não usar como instruções ativas).
@@ -140,21 +140,24 @@ Loula não deve ser apresentada como aprovação individual destes detalhes:
 ## Estado atual
 
 O repositório contém auditoria estrutural do dataset, o baseline BM25, o
-pipeline de avaliação (`ir-measures`, `Judged@10`, `Overlap@10`) com verificação
-de alinhamento de IDs e o registrador automático de execuções
-(`docs/experimentos/baseline-bm25-e-avaliacao.md`). O BM25 já foi executado nas
-150 consultas originais oficiais (`G1`, `G2` e `G3` separados, com top-100 e
-top-10 em `results/runs/` e tabelas-resumo verificáveis em `results/`), cobrindo
-o Braço A descritivo, a âncora `ORIGINAL_G3`, a conferência com Fernandes et al.
-(2026) e a primeira tabela e parágrafo de interpretação para o TCC I; Dense,
-Hybrid e resultados comparativos sobre o impacto das reformulações ainda não
-existem. A revisão humana dos 50 pares G2/G3 foi concluída: 46 G2 oficiais foram
-aceitas, quatro permaneceram duvidosas e receberam variantes curtas derivadas de
-G3, também validadas. A etapa curta tem 50 necessidades elegíveis, a avaliação
-cruzada tem 46 pares e o subconjunto concordante tem 37. Os CSVs em
-`data/validation/` e `data/manifests/` são registros de auditoria e devem ser
-preservados. Ainda faltam confirmar humanamente as 50 variantes coloquiais e as
-50 com ruído ortográfico, já geradas e revisadas de forma assistida, e liberar o
-manifesto final para comparação. A prioridade acadêmica imediata também inclui
+retriever Dense (`intfloat/multilingual-e5-base`), o pipeline de avaliação
+(`ir-measures`, `Judged@10`, `Overlap@10`) com verificação de alinhamento de IDs
+e o registrador automático de execuções
+(`docs/experimentos/baseline-bm25-e-avaliacao.md` e
+`docs/experimentos/dense-e5-e-avaliacao.md`). BM25 e Dense já foram executados
+nas 150 consultas originais oficiais (`G1`, `G2` e `G3` separados, sobre a mesma
+unidade de indexação — `clean_corpus_sha256` idêntico — com top-100 e top-10 em
+`results/runs/` e tabelas-resumo verificáveis em `results/`), cobrindo o Braço A
+descritivo e a âncora `ORIGINAL_G3`; o BM25 também conta com a conferência com
+Fernandes et al. (2026) e a primeira tabela e parágrafo de interpretação para o
+TCC I. Hybrid e resultados comparativos sobre o impacto das reformulações ainda
+não existem. A revisão humana dos 50 pares G2/G3 foi concluída: 46 G2 oficiais
+foram aceitas, quatro permaneceram duvidosas e receberam variantes curtas
+derivadas de G3, também validadas. A etapa curta tem 50 necessidades elegíveis,
+a avaliação cruzada tem 46 pares e o subconjunto concordante tem 37. Em
+02/12/2026, também foram confirmadas humanamente as 50 variantes coloquiais e as
+50 com ruído ortográfico, liberando o snapshot `juristcu-reformulacoes-v2` para
+comparação. Os CSVs em `data/validation/` e `data/manifests/` são registros de
+auditoria e devem ser preservados. A prioridade acadêmica imediata também inclui
 formalizar administrativamente a mudança de tema. O piloto BM25 é desejável, não
 obrigatório no TCC I.

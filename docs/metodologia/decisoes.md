@@ -414,6 +414,71 @@ Apêndice A, Figuras 7–8; registro completo em
   métricas centrais). Os números de Fernandes et al. (2026) ficam registrados
   como referência contextual, com todas as diferenças documentadas.
 
+### Implementação do retriever Dense e execução nas consultas originais — 02/12/2026
+
+**Status:** implementação, verificação técnica e **execução experimental descritiva
+do Dense (`intfloat/multilingual-e5-base`) nas 150 consultas oficiais originais**
+concluídas (`20261202T121252Z_dense_originais_832145`, UTC), sobre a mesma unidade
+de indexação (um registro de `doc.csv` por `KEY`, somente `ENUNCIADO` limpo, sem
+*chunking*) e o mesmo conjunto experimental do BM25 (SHA-256 do corpus limpo
+idêntico: `e8a3b917…e977f9`). Ainda **não** existem Hybrid nem resultados
+comparativos sobre o impacto das reformulações (Braços B e C). Registro completo em
+[`../experimentos/dense-e5-e-avaliacao.md`](../experimentos/dense-e5-e-avaliacao.md).
+
+Tomei e registrei dez decisões de engenharia (**D1–D10**), sem necessidade de
+consultar Loula por não alterarem o protocolo:
+
+- **D1** — CPU e Float32 (apesar de haver GPU): reprodutibilidade; `--device` é
+  parâmetro e fica registrado.
+- **D2** — modelo resolvido pela revisão fixada e verificado pelo nome do *snapshot*;
+  SHA-256 de `model.safetensors` gravado na configuração
+  (`a18a44fa…de09a7`).
+- **D3** — cada texto limpo distinto é codificado uma única vez (14.612 de 16.045
+  documentos), para que documentos duplicados tenham *scores* idênticos e o desempate
+  por `KEY` do protocolo seja realmente aplicado, sem ser decidido por ruído numérico.
+- **D4** — `batch_size = 1`: em amostra de 457 documentos (sem consultas nem qrels) teve
+  o mesmo tempo que batch 32 (≈26 s) e eliminou a dependência do *padding* (diferença
+  máxima de 4,5e-7 por componente).
+- **D5** — prefixos (`passage: ` e `query: `) aplicados explicitamente no código;
+  comprimento medido com o tokenizador, com prefixo e tokens especiais, sem truncar.
+- **D6** — sempre os 100 maiores cossenos, sem corte por valor; consulta vazia após a
+  limpeza devolve ranking vazio.
+- **D7** — *cache* de embeddings em `data/processed/embeddings/` (fora do Git),
+  validado por *hashes*; será reutilizado pelo Hybrid e pelas variantes.
+- **D8** — diagnósticos de truncamento no registrador existente; execução oficial só
+  após o *commit* `c16441c` (árvore limpa).
+- **D9** — pilha fixada (`sentence-transformers 6.3.0`, `torch 2.15.0` CPU,
+  `transformers 5.25.0`, `huggingface-hub 2.5.0`); `setuptools` foi atualizado de
+  65.5.0 para 84.2.1 como dependência transitiva do `torch`.
+- **D10** — BM25, seu script e seus resultados permaneceram intactos.
+
+A auditoria de tokens que eu havia deixado pendente foi refeita com a limpeza final:
+mesmos 4 documentos acima de 512 tokens (`144001`, `146140`, `126604`, `16358`; 618
+tokens descartados no total), nenhum nos qrels nem no top-10 do Dense, e nenhuma
+consulta truncada (máximo de 47 tokens). A divergência numérica de I1 só afetava as
+contagens de duplicados, que já estavam corrigidas.
+
+**Métricas descritivas observadas no Dense (`@10`, `SCORE >= 1` para binárias,
+`2^SCORE - 1` para `nDCG@10`, `N = 50` por grupo, `0` exclusões):**
+
+- **G3 (`ORIGINAL_G3`, IDs 101–150):** `nDCG@10 = 0,5579` (± 0,1965),
+  `Recall@10 = 0,3359` (± 0,1730), `MRR@10 = 0,9122` (± 0,2327),
+  `Judged@10 = 0,3780` (± 0,1898).
+- **G2 (IDs 51–100, qrels G2 próprios):** `nDCG@10 = 0,5911` (± 0,1832),
+  `Recall@10 = 0,3537` (± 0,1718), `MRR@10 = 0,9167` (± 0,2188),
+  `Judged@10 = 0,4240` (± 0,1857).
+- **G1 (IDs 1–50, qrels G1 próprios):** `nDCG@10 = 0,3902` (± 0,2304),
+  `Recall@10 = 0,2843` (± 0,1603), `MRR@10 = 0,6663` (± 0,3542),
+  `Judged@10 = 0,3560` (± 0,2021).
+
+Nas mesmas consultas, o Dense ficou abaixo do BM25 em G2 e G3 e acima em G1 (diferença
+média de nDCG@10: `−0,0827`, `−0,0849` e `+0,0512`), com `Overlap@10` médio entre os
+dois métodos de 0,378, 0,330 e 0,270. Isso é uma observação descritiva sem intervalos
+de incerteza. O `Judged@10` menor do Dense em G2 e G3 indica que parte da diferença
+pode vir da cobertura dos qrels (pré-seleção com BM25 na construção); por isso **não
+concluo qual método é melhor** antes da análise condensada aos julgados. Também **não
+apresento isso como confirmação ou refutação da hipótese**, que continua não testada.
+
 ### Organização estrutural de `docs/` e `data/` — 01/12/2026
 
 Para separar estritamente documentação em prosa de artefatos de dados e
@@ -467,14 +532,19 @@ Esses diagnósticos são complementares e não mudam o objeto central da pesquis
   corpus, unidade de indexação, consultas, variantes, qrels e hashes.
 - [x] Confirmar humanamente as 100 variantes e liberar o manifesto
   `juristcu-reformulacoes-v2` para comparação.
-- [ ] Fixar versões das bibliotecas. Parcial: Python 3.11.9, `rank-bm25`,
-  `ir-measures`, `pytrec-eval-terrier`, `numpy` e `scipy` fixados em
-  `requirements.txt`/`requirements-lock.txt`; falta `sentence-transformers` e
-  sua pilha. A revisão inicial do `multilingual-e5-base` foi fixada em
+- [x] Fixar versões das bibliotecas: Python 3.11.9, `rank-bm25`, `ir-measures`,
+  `pytrec-eval-terrier`, `numpy`, `scipy`, `sentence-transformers 6.3.0`,
+  `torch 2.15.0` (CPU), `transformers 5.25.0` e `huggingface-hub 2.5.0` em
+  `requirements.txt`/`requirements-lock.txt`; revisão do `multilingual-e5-base`:
   `d128750597153bb5987e10b1c3493a34e5a4502a`.
 - [ ] Testar tokenização, truncamento, busca exata, RRF e desempates. Parcial:
-  limpeza HTML/NFC, tokenização `\w+`, desempate por `KEY` e BM25 testados;
-  truncamento, busca exata Dense e RRF pendentes.
+  limpeza HTML/NFC, tokenização `\w+`, desempate por `KEY`, BM25 e Dense
+  (truncamento em 512 tokens, busca exata, prefixos, duplicatas e *cache*)
+  testados; RRF pendente.
+- [x] Implementar o retriever Dense sobre a mesma unidade de indexação e o mesmo
+  conjunto experimental do BM25 e executá-lo nas 150 consultas originais
+  oficiais (`20261202T121252Z_dense_originais_832145`).
+- [ ] Implementar o Hybrid (RRF) sobre os top-100 de BM25 e Dense.
 - [x] Fixar o método percentil dos intervalos bootstrap de 95%.
 - [x] Implementar o registrador automático junto com o piloto BM25.
 - [x] Implementar o baseline BM25 e executar um piloto técnico pequeno (15
@@ -490,9 +560,9 @@ Esses diagnósticos são complementares e não mudam o objeto central da pesquis
   interpretação do BM25 nas consultas originais.
 - [ ] Aprofundar as duas trilhas bibliográficas indicadas por Loula.
 
-Obtive apenas as métricas descritivas do baseline BM25 nas consultas oficiais
-originais (Braço A e âncora `ORIGINAL_G3`). A implementação de Dense e
-Hybrid e as avaliações comparativas de reformulações seguem pendentes.
+Obtive apenas as métricas descritivas do BM25 e do Dense nas consultas oficiais
+originais (Braço A e âncora `ORIGINAL_G3`). A implementação do Hybrid e as
+avaliações comparativas de reformulações seguem pendentes.
 
 ## Histórico da evolução científica
 
@@ -528,7 +598,12 @@ Hybrid e as avaliações comparativas de reformulações seguem pendentes.
   consultas oficiais originais (`G1`, `G2`, `G3` separados, incluindo a âncora
   `ORIGINAL_G3`), gerei `ranking_top10.csv` e `ranking.csv`, versionei os
   resumos verificáveis em `results/` e registrei as decisões I16–I20. As
-  variantes derivadas/assistidas, Dense, Hybrid e a comparação pareada continuam
+  variantes derivadas/assistidas, Hybrid e a comparação pareada continuam
+  pendentes.
+- **02/12/2026 — Dense:** implementei o retriever Dense (`multilingual-e5-base`),
+  fixei a pilha de bibliotecas, executei-o nas mesmas 150 consultas originais e na
+  mesma unidade de indexação do BM25 (`20261202T121252Z_dense_originais_832145`)
+  e registrei as decisões D1–D10. Hybrid, variantes e comparação pareada continuam
   pendentes.
 
 Este histórico preserva a evolução do projeto sem manter como atuais decisões

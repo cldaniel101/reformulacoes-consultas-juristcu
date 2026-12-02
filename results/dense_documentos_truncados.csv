@@ -1,0 +1,5 @@
+key,tokens_before_truncation,max_seq_length,tokens_discarded
+144001,699,512,187
+146140,582,512,70
+126604,514,512,2
+16358,871,512,359

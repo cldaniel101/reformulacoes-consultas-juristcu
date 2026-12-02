@@ -18,9 +18,8 @@ de Computação
 > administrativa da mudança. A redação atual do título e as decisões técnicas
 > documentadas são consolidações minhas e não devem ser confundidas com
 > aprovações individuais de Loula. Até aqui, executei apenas a avaliação
-> descritiva do baseline BM25 nas 150 consultas originais oficiais; ainda não há
-> resultados comparativos sobre o impacto das reformulações, nem execuções de
-> Dense ou Hybrid.
+> descritiva de BM25 e Dense nas 150 consultas originais oficiais; ainda não há
+> Hybrid nem resultados comparativos sobre o impacto das reformulações.
 
 ## Visão geral
 
@@ -239,32 +238,38 @@ necessidade e semente `42`; usando intervalo percentil (2,5% e 97,5%).
 │   ├── README.md                  # Índice navegável da documentação
 │   ├── metodologia/               # decisoes.md e protocolo-experimental.md
 │   ├── dados-e-consultas/         # dataset.md, pareamento-g2-g3.md e variantes-consultas.md
-│   ├── experimentos/              # baseline-bm25-e-avaliacao.md
+│   ├── experimentos/              # baseline-bm25-e-avaliacao.md e dense-e5-e-avaliacao.md
 │   ├── bibliografia/              # referencias.md
 │   └── historico/                 # historico-validacao-e-qrels.md e notas arquivadas
 ├── data/
 │   ├── README.md                  # Política e mapa dos dados
 │   ├── raw/                       # CSVs originais, não versionados
-│   ├── processed/                 # Dados derivados regeneráveis, não versionados
+│   ├── processed/                 # Dados derivados e cache de embeddings, não versionados
 │   ├── validation/                # Revisões semânticas humanas/assistidas (versionadas)
-│   └── manifests/                 # Manifestos experimentais e conjunto congelado v1 (versionados)
-├── src/                           # Código Python reutilizável (BM25, avaliação, registrador)
-├── scripts/                       # Aquisição, inspeção, piloto e consultas originais BM25
+│   └── manifests/                 # Manifestos experimentais e snapshots congelados (versionados)
+├── src/                           # Código Python reutilizável (BM25, Dense, avaliação, registrador)
+├── scripts/                       # Aquisição, inspeção, piloto e consultas originais (BM25 e Dense)
 ├── tests/                         # Testes automatizados pequenos
 └── results/                       # Tabelas-resumo verificáveis + runs/ (não versionada)
 ```
 
-Os scripts adquirem e auditam o JurisTCU e executam o baseline BM25 (piloto e
-consultas originais). Em 01/12/2026, implementei o BM25, a verificação de
-alinhamento de IDs, a avaliação com `ir-measures` e o registrador automático de
-execuções, e gerei o top-100 e o top-10 com `nDCG@10`, `Recall@10`, `MRR@10` e
-`Judged@10` nas **150 consultas originais oficiais** (`G1`, `G2` e `G3`
-separadamente, incluindo as 50 âncoras `ORIGINAL_G3`: `nDCG@10 = 0,6428`,
-`Recall@10 = 0,3855`, `MRR@10 = 0,9900` em G3). **Ainda não existem Dense,
-Hybrid nem resultados comparativos sobre o impacto das reformulações.** Tabelas
-e decisões em [`docs/experimentos/baseline-bm25-e-avaliacao.md`](docs/experimentos/baseline-bm25-e-avaliacao.md)
-e [`results/`](results/README.md). Ainda preciso fixar a pilha do Dense
-(`sentence-transformers`); a revisão do modelo já está fixada.
+Os scripts adquirem e auditam o JurisTCU e executam BM25 (piloto e consultas
+originais) e Dense (consultas originais). Em 01/12/2026, implementei o BM25, a
+verificação de alinhamento de IDs, a avaliação com `ir-measures` e o registrador
+automático de execuções, e gerei o top-100 e o top-10 com `nDCG@10`,
+`Recall@10`, `MRR@10` e `Judged@10` nas **150 consultas originais oficiais**
+(`G1`, `G2` e `G3` separadamente, incluindo as 50 âncoras `ORIGINAL_G3`:
+`nDCG@10 = 0,6428`, `Recall@10 = 0,3855`, `MRR@10 = 0,9900` em G3). Em
+02/12/2026, implementei o retriever **Dense** (`intfloat/multilingual-e5-base`,
+revisão `d128750597153bb5987e10b1c3493a34e5a4502a`, pilha `sentence-transformers`
+fixada) sobre a mesma unidade de indexação (`clean_corpus_sha256` idêntico) e o
+mesmo conjunto experimental, executando-o nas mesmas 150 consultas originais
+(`ORIGINAL_G3`: `nDCG@10 = 0,5579`, `Recall@10 = 0,3359`, `MRR@10 = 0,9122`,
+`Judged@10 = 0,3780`). **Ainda não existem Hybrid nem resultados comparativos
+sobre o impacto das reformulações.** Tabelas e decisões em
+[`docs/experimentos/baseline-bm25-e-avaliacao.md`](docs/experimentos/baseline-bm25-e-avaliacao.md),
+[`docs/experimentos/dense-e5-e-avaliacao.md`](docs/experimentos/dense-e5-e-avaliacao.md)
+e [`results/`](results/README.md).
 
 ```text
 python -m venv .venv
@@ -273,6 +278,7 @@ python -m venv .venv
 .venv\Scripts\python scripts\freeze_experimental_set.py --check
 .venv\Scripts\python scripts\run_bm25_pilot.py
 .venv\Scripts\python scripts\run_bm25_originals.py
+.venv\Scripts\python scripts\run_dense_originals.py
 ```
 
 ## Próximos passos
@@ -303,8 +309,8 @@ python -m venv .venv
 - [x] Confirmar humanamente as 100 variantes e liberar o manifesto
   `juristcu-reformulacoes-v2` para comparação.
 - [x] Fixar método percentil dos intervalos bootstrap.
-- [ ] Fixar versões das dependências. Parcial: BM25 e avaliação fixados; falta
-  a pilha do Dense.
+- [x] Fixar versões das dependências (BM25, avaliação e pilha do Dense em
+  `requirements.txt` e `requirements-lock.txt`).
 - [x] Fixar a revisão inicial do `intfloat/multilingual-e5-base`.
 - [x] Implementar, junto com o piloto BM25, o registrador automático em
   `results/runs/`.
@@ -319,7 +325,10 @@ python -m venv .venv
   diferenças de indexação, pré-processamento, parâmetros e avaliação.
 - [x] Produzir a primeira tabela de métricas e um parágrafo de interpretação do
   BM25 nas consultas originais.
-- [ ] No TCC II, evoluir para Dense, Hybrid e análise pareada dos resultados.
+- [x] Implementar o retriever Dense sobre a mesma unidade de indexação e o mesmo
+  conjunto experimental do BM25 e executá-lo nas 150 consultas originais
+  oficiais (`20261202T121252Z_dense_originais_832145`).
+- [ ] Evoluir para Hybrid (RRF) e análise pareada dos efeitos das reformulações.
 - [ ] Aprofundar as duas trilhas bibliográficas encaminhadas por Loula.
 
 ## Referências

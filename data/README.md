@@ -7,7 +7,7 @@
 | Subpasta | Conteúdo | Versionada no Git? |
 | --- | --- | --- |
 | `data/raw/` | CSVs originais do JurisTCU (`doc.csv`, `query.csv`, `qrel.csv`) e `juristcu-manifest.json` | Não (apenas `.gitkeep`) |
-| `data/processed/` | Transformações derivadas regeneráveis (`corpus_enunciado_limpo.csv`, `g2_g3_pairs_review.csv`, `juristcu-inspection.json`) | Não (apenas `.gitkeep`) |
+| `data/processed/` | Transformações derivadas regeneráveis (`corpus_enunciado_limpo.csv`, `g2_g3_pairs_review.csv`, `juristcu-inspection.json`, `embeddings/`) | Não (apenas `.gitkeep`) |
 | `data/validation/` | Planilhas auditáveis e imutáveis de triagem assistida e validação humana (`pareamento-g2-g3-revisao.csv`, `pareamento-g2-g3-validacao-humana.csv`, `pareamento-g2-g3-variantes-curtas-validacao-humana.csv`, `variantes-coloquiais-ruido-validacao-assistida.csv`) | **Sim** (preservar byte a byte) |
 | `data/manifests/` | Manifestos experimentais e especificações congeladas (`pareamento-g2-g3-elegibilidade-experimental.csv`, `manifesto-consultas-experimentais-v1.csv`, `conjunto-experimental-v1.json`) | **Sim** |
 
