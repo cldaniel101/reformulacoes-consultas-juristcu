@@ -148,6 +148,7 @@ def _check_manifest_rows(
     eligibility_rows: list[dict[str, str]],
     short_review_rows: list[dict[str, str]],
     assisted_rows: list[dict[str, str]],
+    human_review_rows: list[dict[str, str]],
     comparison_release: str,
     errors: list[str],
 ) -> dict[str, Any]:
@@ -160,6 +161,12 @@ def _check_manifest_rows(
     assisted = _index_unique(
         assisted_rows, "ID_VARIANTE", "variantes assistidas", errors
     )
+    human_reviews = _index_unique(
+        human_review_rows, "ID_VARIANTE", "revisão humana das variantes", errors
+    )
+    released = comparison_release == "LIBERADO"
+    if released and (len(assisted) != 100 or human_reviews.keys() != assisted.keys()):
+        errors.append("Liberação exige revisão humana para as 100 variantes assistidas.")
 
     counts: Counter[str] = Counter()
     needs: defaultdict[str, set[str]] = defaultdict(set)
@@ -260,6 +267,21 @@ def _check_manifest_rows(
                 or source.get("QRELS_REFERENCIA", "").strip() != need_id
             ):
                 errors.append(f"{prefix}: fonte assistida desalinhada.")
+            if released:
+                review = human_reviews.get(variant_id, {})
+                if (
+                    review.get("ID_G3") != need_id
+                    or review.get("TIPO_VARIANTE") != variant_type
+                    or review.get("REVISAO_HUMANA") != "EQUIVALENTE"
+                    or not review.get("REVISOR", "").strip()
+                    or not review.get("DATA_SUBMISSAO", "").strip()
+                ):
+                    errors.append(f"{prefix}: confirmação humana ausente ou inválida.")
+                expected.update(
+                    STATUS_REVISAO="EQUIVALENTE",
+                    TIPO_REVISAO="HUMANA",
+                    VALIDACAO_HUMANA="CONCLUIDA",
+                )
 
         for field, expected_value in expected.items():
             actual = text if field == "TEXTO" else row.get(field, "").strip()
@@ -288,6 +310,11 @@ def _check_manifest_rows(
             )
         if full_statuses != {"PENDENTE_VALIDACAO_HUMANA_COLOQUIAL_E_RUIDO"}:
             errors.append("manifesto: status do conjunto completo incompatível.")
+    elif released:
+        if pending_human or full_statuses != {"ELEGIVEL"}:
+            errors.append("manifesto: liberação exige todas as necessidades elegíveis.")
+    else:
+        errors.append("Especificação: status de liberação inválido.")
 
     return {
         "rows": len(rows),
@@ -298,7 +325,7 @@ def _check_manifest_rows(
 
 
 def validate_experimental_freeze(root: Path, spec_path: Path) -> dict[str, Any]:
-    """Valida o snapshot v1 e devolve um relatório estruturado.
+    """Valida o snapshot indicado e devolve um relatório estruturado.
 
     A função levanta :class:`FreezeValidationError` com todas as divergências
     encontradas. Os CSVs brutos precisam ter sido baixados em ``data/raw``.
@@ -436,6 +463,9 @@ def validate_experimental_freeze(root: Path, spec_path: Path) -> dict[str, Any]:
             "pareamento-g2-g3-variantes-curtas-validacao-humana.csv", []
         ),
         assisted_rows=assisted_rows,
+        human_review_rows=source_rows.get(
+            "variantes-coloquiais-ruido-validacao-humana.csv", []
+        ),
         comparison_release=str(status.get("comparison_release", "")),
         errors=errors,
     )

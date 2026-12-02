@@ -18,7 +18,8 @@ docs/
 │   ├── dataset.md                             # Proveniência, integridade, qrels e números de Fernandes et al. (2026)
 │   ├── pareamento-g2-g3.md                    # Auditoria e revisão dos 50 pares G2/G3 (gerado por script)
 │   ├── variantes-consultas.md                 # Protocolo de geração e revisão assistida de coloquiais e ruído
-│   └── congelamento-conjunto-experimental.md  # Snapshot v1, hashes, verificação e condição de liberação
+│   ├── congelamento-conjunto-experimental.md  # Snapshots v1 e v2, hashes e liberação
+│   └── revisao-humana-variantes.md            # Roteiro e registro da confirmação humana
 ├── experimentos/                              # Implementação dos métodos, execuções e análises
 │   └── baseline-bm25-e-avaliacao.md           # Baseline BM25, avaliação, consultas originais e conferência com o artigo
 ├── bibliografia/                              # Literatura científica e levantamentos

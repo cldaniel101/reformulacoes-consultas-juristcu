@@ -1,0 +1,151 @@
+{
+  "corpus": {
+    "chunking": false,
+    "cleaning": [
+      "remover marcações HTML e interpretar entidades HTML",
+      "normalizar Unicode NFC",
+      "normalizar espaços em branco e remover espaços nas extremidades",
+      "preservar acentos, números, siglas e negações",
+      "não corrigir ortografia nem expandir textos"
+    ],
+    "excluded_field": "EXCERTO",
+    "identifier": "KEY",
+    "indexed_field": "ENUNCIADO",
+    "unit": "um registro de doc.csv por documento"
+  },
+  "dataset": {
+    "counts": {
+      "document_key_unique": true,
+      "documents": 16045,
+      "qrels": 2250,
+      "qrels_per_query": 15,
+      "queries": 150
+    },
+    "downloaded_at_utc": "2026-11-03T23:53:42.939484+00:00",
+    "files": {
+      "doc.csv": {
+        "bytes": 94482415,
+        "path": "data/raw/doc.csv",
+        "sha256": "5edd78a7e34457a015c345bbdca6b8fee3530423b29cdebfa9a907ce254300a8",
+        "url": "https://huggingface.co/datasets/LeandroRibeiro/JurisTCU/resolve/3315ff726bd0870cf857623a4c88860c9c60ec6a/doc.csv"
+      },
+      "qrel.csv": {
+        "bytes": 74290,
+        "path": "data/raw/qrel.csv",
+        "sha256": "f13ce8d99ecbb61400af8f77b9cf96c735c3bd2ccdeaac8345891f828a914118",
+        "url": "https://huggingface.co/datasets/LeandroRibeiro/JurisTCU/resolve/3315ff726bd0870cf857623a4c88860c9c60ec6a/qrel.csv"
+      },
+      "query.csv": {
+        "bytes": 12573,
+        "path": "data/raw/query.csv",
+        "sha256": "47a585390b7ea8615710302484223164a702b5a1f0a9a978239e1581fa9f3f64",
+        "url": "https://huggingface.co/datasets/LeandroRibeiro/JurisTCU/resolve/3315ff726bd0870cf857623a4c88860c9c60ec6a/query.csv"
+      }
+    },
+    "name": "LeandroRibeiro/JurisTCU",
+    "resolved_revision": "3315ff726bd0870cf857623a4c88860c9c60ec6a"
+  },
+  "freeze_id": "juristcu-reformulacoes-v2",
+  "frozen_on": "2026-12-02",
+  "qrels": {
+    "binary_relevance_threshold": 1,
+    "ndcg_gain": "2^SCORE - 1",
+    "new_judgments_created": false,
+    "primary_reference": "QRELS_PRINCIPAL_ID = ID_NECESSIDADE_G3",
+    "sensitivity_reference": "QRELS_SENSIBILIDADE_ID somente nos 46 pares G2 oficiais validados",
+    "source": "data/raw/qrel.csv",
+    "unjudged_policy": "não julgados permanecem distintos de irrelevantes; ganho operacional zero na avaliação principal"
+  },
+  "queries": {
+    "assisted_variant_review": {
+      "coloquiais": 50,
+      "equivalentes_revisao_assistida": 100,
+      "ruidos_ortograficos": 50,
+      "total": 100,
+      "validacao_humana_pendente": 100
+    },
+    "manifest": {
+      "path": "data/manifests/manifesto-consultas-experimentais-v2.csv",
+      "sha256": "33ceb7594ff6d510ece105a4c81b20ca9fa277edc66cf366446bc44387ba5143",
+      "bytes": 50726
+    },
+    "manifest_rows": 200,
+    "needs": 50,
+    "short_stage": {
+      "agreement_count": 41,
+      "agreement_percentage": 82,
+      "concordant_eligible": 37,
+      "cross_eligible": 46,
+      "derived_count": 4,
+      "human_doubtful": 4,
+      "human_equivalent": 46,
+      "human_not_equivalent": 0,
+      "short_eligible": 50
+    },
+    "source_artifacts": {
+      "pareamento-g2-g3-elegibilidade-experimental.csv": {
+        "bytes": 7564,
+        "path": "data/manifests/pareamento-g2-g3-elegibilidade-experimental.csv",
+        "rows": 50,
+        "sha256": "9c33c7b253391de9e02ce3ff6efb3cf95144da3e2c2306043ac74b3301d1e4ee"
+      },
+      "pareamento-g2-g3-revisao.csv": {
+        "bytes": 7991,
+        "path": "data/validation/pareamento-g2-g3-revisao.csv",
+        "rows": 50,
+        "sha256": "22f384a715442a7a9f44feb4403d706c6257e8317576f36d7907cfc37c7e298e"
+      },
+      "pareamento-g2-g3-validacao-humana.csv": {
+        "bytes": 9220,
+        "path": "data/validation/pareamento-g2-g3-validacao-humana.csv",
+        "rows": 50,
+        "sha256": "9e935aa64a8e927be659d0c80b58ccaec1bbf8e290334774da063a72710809d0"
+      },
+      "pareamento-g2-g3-variantes-curtas-validacao-humana.csv": {
+        "bytes": 937,
+        "path": "data/validation/pareamento-g2-g3-variantes-curtas-validacao-humana.csv",
+        "rows": 4,
+        "sha256": "107ab4cec385e1d8ed87af0ce0d0a0358a7fb04917270e78ea54ea443699a40a"
+      },
+      "variantes-coloquiais-ruido-validacao-assistida.csv": {
+        "bytes": 61601,
+        "path": "data/validation/variantes-coloquiais-ruido-validacao-assistida.csv",
+        "rows": 100,
+        "sha256": "8c0a1050454fedb136cac7872664f77a291a965b3085c139313ee24738e1d9b9"
+      },
+      "variantes-coloquiais-ruido-validacao-humana.csv": {
+        "path": "data/validation/variantes-coloquiais-ruido-validacao-humana.csv",
+        "sha256": "009ddb03a844e5f60f81a4ad75cd2e598d5b7843f0e4371b690c1883e08172f5",
+        "bytes": 9696,
+        "rows": 100
+      }
+    },
+    "types": [
+      "ORIGINAL_G3",
+      "CURTA",
+      "COLOQUIAL",
+      "RUIDO_ORTOGRAFICO"
+    ],
+    "variants_per_need": 4,
+    "human_variant_review": {
+      "equivalentes": 100,
+      "pendentes": 0,
+      "necessidades_elegiveis": 50,
+      "pares_oficiais_elegiveis": 46,
+      "subconjunto_concordante": 37
+    }
+  },
+  "reproducibility": {
+    "check_command": "python scripts/freeze_experimental_set.py --check --spec data/manifests/conjunto-experimental-v2.json",
+    "verifier": "scripts/freeze_experimental_set.py",
+    "write_policy": "O snapshot v2 é imutável e não é sobrescrito; mudanças exigem novo freeze_id e nova versão."
+  },
+  "schema_version": 1,
+  "status": {
+    "change_policy": "Qualquer alteração de texto, mapeamento ou status exige nova versão.",
+    "comparison_release": "LIBERADO",
+    "immutable": true,
+    "snapshot": "CONGELADO"
+  },
+  "previous_freeze_id": "juristcu-reformulacoes-v1"
+}

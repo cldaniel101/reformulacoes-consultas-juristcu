@@ -3,9 +3,8 @@
 **Versão:** 0.5, decisões sobre pareamento e qrels do v0.4 mantidas e protocolo
 de geração das variantes consolidado em 01/12/2026; validação humana da etapa
 curta concluída, variantes coloquiais e ortográficas geradas com revisão
-assistida e preservadas no snapshot imutável
-`juristcu-reformulacoes-v1`; confirmação humana destas 100 variantes e
-liberação comparativa ainda pendentes.
+assistida. Em 02/12/2026, confirmei sua equivalência e liberei o snapshot
+`juristcu-reformulacoes-v2` para comparação.
 
 **Status:** Loula aprovou o tema e o direcionamento científico em Recuperação de
 Informação em 06/11/2026. As configurações deste protocolo são decisões
@@ -524,16 +523,16 @@ volumosos permanecerão fora do Git conforme `.gitignore`.
   três métodos.
 - [ ] Implementar avaliação cruzada, Judged@10, Overlap@10 e testes de casos-limite.
   Parcial (01/12/2026): `Judged@10` (denominador fixo 10) e `Overlap@10`
-  implementados com testes de casos-limite; avaliação cruzada pendente da
-  liberação do manifesto integralmente validado.
+  implementados com testes de casos-limite. A implementação da avaliação
+  cruzada segue pendente.
 - [x] Definir e registrar o procedimento de geração e revisão assistida das
   variantes coloquiais e com ruído ortográfico.
 - [x] Produzir 50 variantes coloquiais e 50 com ruído; validar completude,
   alinhamento de IDs e alteração de um único token no braço ortográfico.
 - [x] Congelar e verificar o snapshot `juristcu-reformulacoes-v1`, com corpus,
   unidade de indexação, consultas, variantes, qrels e hashes.
-- [ ] Confirmar humanamente as 100 variantes e liberar um manifesto
-  integralmente validado para a comparação.
+- [x] Confirmar humanamente as 100 variantes e liberar o manifesto
+  `juristcu-reformulacoes-v2` para comparação.
 - [ ] Fixar versões de Python, `rank-bm25`, `sentence-transformers`,
   `ir-measures` e dependências transitivas relevantes. Parcial: Python 3.11.9,
   `rank-bm25 0.2.2`, `ir-measures 0.4.3`, `pytrec-eval-terrier 0.5.11`,

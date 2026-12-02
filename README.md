@@ -142,11 +142,9 @@ criei e validei variantes curtas derivadas de G3, com IDs próprios. Assim, a
 etapa curta possui 50 necessidades elegíveis; a avaliação cruzada G2/G3 possui
 46 pares oficiais elegíveis, e 37 deles formam o subconjunto concordante entre
 as duas revisões. Em 01/12/2026, gerei também 50 variantes coloquiais e 50 com
-ruído ortográfico e concluí uma revisão semântica assistida das 100. A
-confirmação humana dessas variantes permanece pendente. Os textos e
-mapeamentos estão preservados no snapshot imutável
-`juristcu-reformulacoes-v1`, cuja integridade foi verificada em 02/12/2026, mas
-o conjunto ainda não está liberado para a comparação de desempenho.
+ruído ortográfico e concluí uma revisão semântica assistida das 100. Em
+02/12/2026, confirmei humanamente a equivalência das 100 variantes e liberei
+o snapshot `juristcu-reformulacoes-v2` para comparação.
 
 O artigo informa que cada par G2/G3 foi derivado da mesma pergunta refinada e
 do mesmo documento entre os 50 mais acessados. Porém, os arquivos distribuídos
@@ -202,11 +200,10 @@ O desenho inicial considera 50 necessidades × 4 variantes × 3 métodos. Esse
 total é planejamento, não execução realizada. A variante curta já foi validada
 para as 50 necessidades. As 100 variantes restantes já foram geradas e
 classificadas como equivalentes em revisão assistida, com uma perturbação em um
-único token por consulta no braço de ruído. Reportarei o N efetivo somente
-depois da confirmação humana e da liberação de um manifesto integralmente
-validado; não tratarei a revisão assistida como validação humana. O
+único token por consulta no braço de ruído. Após minha confirmação humana,
+o Braço B tem 50 necessidades elegíveis e 200 formulações. O
 [registro de congelamento](docs/dados-e-consultas/congelamento-conjunto-experimental.md)
-fixa a identidade do snapshot `v1`, seus hashes e sua condição de liberação.
+documenta a liberação do snapshot `v2`.
 
 **Protocolo v0.5 (01/12/2026):** mantém a avaliação descritiva dos grupos com seus
 qrels oficiais; experimento principal com qrels G3 fixos por necessidade;
@@ -303,8 +300,8 @@ python -m venv .venv
   semântica assistida e validação estrutural.
 - [x] Congelar o snapshot `juristcu-reformulacoes-v1` com corpus, unidade de
   indexação, consultas, variantes, qrels e hashes verificáveis.
-- [ ] Confirmar humanamente as 100 variantes e liberar um manifesto
-  integralmente validado antes de observar rankings ou métricas dessas variantes.
+- [x] Confirmar humanamente as 100 variantes e liberar o manifesto
+  `juristcu-reformulacoes-v2` para comparação.
 - [x] Fixar método percentil dos intervalos bootstrap.
 - [ ] Fixar versões das dependências. Parcial: BM25 e avaliação fixados; falta
   a pilha do Dense.

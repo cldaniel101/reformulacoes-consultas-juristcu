@@ -100,7 +100,7 @@ o protocolo de variantes no v0.5, ambos em 01/12/2026:
 | Pares não validados | Usar as quatro formas curtas derivadas de G3 já validadas, com IDs próprios; excluir do principal completo se alguma das demais variantes não for validada |
 | Variante coloquial | Uma paráfrase derivada de cada G3, em registro cotidiano, sem omitir intenção, entidades, condições, exceções, escopo ou polaridade |
 | Ruído ortográfico | Uma única perturbação em um token de cada G3; deleção, transposição adjacente, remoção de diacrítico ou duplicação; preservar números, siglas, negações e referências legais |
-| Revisão das 100 variantes | Revisão semântica assistida e validação estrutural concluídas; textos preservados no snapshot imutável `v1`; confirmação humana continua obrigatória antes da liberação e da comparação |
+| Revisão das 100 variantes | Confirmei a equivalência das 100 variantes em 02/12/2026 e liberei o snapshot `v2` para comparação |
 | Novos julgamentos | Fora do escopo principal; preservar qrels originais sem fusão de notas |
 | Estabilidade | Overlap@10 complementar, sem substituir efetividade |
 | Unidade e identificador | Um registro de `doc.csv`, identificado por `KEY`, sem *chunking* |
@@ -152,17 +152,13 @@ As 100 variantes foram classificadas como equivalentes em revisão assistida.
 Também implementei uma verificação que exige 50 registros de cada tipo, IDs
 únicos, alinhamento com G3 e alteração de exatamente um token em cada variante
 ortográfica. Não apresento essa etapa como validação humana: o mesmo sistema
-auxiliou a geração e a revisão. A confirmação humana e a liberação de um
-manifesto integralmente validado permanecem pendentes e deverão ocorrer antes
-da observação de rankings ou métricas das variantes. O snapshot
-`juristcu-reformulacoes-v1` preserva por hash os textos submetidos à
-confirmação; esta preparação não é execução experimental nem resultado
-científico.
+auxiliou a geração e a revisão. O snapshot `juristcu-reformulacoes-v1`
+preserva por hash os textos submetidos à minha confirmação posterior.
 
 ### Congelamento verificável do conjunto experimental — 02/12/2026
 
-**Status:** snapshot `v1` congelado e verificado; liberação comparativa
-pendente da confirmação humana das 100 variantes coloquiais/ruído.
+**Status:** arquivei o snapshot `v1` como registro anterior à minha
+confirmação humana. A versão liberada é a `v2`.
 
 Fixei em [`conjunto-experimental-v1.json`](../../data/manifests/conjunto-experimental-v1.json)
 a revisão `3315ff726bd0870cf857623a4c88860c9c60ec6a` do JurisTCU, hashes e tamanhos
@@ -469,8 +465,8 @@ Esses diagnósticos são complementares e não mudam o objeto central da pesquis
 - [x] Gerar 50 variantes coloquiais e 50 com ruído e validar sua estrutura.
 - [x] Congelar e verificar o snapshot `juristcu-reformulacoes-v1`, fixando
   corpus, unidade de indexação, consultas, variantes, qrels e hashes.
-- [ ] Confirmar humanamente as 100 variantes e liberar um manifesto
-  integralmente validado para a comparação.
+- [x] Confirmar humanamente as 100 variantes e liberar o manifesto
+  `juristcu-reformulacoes-v2` para comparação.
 - [ ] Fixar versões das bibliotecas. Parcial: Python 3.11.9, `rank-bm25`,
   `ir-measures`, `pytrec-eval-terrier`, `numpy` e `scipy` fixados em
   `requirements.txt`/`requirements-lock.txt`; falta `sentence-transformers` e
@@ -495,9 +491,8 @@ Esses diagnósticos são complementares e não mudam o objeto central da pesquis
 - [ ] Aprofundar as duas trilhas bibliográficas indicadas por Loula.
 
 Obtive apenas as métricas descritivas do baseline BM25 nas consultas oficiais
-originais (Braço A e âncora `ORIGINAL_G3`). Ainda não implementei Dense nem
-Hybrid, não confirmei humanamente as 100 variantes coloquiais/ruído e não
-executei avaliações comparativas de reformulações.
+originais (Braço A e âncora `ORIGINAL_G3`). A implementação de Dense e
+Hybrid e as avaliações comparativas de reformulações seguem pendentes.
 
 ## Histórico da evolução científica
 
@@ -520,7 +515,11 @@ executei avaliações comparativas de reformulações.
   pendentes.
 - **02/12/2026 — congelamento v1:** registrei e verifiquei o snapshot imutável
   `juristcu-reformulacoes-v1`, incluindo corpus, consultas, variantes, qrels e
-  hashes. A liberação comparativa continua pendente da confirmação humana.
+  hashes. Naquele snapshot, minha confirmação humana permanecia pendente.
+- **02/12/2026 — liberação v2:** confirmei a equivalência das 50 variantes
+  coloquiais e das 50 com ruído. Registrei minhas 100 decisões e liberei
+  50 necessidades para a comparação principal e 46 pares oficiais para
+  a sensibilidade G2/G3. O subconjunto concordante tem 37 pares.
 - **01/12/2026 — implementação:** implementei o BM25, o pipeline de avaliação e
   o registrador de execuções, com testes e um piloto técnico de 15 consultas
   oficiais. Registrei 15 decisões de engenharia (I1–I15) e uma divergência nas

@@ -1,5 +1,23 @@
 # Congelamento do conjunto experimental
 
+## Versão liberada
+
+Em 02/12/2026, revisei as 100 variantes coloquiais e ortográficas e aceitei
+todas como equivalentes às suas consultas G3. Minha confirmação está
+registrada por ID no
+[CSV de validação humana](../../data/validation/variantes-coloquiais-ruido-validacao-humana.csv).
+
+Liberei o [snapshot v2](../../data/manifests/conjunto-experimental-v2.json)
+com 50 necessidades e 200 formulações para o Braço B. O Braço C tem
+46 pares oficiais e o subconjunto concordante tem 37. Os textos e as
+referências de qrels são os mesmos do v1.
+
+```text
+python scripts/freeze_experimental_set.py --check --spec data/manifests/conjunto-experimental-v2.json
+```
+
+## Snapshot histórico v1
+
 **Freeze ID:** `juristcu-reformulacoes-v1`  
 **Data do snapshot:** 01/12/2026  
 **Verificação automatizada:** 02/12/2026  
@@ -75,11 +93,3 @@ O verificador é somente leitura. Ele confere:
 Em 02/12/2026, executei esse comando sobre os arquivos locais e todas as
 verificações passaram. Isso é uma validação de integridade e alinhamento, não
 uma execução experimental nem um resultado científico.
-
-## Condição para liberação
-
-Antes da comparação de desempenho, ainda preciso confirmar humanamente as 100
-variantes pendentes usando os seis critérios já definidos: intenção, entidades,
-condições, exceções, escopo e polaridade. Se algum texto for rejeitado, não
-alterarei o `v1`: registrarei a rejeição, criarei uma variante com ID novo e
-publicarei um novo snapshot versionado após a revisão.

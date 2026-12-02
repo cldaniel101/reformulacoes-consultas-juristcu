@@ -2,9 +2,10 @@
 
 **Data:** 01/12/2026  
 **Procedimento:** `CODEX_PROTOCOLO_VARIANTES_V1`  
-**Status:** 100 variantes geradas, submetidas a revisão semântica assistida e
-preservadas no snapshot imutável `juristcu-reformulacoes-v1`; confirmação
-humana e liberação para comparação experimental ainda pendentes.
+**Status:** Confirmei humanamente a equivalência das 100 variantes em
+02/12/2026. Registrei minhas decisões no
+[CSV de validação humana](../../data/validation/variantes-coloquiais-ruido-validacao-humana.csv)
+e liberei o [snapshot v2](../../data/manifests/conjunto-experimental-v2.json).
 
 Este registro documenta uma etapa de preparação das consultas. Não relata
 recuperadores executados, métricas calculadas, resultados científicos nem
@@ -93,12 +94,8 @@ python scripts/validate_query_variants.py
 Essa classificação não é apresentada como revisão humana nem independente: o
 mesmo sistema auxiliou a geração e a revisão. O CSV usa
 `TIPO_REVISAO=ASSISTIDA_NAO_HUMANA`, `REVISOR=Codex` e
-`VALIDACAO_HUMANA=PENDENTE`. Assim, as 100 variantes estão aptas após a triagem
-assistida e seus textos estão congelados por hash, mas as 50 necessidades
-continuam fora do conjunto principal **liberado para comparação** até minha
-confirmação humana, conforme a decisão metodológica já vigente. Não observarei
-rankings ou métricas para aceitar, editar ou excluir variantes nessa
-confirmação.
+`VALIDACAO_HUMANA=PENDENTE`, refletindo o estado da triagem assistida no v1.
+Minha confirmação posterior está em um registro separado.
 
 ## Regras para a confirmação humana e a liberação
 
