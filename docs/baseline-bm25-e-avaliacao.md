@@ -224,6 +224,129 @@ Métricas secundárias com limiar estrito `SCORE >= 2` (rotuladas separadamente,
   necessidade venha a ser excluída na confirmação humana pendente das 100
   variantes coloquiais/ruído, `M_G3` será reagregado sobre o `N` efetivo final.
 
+## Conferência com o artigo original (Fernandes et al., 2026)
+
+Conferi diretamente o texto publicado na Springer (*Language Resources and
+Evaluation*, v. 60, artigo 23, 2026, DOI `10.1007/s10579-025-09881-w`, Seções 3,
+4.1, 4.1.1, 4.1.2, 4.1.3 e 4.2, Tabelas 3–7 e Apêndice A, Figuras 7–8; também
+cotejado com `arXiv:2503.08379v2`, cujas Tabelas 5–7 apresentam os mesmos
+valores).
+
+### 1. Diagnóstico de comparabilidade
+
+As configurações de BM25 do artigo e deste TCC **não são diretamente
+comparáveis em valores numéricos absolutos**: embora compartilhem o mesmo
+corpus (`16.045` documentos), as mesmas `150` consultas oficiais separadas em
+`G1`, `G2` e `G3`, os mesmos `2.250` julgamentos de relevância, os parâmetros
+`k1 = 1,2` e `b = 0,75`, o corte `@10` e o limiar binário `SCORE >= 1`
+(*"documents with a score different from 0 were considered relevant to some
+degree"*, Seção 4.2, p. 12), **o artigo indexa `ENUNCIADO + EXCERTO` nos
+experimentos lexicais** (Seção 4.1.1, p. 11), enquanto **meu protocolo indexa
+exclusivamente `ENUNCIADO`** para manter a mesma entrada textual entre BM25,
+Dense e Hybrid. Além disso, o artigo não detalha a biblioteca/*engine*, a
+fórmula exata de IDF, o analisador textual (*stopwords*, *stemming*, limpeza de
+HTML) nem a função de ganho do `nDCG@10`.
+
+Portanto, a conferência deve ser feita em dois níveis:
+
+- **comparação qualitativa de padrões** entre grupos e métricas (onde há
+  alinhamento estrutural); e
+- **comparação contextual de magnitudes**, explicando tecnicamente por que a
+  mudança de `ENUNCIADO + EXCERTO` para `ENUNCIADO` desloca sistematicamente os
+  valores para cima.
+
+### 2. Diferenças de indexação, pré-processamento, parâmetros e avaliação
+
+| Dimensão | Fernandes et al. (2026) — `BM25 (baseline)` | Meu TCC — `BM25` (`20261202T014811Z_bm25_originais_ecac93`) | Impacto na comparabilidade |
+| --- | --- | --- | --- |
+| **Corpus e consultas** | `16.045` documentos; `150` consultas (`G1`, `G2`, `G3`, `50` cada); `2.250` qrels (`15` por consulta) | Idênticos (`3315ff72…`, hashes conferidos) | Totalmente alinhado |
+| **Campos indexados no BM25** | `ENUNCIADO` (`SUMMARY`, média `47` palavras / `306` caracteres) **+** `EXCERTO` (`EXCERPT`, média `660` palavras / `4.387` caracteres) — Seções 3.2 e 4.1.1 | Somente `ENUNCIADO` (`EXCERTO` excluído) | **Diferença estrutural principal:** `EXCERTO` é ~`14×` mais longo que `ENUNCIADO` e altera distribuição de termos e normalização de comprimento |
+| **Campos nos modelos densos** | Somente `ENUNCIADO` (`SUMMARY`, Seção 4.1.2, p. 12) | Somente `ENUNCIADO` (planejado para Dense e Hybrid) | Meu TCC elimina a assimetria de campos entre lexical e denso existente no artigo |
+| **Campo usado para gerar G2/G3 e julgar qrels** | Somente `{ENUNCIADO}` nos *prompts* de geração de perguntas (Fig. 7) e de avaliação de relevância `0–3` pelo GPT-4 (Fig. 8, p. 20) | Avaliação contra os mesmos `qrel.csv` oficiais | Indexar só `ENUNCIADO` alinha o documento indexado exatamente ao texto avaliado pelo juiz de relevância |
+| **Motor / biblioteca BM25** | *"standard BM25 implementation"* (Seção 4.1); nota de rodapé 8 e Ref. `Labs (2023)` citam documentação do Elasticsearch, mas a biblioteca exata e o modo de combinação dos dois campos não são explicitados | Python `rank-bm25` `0.2.2` (`BM25Okapi`) sobre *string* única por `KEY` | Possível diferença na variante de IDF (Lucene `ln(1 + (N-n+0.5)/(n+0.5))` vs. Okapi com piso) e na combinação de campos |
+| **Parâmetros BM25** | `k1 = 1,2` e `b = 0,75` (Seção 4.1.3, p. 12); piso de IDF e tratamento de termos repetidos na consulta não informados | `k1 = 1,2`, `b = 0,75` e `epsilon = 0,25` (piso de IDF do `rank-bm25`); termos repetidos na consulta somam contribuição | `k1` e `b` iguais; `epsilon = 0,25` é específico de `rank-bm25` |
+| **Pré-processamento e analisador** | Não especificado no artigo (remoção de HTML, tokenização, *stopwords* e *stemming* em português não são descritos) | `html.parser` (`bloco -> espaço`, `inline -> vazio`), entidades interpretadas, Unicode NFC, regex `\w+` em minúsculas, **sem** *stopwords* e **sem** *stemming*, preservando acentos, números e siglas | Analisadores padrão de motores de busca (ex.: analisador `brazilian` do Lucene) removem *stopwords* e aplicam *stemming*, o que afeta sobretudo perguntas longas (`G3`) |
+| **Desempate e profundidade** | Avaliação em `@10`; regra de desempate não informada | Ranking top-100 e `ranking_top10.csv` com desempate determinístico por `KEY` lexicográfica crescente | Afeta apenas casos com empate na fronteira `10/11` (`14` consultas na minha execução) |
+| **Métricas e escala reportada** | `P@10`, `R@10`, `MRR@10` e `nDCG@10` em `%` (`0–100`), separados por `G1`, `G2`, `G3` (Tabelas 5–7) | `nDCG@10`, `Recall@10` e `MRR@10` como centrais + `Judged@10` diagnóstico e secundárias `SCORE >= 2`, em proporção (`0–1`), separados por `G1`, `G2`, `G3` | Mesmas três métricas centrais (basta multiplicar por `100` para comparar na escala percentual) |
+| **Limiar binário e ganho do `nDCG@10`** | Relevante quando `SCORE != 0` (`SCORE >= 1`, Seção 4.2, p. 12); formulação exata do ganho de `nDCG@10` (linear vs. `2^SCORE - 1`) não explicitada | Binário principal `SCORE >= 1` (secundário `SCORE >= 2`); `nDCG@10` explícito com ganho `2^SCORE - 1` (`{0:0, 1:1, 2:3, 3:7}`) e desconto `log2` | Limiar binário idêntico em `R@10` e `MRR@10`; ganho do `nDCG@10` verificado abaixo nas duas variantes |
+
+### 3. Confronto numérico contextual (`G1`, `G2` e `G3`)
+
+Na tabela abaixo, expresso os valores do meu BM25 também em escala percentual
+(`100 × média`) apenas para facilitar a leitura lado a lado com as Tabelas 5, 6
+e 7 de Fernandes et al. (2026). Como verificação auxiliar sobre o mesmo
+`ranking_top10.csv` já gravado (sem alterar o protocolo do TCC), informo entre
+colchetes `P@10` (`SCORE >= 1`) e o `nDCG@10` com ganho linear (`SCORE`), para
+isolar qualquer efeito de escala ou de definição de ganho.
+
+| Grupo | Configuração | Campo indexado | `P@10` (%) | `Recall@10` / `R@10` (%) | `MRR@10` (%) | `nDCG@10` (%) |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| **G1** | Artigo — `BM25 (baseline)` (Tabela 5) | `ENUNCIADO + EXCERTO` | 23,8 | 19,7 | 53,9 | 27,5 |
+| **G1** | Artigo — `BERT.pt.large.legal` / `OpenAI.large` (Tabela 5) | `ENUNCIADO` | 20,2 / 40,8 | 16,3 / 33,2 | 42,4 / 75,4 | 22,6 / 47,3 |
+| **G1** | **Meu TCC — `BM25`** (`ecac93`) | `ENUNCIADO` | *[29,4]* | **24,2** (`0,2421`) | **60,2** (`0,6024`) | **33,9** (`0,3390`) *[linear: 33,8]* |
+| **G2** | Artigo — `BM25 (baseline)` (Tabela 6) | `ENUNCIADO + EXCERTO` | 37,8 | 31,8 | 86,7 | 51,1 |
+| **G2** | Artigo — `BERT.pt.large.legal` / `OpenAI.large` (Tabela 6) | `ENUNCIADO` | 30,2 / 49,2 | 24,8 / 40,8 | 71,3 / 89,2 | 38,5 / 61,8 |
+| **G2** | **Meu TCC — `BM25`** (`ecac93`) | `ENUNCIADO` | *[48,2]* | **40,0** (`0,4004`) | **96,7** (`0,9667`) | **67,4** (`0,6738`) *[linear: 63,2]* |
+| **G3** | Artigo — `BM25 (baseline)` (Tabela 7) | `ENUNCIADO + EXCERTO` | 38,8 | 34,5 | 91,8 | 53,3 |
+| **G3** | Artigo — `BERT.pt.large.legal` / `OpenAI.small` (Tabela 7) | `ENUNCIADO` | 34,8 / 48,2 | 30,7 / 42,5 | 86,8 / 91,7 | 46,0 / 60,9 |
+| **G3** | **Meu TCC — `BM25`** (`ecac93`) | `ENUNCIADO` | *[43,4]* | **38,6** (`0,3855`) | **99,0** (`0,9900`) | **64,3** (`0,6428`) *[linear: 59,6]* |
+
+### 4. Interpretação técnica das convergências e divergências
+
+1. **Convergência dos padrões estruturais entre grupos:** tanto no artigo quanto
+   na minha execução, há um salto expressivo de desempenho de `G1` (consultas
+   reais curtas de *log*, média de `3,5` palavras) para `G2` e `G3` (consultas
+   sintéticas derivadas diretamente dos enunciados mais acessados), e o
+   `MRR@10` atinge patamares muito altos nas consultas sintéticas, respeitando a
+   mesma ordenação `G3 > G2 > G1` (`91,8% > 86,7% > 53,9%` no artigo;
+   `99,0% > 96,7% > 60,2%` no meu BM25).
+2. **A diferença de magnitude não é artefato da fórmula de `nDCG@10`:** mesmo
+   usando `R@10`, `MRR@10` e `P@10` — que dependem apenas do limiar binário
+   comum `SCORE >= 1` — ou recalculando `nDCG@10` com ganho linear (`33,8%`,
+   `63,2%` e `59,6%`), o BM25 sobre `ENUNCIADO` permanece acima do `BM25
+   (baseline)` do artigo (`27,5%`, `51,1%` e `53,3%`) nos três grupos.
+3. **Explicação documental para o ganho de indexar apenas `ENUNCIADO`:** a
+   leitura conjunta das Seções 3.2–3.4 e das Figuras 7 e 8 do artigo mostra que
+   (a) as consultas `G2` e `G3` foram geradas exclusivamente a partir de
+   `{ENUNCIADO}` e (b) os julgamentos de relevância dos qrels (`0` a `3`) foram
+   atribuídos pelo GPT-4 (e revisados pelo especialista) avaliando apenas o par
+   `{QUERY}` e `{ENUNCIADO}`, sem exibir `EXCERTO`. Quando `EXCERTO` (média de
+   `660` palavras) é indexado junto com `ENUNCIADO` (média de `47` palavras) no
+   BM25 do artigo, o texto conciso da tese jurídica é diluído em um trecho `14×`
+   maior com fatos processuais e termos acessórios que competem no ranking e na
+   normalização de comprimento (`b = 0,75`). Esse achado reforça tecnicamente
+   minha decisão metodológica prévia de usar somente `ENUNCIADO` em BM25, Dense
+   e Hybrid: além de evitar truncamento massivo no Dense (`78,34%`), evita uma
+   desvantagem artificial do BM25 frente aos métodos densos (que já usavam só
+   `ENUNCIADO` no próprio artigo).
+4. **Relação entre `G2` e `G3` em `nDCG@10` e `R@10`:** no artigo (`ENUNCIADO +
+   EXCERTO`), `G3` supera ligeiramente `G2` (`nDCG@10` de `53,3%` vs. `51,1%`);
+   no meu BM25 (`ENUNCIADO` sem remoção de *stopwords* nem *stemming*), `G2`
+   fica acima de `G3` em `nDCG@10` (`67,4%` vs. `64,3%`) e `R@10` (`40,0%` vs.
+   `38,6%`), embora `G3` lidere em `MRR@10` (`99,0%` vs. `96,7%`). Dois fatores
+   observáveis explicam esse comportamento sem inferência causal indevida: (i)
+   sem remoção de *stopwords*, perguntas completas de `16,5` palavras em `G3`
+   incluem termos interrogativos e funcionais (*"Qual é"*, *"É possível"*,
+   *"Quais são"*) que somam peso lexical sobre enunciados curtos (`47`
+   palavras), enquanto `G2` concentra apenas `6,5` palavras-chave essenciais; e
+   (ii) `G2` e `G3` possuem pools de qrels distintos (`Judged@10` de `48,4%` em
+   `G2` contra `43,6%` em `G3`). A comparação controlada entre formulação curta
+   e pergunta completa sob o **mesmo** gabarito de relevância caberá aos Braços
+   B e C do protocolo.
+5. **Relação entre `P@10` e `Judged@10`:** na minha execução, `P@10` (`29,4%`,
+   `48,2%`, `43,4%`) praticamente coincide com `Judged@10` (`29,4%`, `48,4%`,
+   `43,6%`). A Seção 3.4 do artigo explica por quê: cada consulta teve apenas
+   `15` documentos julgados (`10` vindos do topo do reranqueador `mt5-3B` — em
+   sua maioria positivos — e `5` sorteados do top-1000 do BM25). Assim, quase
+   todo documento julgado que alcança o top-10 tem `SCORE >= 1`, enquanto mais
+   da metade das posições do top-10 é ocupada por documentos **não julgados** —
+   confirmando a importância de reportar `Judged@10` e a sensibilidade com
+   `SCORE >= 2` (já que `SCORE = 1` na Figura 8 significa *"relacionado - o
+   enunciado apenas está no tópico da pergunta"*).
+6. **Manutenção estrita do protocolo:** em conformidade com a Regra 1 de
+   validade experimental, **nenhum parâmetro, campo ou pré-processamento do meu
+   protocolo foi alterado** após essa conferência com o artigo.
+
 ## Limitações e pendências
 
 - Confirmação humana das 100 variantes coloquiais/ruído e liberação do manifesto

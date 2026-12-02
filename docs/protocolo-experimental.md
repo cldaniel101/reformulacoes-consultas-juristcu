@@ -449,7 +449,10 @@ pareadas, medidas de dispersão e intervalos de confiança bootstrap de 95%, com
 
 Resultados do artigo do JurisTCU poderão ser usados como referência contextual.
 Comparações numéricas diretas deverão explicitar diferenças de campos,
-implementação, modelos e protocolo.
+implementação, modelos e protocolo. A conferência linha a linha do baseline BM25
+com as Seções 3 e 4 e as Tabelas 5–7 de Fernandes et al. (2026) foi concluída em
+01/12/2026 e registrada em
+[`baseline-bm25-e-avaliacao.md`](baseline-bm25-e-avaliacao.md).
 
 ## Diagnósticos explicativos possíveis
 

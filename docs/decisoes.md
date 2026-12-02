@@ -358,6 +358,45 @@ Esses valores descrevem o baseline BM25 nas consultas oficiais sob qrels
 próprios; a diferença entre G2 e G3 aqui **não** representa efeito causal isolado
 de reformulação, e a hipótese comparativa do TCC **continua não testada**.
 
+### Conferência do baseline BM25 com Fernandes et al. (2026) — 01/12/2026
+
+Conferi minha execução `20261202T014811Z_bm25_originais_ecac93` diretamente
+contra o texto integral publicado na Springer (*Language Resources and
+Evaluation*, v. 60, artigo 23, 2026, Seções 3, 4.1 e 4.2, Tabelas 3–7 e
+Apêndice A, Figuras 7–8; registro completo em
+[`baseline-bm25-e-avaliacao.md`](baseline-bm25-e-avaliacao.md) e
+[`dataset.md`](dataset.md)):
+
+- **Comparabilidade direta:** as configurações de BM25 **não são diretamente
+  comparáveis em valores absolutos**. Embora coincidam em corpus (`16.045`),
+  consultas (`150` em `G1`/`G2`/`G3`), qrels (`2.250`), `k1 = 1,2`, `b = 0,75`,
+  corte `@10` e limiar binário (`SCORE != 0` ≡ `SCORE >= 1`), o artigo indexa
+  `ENUNCIADO + EXCERTO` no BM25 (`47 + 660` palavras em média), omite detalhes
+  de analisador/*stopwords*/*stemming*/HTML/*engine* e não explicita a fórmula de
+  ganho do `nDCG@10`, enquanto meu protocolo indexa somente `ENUNCIADO`.
+- **Confronto numérico e verificação de consistência da comparação:** meu BM25 sobre
+  `ENUNCIADO` supera o `BM25 (baseline)` publicado (`ENUNCIADO + EXCERTO`) nos
+  três grupos em `R@10`, `MRR@10` e `nDCG@10` (`G1`: `24,2% / 60,2% / 33,9%` vs.
+  `19,7% / 53,9% / 27,5%`; `G2`: `40,0% / 96,7% / 67,4%` vs.
+  `31,8% / 86,7% / 51,1%`; `G3`: `38,6% / 99,0% / 64,3%` vs.
+  `34,5% / 91,8% / 53,3%`), preservando os mesmos padrões qualitativos (`G1 <<
+  G2, G3` e `MRR@10` com ordenação `G3 > G2 > G1`). Uma verificação auxiliar
+  sobre o mesmo `ranking_top10.csv` para `P@10` (`29,4% / 48,2% / 43,4%` vs.
+  `23,8% / 37,8% / 38,8%`) e para `nDCG@10` com ganho linear (`33,8% / 63,2% /
+  59,6%`) mostrou que a diferença não vem da função de ganho `2^SCORE - 1`.
+- **Fundamento documental identificado no Apêndice A:** as Figuras 7 e 8 do
+  artigo confirmam que tanto a geração de `G2`/`G3` quanto o julgamento de
+  relevância `0–3` dos qrels pelo GPT-4 usaram exclusivamente `{ENUNCIADO}`, sem
+  `{EXCERTO}`. Concatenar `EXCERTO` (`14×` mais longo) dilui a tese jurídica no
+  BM25 do artigo; além disso, a escala da Figura 8 (`1 = relacionado — apenas no
+  tópico`; `2 = relevante — responde parcialmente`; `3 = altamente relevante`)
+  confirma a utilidade da minha análise secundária com `SCORE >= 2`.
+- **Decisão mantida (Regra 1 de validade experimental):** mantenho inalteradas
+  todas as escolhas do meu protocolo (somente `ENUNCIADO`, limpeza conservadora,
+  `BM25Okapi` sem *stopwords*/*stemming*, `k1=1,2`, `b=0,75`, `epsilon=0,25` e
+  métricas centrais). Os números de Fernandes et al. (2026) ficam registrados
+  como referência contextual, com todas as diferenças documentadas.
+
 ## Diagnósticos adicionais propostos
 
 Sem tratá-los como aprovados ou executados, posso acrescentar análises
@@ -409,6 +448,8 @@ Esses diagnósticos são complementares e não mudam o objeto central da pesquis
 - [x] Gerar rankings top-100 e top-10 do BM25 para as 150 consultas originais
   oficiais (`G1`, `G2`, `G3` separadamente) e calcular `nDCG@10`, `Recall@10`,
   `MRR@10` e `Judged@10` (`20261202T014811Z_bm25_originais_ecac93`).
+- [x] Conferir resultados do BM25 com Fernandes et al. (2026) e documentar
+  diferenças de indexação, pré-processamento, parâmetros e métricas.
 - [ ] Aprofundar as duas trilhas bibliográficas indicadas por Loula.
 
 Obtive apenas as métricas descritivas do baseline BM25 nas consultas oficiais

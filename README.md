@@ -315,6 +315,8 @@ python -m venv .venv
 - [x] Gerar rankings top-100 e top-10 do BM25 nas 150 consultas originais
   oficiais (`G1`, `G2`, `G3` separadamente) e calcular `nDCG@10`, `Recall@10`,
   `MRR@10` e `Judged@10`.
+- [x] Conferir resultados do BM25 com Fernandes et al. (2026) e documentar as
+  diferenças de indexação, pré-processamento, parâmetros e avaliação.
 - [ ] No TCC II, evoluir para Dense, Hybrid e análise pareada dos resultados.
 - [ ] Aprofundar as duas trilhas bibliográficas encaminhadas por Loula.
 

@@ -34,24 +34,59 @@ termos relacionados produzidos por LLMs. Isso é diferente de reformular a
 consulta: meu objeto é aplicar formulações semanticamente equivalentes da mesma
 necessidade aos recuperadores e observar alterações nos resultados.
 
+### Valores de referência do `BM25 (baseline)` no artigo (Tabelas 5, 6 e 7)
+
+No texto publicado na Springer (*Language Resources and Evaluation*, v. 60,
+artigo 23, 2026), os autores reportam os seguintes valores percentuais para o
+`BM25 (baseline)` (`ENUNCIADO + EXCERTO`, `k1 = 1,2`, `b = 0,75`, relevância
+binária `SCORE != 0`):
+
+| Grupo | Caracterização no artigo (Tabela 3) | `P@10` (%) | `R@10` (%) | `MRR@10` (%) | `nDCG@10` (%) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| **G1** | 50 consultas reais mais frequentes (*log*), média `3,5` palavras | 23,8 | 19,7 | 53,9 | 27,5 |
+| **G2** | 50 consultas sintéticas em palavras-chave, média `6,5` palavras | 37,8 | 31,8 | 86,7 | 51,1 |
+| **G3** | 50 perguntas sintéticas completas, média `16,5` palavras | 38,8 | 34,5 | 91,8 | 53,3 |
+
+Na Seção 3.2 (p. 6), o artigo informa comprimento médio de `306` caracteres
+(`47` palavras) para `ENUNCIADO` (`SUMMARY`) e de `4.387` caracteres (`660`
+palavras) para `EXCERTO` (`EXCERPT`). Na Seção 3.4 e no Apêndice A (Figuras 3 e
+8), detalha que cada consulta teve `15` documentos pré-selecionados (`10` do
+reranqueador `unicamp-dl/mt5-3B-mmarco-en-pt` sobre a união dos top-300 de BM25
+e `rufimelo/Legal-BERTimbau-sts-large-ma-v3`, mais `5` documentos sorteados do
+top-1000 do BM25) e anotados pelo GPT-4 exclusivamente sobre `{ENUNCIADO}` na
+escala `0` (*irrelevante*), `1` (*relacionado — apenas no tópico*), `2`
+(*relevante — responde parcialmente*) e `3` (*altamente relevante*), com revisão
+posterior de um especialista que concordou integralmente com as notas
+automáticas.
+
 ### Limites para comparação com este TCC
 
 Uma comparação com os números publicados exige registrar, no mínimo:
 
-- o artigo indexou `ENUNCIADO` e `EXCERTO` no BM25, enquanto minha configuração
-  principal usará apenas `ENUNCIADO` em todos os métodos;
+- o artigo indexou `ENUNCIADO` e `EXCERTO` no BM25 (`47 + 660` palavras em
+  média), enquanto minha configuração principal usa apenas `ENUNCIADO` em todos
+  os métodos (alinhada tanto aos experimentos densos da Seção 4.1.2 quanto ao
+  campo avaliado nos qrels da Figura 8);
+- o artigo não especifica a biblioteca/*engine* exata do BM25, a limpeza de
+  HTML, a remoção de *stopwords*, o *stemming* em português nem a função de
+  ganho do `nDCG@10`;
 - os experimentos densos do artigo usaram `ENUNCIADO`, mas modelos distintos do
   `intfloat/multilingual-e5-base` que selecionei;
 - expansão documental e reformulação de consultas são intervenções diferentes;
-- grupos de consultas, modelos, truncamento, implementação e protocolo de
-  avaliação podem não coincidir;
-- os qrels são incompletos e sua construção pode introduzir efeitos de
-  *pooling*; não julgados não são comprovadamente irrelevantes;
+- os qrels são incompletos (`15` documentos por consulta) e sua construção pode
+  introduzir efeitos de *pooling* e viés de confirmação; não julgados não são
+  comprovadamente irrelevantes;
+- na Figura 1 do artigo, `KEY` é ilustrada com o prefixo
+  `"JURISPRUDENCIA-SELECIONADA-1689"`, ao passo que nos CSVs distribuídos
+  (`doc.csv` e `qrel.csv`) `KEY` e `DOC_ID` contêm apenas os dígitos
+  (`"1689"`), mantendo correspondência exata entre si;
 - o domínio é a jurisprudência do TCU e não autoriza generalização automática
   para outros domínios jurídicos.
 
-Por essas razões, usarei os resultados do artigo como referência contextual,
-não como baseline numericamente reproduzido sem ressalvas.
+Por essas razões, uso os resultados do artigo como referência contextual, não
+como baseline numericamente reproduzido sem ressalvas. O confronto detalhado
+com minha execução do BM25 nas consultas originais está em
+[`baseline-bm25-e-avaliacao.md`](baseline-bm25-e-avaliacao.md).
 
 ## Download reproduzível
 
