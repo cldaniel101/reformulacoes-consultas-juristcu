@@ -169,6 +169,10 @@ descrito como reprodução exata do artigo.
 
 ### Auditoria da unidade de indexação e do limite do Dense — 01/12/2026
 
+**Status da tarefa:** decisão metodológica concluída. A implementação que
+materializará o texto limpo e verificará sua igualdade entre os retrievers
+permanece pendente e não deve ser confundida com esta definição.
+
 Inspecionei os 16.045 documentos da revisão
 `3315ff726bd0870cf857623a4c88860c9c60ec6a` do JurisTCU com o tokenizador do
 `intfloat/multilingual-e5-base` na revisão
@@ -231,6 +235,8 @@ Esses diagnósticos são complementares e não mudam o objeto central da pesquis
   elegibilidade das amostras 50/46/37.
 - [x] Definir que a ligação `consulta -> KEY` não é pré-requisito; registrar limitação.
 - [x] Fundamentar qrels G3 fixos, avaliação cruzada e cobertura; não gerar novos qrels no escopo principal.
+- [x] Definir e auditar a unidade de indexação, o campo textual comum e a
+  unidade documental de relevância.
 - [ ] Implementar e testar avaliação cruzada, Judged@10 e Overlap@10.
 - [ ] Definir geração, parâmetros, sementes e revisão humana das variantes
   coloquiais e com ruído ortográfico.

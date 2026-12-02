@@ -477,6 +477,9 @@ volumosos permanecerão fora do Git conforme `.gitignore`.
 - [x] Definir tratamento da ligação `consulta -> KEY`: limitação explícita, sem
   exigir confirmação dos autores.
 - [x] Fixar qrels G3, sensibilidade cruzada, cobertura e ausência de novos julgamentos.
+- [x] Definir e auditar a unidade de indexação: documento identificado por
+  `KEY`, somente `ENUNCIADO`, sem *chunking* e com entrada textual comum aos
+  três métodos.
 - [ ] Implementar avaliação cruzada, Judged@10, Overlap@10 e testes de casos-limite.
 - [ ] Definir procedimento e registro de revisão humana das variantes
   coloquiais e com ruído ortográfico.

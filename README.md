@@ -262,6 +262,9 @@ modelo denso.
 - [x] Definir a ausência da ligação `consulta -> KEY` como limitação, sem exigir
   confirmação dos autores.
 - [x] Fixar qrels G3, avaliação cruzada G2/G3 e cobertura, sem novos julgamentos.
+- [x] Definir e auditar a unidade de indexação: um registro por `KEY`, somente
+  `ENUNCIADO`, sem *chunking* e com a mesma string limpa para BM25, Dense e
+  Hybrid.
 - [ ] Implementar e testar avaliação cruzada, Judged@10 e Overlap@10.
 - [ ] Definir e registrar a geração e a revisão humana das variantes coloquiais
   e com ruído ortográfico.
