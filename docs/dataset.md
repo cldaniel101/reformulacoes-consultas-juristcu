@@ -114,12 +114,13 @@ O relatório estruturado é gravado em
 integridade e alinhamento estrutural, mas não decide equivalência G2/G3, limiar
 de relevância nem tratamento dos não julgados.
 
-### Evidência preliminar sobre os pares candidatos
+### Evidência sobre os pares candidatos e a validação humana
 
 Os textos indicam pares candidatos entre as expressões curtas dos IDs 51–100 e
-as perguntas completas dos IDs 101–150, usando deslocamento `+50`. Essa
-correspondência ainda precisa de fundamentação no protocolo do dataset e de
-revisão da preservação da intenção.
+as perguntas completas dos IDs 101–150, usando deslocamento `+50`. O protocolo
+publicado sustenta esse pareamento candidato, e minha revisão humana da
+preservação da intenção foi concluída em 01/12/2026. Isso não comprova a
+identidade do documento de origem por identificador.
 
 Nos qrels observados, **nenhum dos 50 pares candidatos possui o mesmo conjunto
 de 15 documentos julgados**. A interseção por par varia de 2 a 11 documentos,
@@ -145,7 +146,11 @@ auditada por identificador com os CSVs atuais.
 
 Antes dos experimentos, ainda é necessário registrar:
 
-- validação humana do pareamento e das variantes, com registro de elegibilidade;
+- procedimentos e validação humana das variantes coloquiais e com ruído
+  ortográfico; a etapa curta já possui 50 necessidades elegíveis, sendo 46
+  pares oficiais elegíveis para avaliação cruzada e 37 no subconjunto
+  concordante, conforme o
+  [histórico de validação e qrels](historico-validacao-e-qrels.md);
 - aplicar o [protocolo v0.4](protocolo-experimental.md): qrels G3 fixos, sensibilidade
   cruzada nos pares oficiais validados e cobertura; a falta do KEY de origem é
   limitação registrada, não pré-requisito para iniciar;

@@ -1,0 +1,5 @@
+"NUMERO_PAR","ID_G2","ID_G3","ID_VARIANTE","NOVA_VARIANTE","REVISAO_HUMANA","OBSERVACOES","REVISOR","DATA_SUBMISSAO","ORIGEM","QRELS_REFERENCIA"
+"2","52","102","G3_102_CURTA_DERIVADA","validade citação falecimento responsável defesa apresentada","EQUIVALENTE","","Cláudio Daniel","2026-12-01","DERIVADA_G3","102"
+"11","61","111","G3_111_CURTA_DERIVADA","modalidade licitação contratação serviços técnicos estruturação projeto PPP infraestrutura iluminação pública","EQUIVALENTE","","Cláudio Daniel","2026-12-01","DERIVADA_G3","111"
+"14","64","114","G3_114_CURTA_DERIVADA","obrigatoriedade pesquisa de mercado elaboração orçamento-base licitação","EQUIVALENTE","","Cláudio Daniel","2026-12-01","DERIVADA_G3","114"
+"28","78","128","G3_128_CURTA_DERIVADA","obrigatoriedade divulgação preços estimados edital pregão aquisição medicamentos","EQUIVALENTE","","Cláudio Daniel","2026-12-01","DERIVADA_G3","128"

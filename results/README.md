@@ -2,6 +2,13 @@
 
 Ainda **não há resultados experimentais**.
 
+O [manifesto de elegibilidade da etapa curta](../docs/pareamento-g2-g3-elegibilidade-experimental.csv)
+registra 50 necessidades elegíveis, 46 pares oficiais elegíveis para a
+avaliação cruzada e 37 pares no subconjunto concordante. Essas contagens são de
+preparação metodológica, não resultados de recuperação. O manifesto final das
+quatro formulações permanece pendente das variantes coloquiais e com ruído
+ortográfico.
+
 ## Tarefa vinculada ao piloto BM25
 
 Ao implementar o BM25, também vou implementar o registrador automático de

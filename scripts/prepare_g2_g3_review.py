@@ -19,6 +19,7 @@ from robustez_recuperacao.query_pairing import (  # noqa: E402
     read_qrels,
     read_queries,
     render_review_markdown,
+    validate_validation_artifacts,
     write_review_csv,
 )
 
@@ -41,6 +42,29 @@ def parse_args() -> argparse.Namespace:
         "--review-file",
         type=Path,
         default=REPOSITORY_ROOT / "docs" / "pareamento-g2-g3-revisao.csv",
+    )
+    parser.add_argument(
+        "--human-review-file",
+        type=Path,
+        default=REPOSITORY_ROOT / "docs" / "pareamento-g2-g3-validacao-humana.csv",
+    )
+    parser.add_argument(
+        "--derived-review-file",
+        type=Path,
+        default=(
+            REPOSITORY_ROOT
+            / "docs"
+            / "pareamento-g2-g3-variantes-curtas-validacao-humana.csv"
+        ),
+    )
+    parser.add_argument(
+        "--eligibility-file",
+        type=Path,
+        default=(
+            REPOSITORY_ROOT
+            / "docs"
+            / "pareamento-g2-g3-elegibilidade-experimental.csv"
+        ),
     )
     parser.add_argument(
         "--manifest",
@@ -69,13 +93,20 @@ def main() -> int:
         pairs = build_candidate_pairs(queries)
         pairs = merge_existing_reviews(pairs, read_existing_review(args.review_file))
         pairs = attach_qrel_audit(pairs, read_qrels(args.qrel_file))
+        validation_summary = validate_validation_artifacts(
+            pairs,
+            read_existing_review(args.human_review_file),
+            read_existing_review(args.derived_review_file),
+            read_existing_review(args.eligibility_file),
+        )
         manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
         revision = manifest.get("resolved_revision", "não registrada")
 
         write_review_csv(args.csv_output, pairs)
         args.markdown_output.parent.mkdir(parents=True, exist_ok=True)
         args.markdown_output.write_text(
-            render_review_markdown(pairs, revision), encoding="utf-8"
+            render_review_markdown(pairs, revision, validation_summary),
+            encoding="utf-8",
         )
         print(f"{len(pairs)} pares gravados em {args.csv_output.resolve()}")
         print(f"Tabela Markdown gravada em {args.markdown_output.resolve()}")

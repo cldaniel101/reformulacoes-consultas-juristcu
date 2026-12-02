@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+from collections import Counter
 from collections.abc import Iterable
 from pathlib import Path
 
@@ -212,6 +213,170 @@ def attach_qrel_audit(
     return pairs
 
 
+def _index_rows_by_pair(
+    rows: Iterable[dict[str, str]], label: str
+) -> dict[str, dict[str, str]]:
+    indexed: dict[str, dict[str, str]] = {}
+    duplicates: list[str] = []
+    for row in rows:
+        pair_number = row.get("NUMERO_PAR", "").strip()
+        if not pair_number:
+            raise ValueError(f"{label}: NUMERO_PAR vazio.")
+        if pair_number in indexed:
+            duplicates.append(pair_number)
+        indexed[pair_number] = row
+    if duplicates:
+        raise ValueError(f"{label}: pares duplicados: {sorted(set(duplicates))}")
+    return indexed
+
+
+def validate_validation_artifacts(
+    pairs: list[dict[str, str]],
+    human_rows: Iterable[dict[str, str]],
+    derived_rows: Iterable[dict[str, str]],
+    eligibility_rows: Iterable[dict[str, str]],
+) -> dict[str, object]:
+    """Valida revisão humana, variantes curtas e manifesto de elegibilidade."""
+
+    pairs_by_number = {pair["NUMERO_PAR"]: pair for pair in pairs}
+    human_by_pair = _index_rows_by_pair(human_rows, "Revisão humana")
+    derived_by_pair = _index_rows_by_pair(derived_rows, "Variantes derivadas")
+    eligibility_by_pair = _index_rows_by_pair(
+        eligibility_rows, "Elegibilidade experimental"
+    )
+    expected_pairs = set(pairs_by_number)
+    if set(human_by_pair) != expected_pairs:
+        raise ValueError("A revisão humana não contém exatamente os pares esperados.")
+    if set(eligibility_by_pair) != expected_pairs:
+        raise ValueError("A elegibilidade não contém exatamente os pares esperados.")
+
+    human_counts: Counter[str] = Counter()
+    agreement_count = 0
+    dubious_pairs: set[str] = set()
+    for pair_number, pair in pairs_by_number.items():
+        human = human_by_pair[pair_number]
+        if (
+            human.get("ID_G2", "").strip() != pair["ID_G2"]
+            or human.get("ID_G3", "").strip() != pair["ID_G3"]
+        ):
+            raise ValueError(f"Revisão humana desalinhada no par {pair_number}.")
+        status = human.get("REVISAO_HUMANA", "").strip().upper()
+        if status not in ALLOWED_REVIEW_STATUSES - {"PENDENTE"}:
+            raise ValueError(
+                f"Status humano inválido no par {pair_number}: {status!r}"
+            )
+        if not human.get("REVISOR", "").strip() or not human.get(
+            "DATA_SUBMISSAO", ""
+        ).strip():
+            raise ValueError(f"Revisor ou data ausente no par {pair_number}.")
+        human_counts[status] += 1
+        agreement_count += status == pair["REVISAO_SEMANTICA"]
+        if status != "EQUIVALENTE":
+            dubious_pairs.add(pair_number)
+
+    if set(derived_by_pair) != dubious_pairs:
+        raise ValueError(
+            "As variantes derivadas não correspondem exatamente aos pares humanos "
+            "não aceitos como equivalentes."
+        )
+
+    derived_ids: set[str] = set()
+    for pair_number, derived in derived_by_pair.items():
+        pair = pairs_by_number[pair_number]
+        if (
+            derived.get("ID_G2", "").strip() != pair["ID_G2"]
+            or derived.get("ID_G3", "").strip() != pair["ID_G3"]
+            or derived.get("QRELS_REFERENCIA", "").strip() != pair["ID_G3"]
+        ):
+            raise ValueError(f"Variante derivada desalinhada no par {pair_number}.")
+        variant_id = derived.get("ID_VARIANTE", "").strip()
+        if not variant_id or variant_id in derived_ids:
+            raise ValueError(f"ID derivado vazio ou duplicado no par {pair_number}.")
+        derived_ids.add(variant_id)
+        if (
+            derived.get("REVISAO_HUMANA", "").strip().upper() != "EQUIVALENTE"
+            or derived.get("ORIGEM", "").strip() != "DERIVADA_G3"
+            or not derived.get("NOVA_VARIANTE", "").strip()
+            or not derived.get("REVISOR", "").strip()
+            or not derived.get("DATA_SUBMISSAO", "").strip()
+        ):
+            raise ValueError(f"Variante derivada não validada no par {pair_number}.")
+
+    short_eligible = 0
+    cross_eligible = 0
+    concordant_eligible = 0
+    full_pending = 0
+    for pair_number, pair in pairs_by_number.items():
+        human_status = human_by_pair[pair_number]["REVISAO_HUMANA"].strip().upper()
+        eligibility = eligibility_by_pair[pair_number]
+        expected_concordance = (
+            pair["REVISAO_SEMANTICA"] == "EQUIVALENTE"
+            and human_status == "EQUIVALENTE"
+        )
+        if (
+            eligibility.get("ID_G2", "").strip() != pair["ID_G2"]
+            or eligibility.get("ID_G3", "").strip() != pair["ID_G3"]
+            or eligibility.get("TRIAGEM_ASSISTIDA", "").strip().upper()
+            != pair["REVISAO_SEMANTICA"]
+            or eligibility.get("REVISAO_HUMANA_G2", "").strip().upper()
+            != human_status
+            or eligibility.get("QRELS_PRINCIPAL_ID", "").strip() != pair["ID_G3"]
+        ):
+            raise ValueError(f"Elegibilidade desalinhada no par {pair_number}.")
+
+        is_human_equivalent = human_status == "EQUIVALENTE"
+        expected_variant_id = (
+            pair["ID_G2"]
+            if is_human_equivalent
+            else derived_by_pair[pair_number]["ID_VARIANTE"].strip()
+        )
+        expected_origin = "G2_OFICIAL" if is_human_equivalent else "DERIVADA_G3"
+        expected_cross = "SIM" if is_human_equivalent else "NAO"
+        expected_sensitivity = pair["ID_G2"] if is_human_equivalent else ""
+        if (
+            eligibility.get("ID_VARIANTE_CURTA", "").strip() != expected_variant_id
+            or eligibility.get("ORIGEM_VARIANTE_CURTA", "").strip()
+            != expected_origin
+            or eligibility.get("REVISAO_VARIANTE_CURTA", "").strip().upper()
+            != "EQUIVALENTE"
+            or eligibility.get("ELEGIVEL_ETAPA_CURTA", "").strip() != "SIM"
+            or eligibility.get("ELEGIVEL_CRUZADA_G2_G3", "").strip()
+            != expected_cross
+            or eligibility.get("QRELS_SENSIBILIDADE_ID", "").strip()
+            != expected_sensitivity
+            or eligibility.get(
+                "ELEGIVEL_SUBCONJUNTO_CONCORDANTE_37", ""
+            ).strip()
+            != ("SIM" if expected_concordance else "NAO")
+            or eligibility.get("STATUS_PRINCIPAL_COMPLETO", "").strip()
+            != "PENDENTE_VARIANTES_COLOQUIAL_E_RUIDO"
+        ):
+            raise ValueError(f"Regra de elegibilidade inválida no par {pair_number}.")
+
+        short_eligible += eligibility["ELEGIVEL_ETAPA_CURTA"].strip() == "SIM"
+        cross_eligible += eligibility["ELEGIVEL_CRUZADA_G2_G3"].strip() == "SIM"
+        concordant_eligible += (
+            eligibility["ELEGIVEL_SUBCONJUNTO_CONCORDANTE_37"].strip() == "SIM"
+        )
+        full_pending += (
+            eligibility.get("STATUS_PRINCIPAL_COMPLETO", "").strip()
+            == "PENDENTE_VARIANTES_COLOQUIAL_E_RUIDO"
+        )
+
+    return {
+        "human_equivalent": human_counts["EQUIVALENTE"],
+        "human_doubtful": human_counts["DUVIDOSO"],
+        "human_not_equivalent": human_counts["NAO_EQUIVALENTE"],
+        "agreement_count": agreement_count,
+        "agreement_percentage": 100 * agreement_count / len(pairs) if pairs else 0,
+        "derived_count": len(derived_by_pair),
+        "short_eligible": short_eligible,
+        "cross_eligible": cross_eligible,
+        "concordant_eligible": concordant_eligible,
+        "full_pending": full_pending,
+    }
+
+
 def read_existing_review(path: Path) -> list[dict[str, str]]:
     if not path.exists():
         return []
@@ -234,6 +399,7 @@ def _markdown_cell(value: str) -> str:
 def render_review_markdown(
     pairs: list[dict[str, str]],
     dataset_revision: str,
+    validation_summary: dict[str, object] | None = None,
 ) -> str:
     status_counts = {
         status: sum(pair["REVISAO_SEMANTICA"] == status for pair in pairs)
@@ -264,9 +430,9 @@ def render_review_markdown(
     lines = [
         "# Revisão do pareamento candidato G2/G3",
         "",
-        "> **Status:** triagem semântica assistida concluída em 01/12/2026. Os pares "
-        "duvidosos e a aceitação metodológica dos demais ainda dependem da minha "
-        "validação humana; esta auditoria não é resultado experimental.",
+        "> **Status:** triagem semântica assistida preservada abaixo. Minha validação "
+        "humana dos 50 pares e das quatro variantes curtas derivadas foi concluída "
+        "em 01/12/2026; esta auditoria não é resultado experimental.",
         "",
         "Eu gerei esta tabela a partir de `query.csv` do JurisTCU, revisão "
         f"`{dataset_revision}`, usando somente a regra candidata `ID_G3 = ID_G2 + 50`. "
@@ -294,7 +460,7 @@ def render_review_markdown(
         "pertence à seleção de candidatos para julgamento e não será tratado como "
         "identificador de origem.",
         "",
-        "## Resumo da revisão",
+        "## Resumo da triagem assistida",
         "",
         f"- Total de pares candidatos: **{len(pairs)}**.",
         f"- Pendentes: **{status_counts['PENDENTE']}**.",
@@ -302,34 +468,76 @@ def render_review_markdown(
         f"- Duvidosos: **{status_counts['DUVIDOSO']}**.",
         f"- Não equivalentes: **{status_counts['NAO_EQUIVALENTE']}**.",
         "",
-        "## Correspondência dos julgamentos",
-        "",
-        "Cada consulta tem 15 documentos julgados, mas nenhum par possui o mesmo "
-        "conjunto de documentos nem os mesmos qrels completos.",
-        "",
-        f"- Interseção por par: **{min(intersections)} a {max(intersections)}**, com "
-        f"média **{sum(intersections) / len(intersections):.2f}**.",
-        f"- União por par: **{min(unions)} a {max(unions)}**, com média "
-        f"**{sum(unions) / len(unions):.2f}**.",
-        f"- Entre os **{shared_judgments}** julgamentos compartilhados, "
-        f"**{equal_scores}** ({equal_score_percentage:.2f}%) mantêm a mesma nota e "
-        f"**{different_scores}** mudam de nota.",
-        f"- Em **{all_shared_scores_equal}** pares, todos os documentos compartilhados "
-        "mantêm a nota; isso não torna os qrels completos iguais.",
-        f"- Com `SCORE >= 1`, **{positive_l1_equal}** pares têm conjuntos positivos "
-        "idênticos.",
-        "- Com `SCORE >= 2`, os conjuntos positivos são idênticos somente nos pares "
-        f"**{', '.join(positive_l2_equal_pairs)}**.",
-        "",
-        "Essas diferenças são compatíveis com pools e julgamentos específicos de cada "
-        "formulação. Um documento ausente de um qrel é não julgado naquela consulta; "
-        "a ausência não demonstra irrelevância nem discordância de nota.",
-        "",
-        "## Tabela dos 50 pares",
-        "",
-        "| Par | G2 (palavras-chave) | G3 (pergunta completa) | Revisão | Qrels comuns/união | Notas iguais/diferentes | Observações |",
-        "| ---: | --- | --- | --- | ---: | ---: | --- |",
     ]
+    if validation_summary is not None:
+        lines.extend(
+            [
+                "## Validação humana e elegibilidade da etapa curta",
+                "",
+                f"- G2 oficiais equivalentes na revisão humana: "
+                f"**{validation_summary['human_equivalent']}**.",
+                f"- G2 oficiais mantidas como duvidosas: "
+                f"**{validation_summary['human_doubtful']}**.",
+                f"- Novas variantes curtas derivadas de G3 e validadas: "
+                f"**{validation_summary['derived_count']}**.",
+                f"- Concordância entre triagem assistida e revisão humana: "
+                f"**{validation_summary['agreement_count']}/{len(pairs)} "
+                f"({validation_summary['agreement_percentage']:.0f}%)**.",
+                f"- Necessidades elegíveis na etapa curta: "
+                f"**{validation_summary['short_eligible']}**.",
+                f"- Pares oficiais elegíveis para avaliação cruzada G2/G3: "
+                f"**{validation_summary['cross_eligible']}**.",
+                f"- Pares no subconjunto concordante: "
+                f"**{validation_summary['concordant_eligible']}**.",
+                f"- Necessidades ainda pendentes no conjunto completo: "
+                f"**{validation_summary['full_pending']}**.",
+                "",
+                "Os registros humanos permanecem separados da triagem assistida: "
+                "[`pareamento-g2-g3-validacao-humana.csv`](pareamento-g2-g3-validacao-humana.csv), "
+                "[`pareamento-g2-g3-variantes-curtas-validacao-humana.csv`](pareamento-g2-g3-variantes-curtas-validacao-humana.csv) "
+                "e [`pareamento-g2-g3-elegibilidade-experimental.csv`](pareamento-g2-g3-elegibilidade-experimental.csv). "
+                "O [histórico metodológico](historico-validacao-e-qrels.md) registra "
+                "as decisões e limitações.",
+                "",
+                "A elegibilidade de 50 necessidades cobre somente a variante curta. "
+                "O conjunto principal completo continua pendente das variantes "
+                "coloquiais e com ruído ortográfico.",
+                "",
+            ]
+        )
+    lines.extend(
+        [
+            "## Correspondência dos julgamentos",
+            "",
+            "Cada consulta tem 15 documentos julgados, mas nenhum par possui o mesmo "
+            "conjunto de documentos nem os mesmos qrels completos.",
+            "",
+            f"- Interseção por par: **{min(intersections)} a {max(intersections)}**, com "
+            f"média **{sum(intersections) / len(intersections):.2f}**.",
+            f"- União por par: **{min(unions)} a {max(unions)}**, com média "
+            f"**{sum(unions) / len(unions):.2f}**.",
+            f"- Entre os **{shared_judgments}** julgamentos compartilhados, "
+            f"**{equal_scores}** ({equal_score_percentage:.2f}%) mantêm a mesma nota e "
+            f"**{different_scores}** mudam de nota.",
+            f"- Em **{all_shared_scores_equal}** pares, todos os documentos "
+            "compartilhados mantêm a nota; isso não torna os qrels completos iguais.",
+            f"- Com `SCORE >= 1`, **{positive_l1_equal}** pares têm conjuntos "
+            "positivos idênticos.",
+            "- Com `SCORE >= 2`, os conjuntos positivos são idênticos somente nos "
+            f"pares **{', '.join(positive_l2_equal_pairs)}**.",
+            "",
+            "Essas diferenças são compatíveis com pools e julgamentos específicos "
+            "de cada formulação. Um documento ausente de um qrel é não julgado "
+            "naquela consulta; a ausência não demonstra irrelevância nem "
+            "discordância de nota.",
+            "",
+            "## Tabela dos 50 pares",
+            "",
+            "| Par | G2 (palavras-chave) | G3 (pergunta completa) | Revisão | "
+            "Qrels comuns/união | Notas iguais/diferentes | Observações |",
+            "| ---: | --- | --- | --- | ---: | ---: | --- |",
+        ]
+    )
     for pair in pairs:
         g2 = f"`{pair['ID_G2']}` — {_markdown_cell(pair['TEXTO_G2'])}"
         g3 = f"`{pair['ID_G3']}` — {_markdown_cell(pair['TEXTO_G3'])}"
@@ -365,10 +573,16 @@ def render_review_markdown(
             "## Decisões metodológicas consolidadas — 01/12/2026",
             "",
             "1. Não exigir a tabela `consulta -> KEY` como pré-condição; registrar a impossibilidade de verificar a origem documental individual.",
-            "2. Validar humanamente todos os pares antes de observar resultados. Quando G2 oficial não for validada, gerar e revisar uma nova forma curta de G3 com ID próprio. Preservar os originais; excluir do principal completo necessidades sem quatro variantes validadas.",
+            "2. A validação humana dos pares e das quatro formas curtas derivadas "
+            "foi concluída antes de observar resultados. Preservar os originais e "
+            "excluir do principal completo necessidades sem quatro variantes "
+            "validadas.",
             "3. Usar qrels G3 fixos no principal e avaliação cruzada G2/G3 no subconjunto com par oficial validado, conforme [protocolo v0.4](protocolo-experimental.md). Reportar Judged@10 e Overlap@10 separadamente.",
             "4. Não gerar novos julgamentos jurídicos no escopo principal nem unir automaticamente notas dos qrels. Registrar a incompletude como ameaça à validade.",
-            "5. Registrar revisor humano, data, critérios, justificativa, origem e elegibilidade das variantes em manifesto versionado separado da triagem assistida. A validação humana continua pendente.",
+            "5. A revisão humana dos 50 pares e das quatro variantes curtas derivadas "
+            "está registrada separadamente da triagem assistida. O manifesto atual "
+            "define a elegibilidade da etapa curta; o manifesto final ainda depende "
+            "das variantes coloquiais e com ruído ortográfico.",
             "",
         ]
     )

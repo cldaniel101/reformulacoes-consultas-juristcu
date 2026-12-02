@@ -134,10 +134,13 @@ O pareamento estrutural de G2/G3 não autoriza, por si só, compartilhar
 julgamentos de relevância. A auditoria encontrou conjuntos julgados diferentes
 em todos os 50 pares candidatos. A triagem semântica assistida de 01/12/2026
 classificou 37 pares como equivalentes e 13 como duvidosos; nenhum foi marcado
-como definitivamente não equivalente. Ainda preciso validar humanamente os
-pares antes da análise principal. Quando G2 oficial não for validada, gerarei
-uma variante curta de G3 com ID próprio; a amostra principal incluirá somente
-necessidades com todas as variantes validadas.
+como definitivamente não equivalente. Minha revisão humana posterior aceitou
+46 G2 oficiais e manteve quatro como duvidosas. Para essas quatro necessidades,
+criei e validei variantes curtas derivadas de G3, com IDs próprios. Assim, a
+etapa curta possui 50 necessidades elegíveis; a avaliação cruzada G2/G3 possui
+46 pares oficiais elegíveis, e 37 deles formam o subconjunto concordante entre
+as duas revisões. O conjunto principal completo ainda depende das variantes
+coloquiais e com ruído ortográfico.
 
 O artigo informa que cada par G2/G3 foi derivado da mesma pergunta refinada e
 do mesmo documento entre os 50 mais acessados. Porém, os arquivos distribuídos
@@ -147,7 +150,9 @@ dos autores como pré-condição; registrarei a limitação. Documentos não jul
 serão descritos como comprovadamente irrelevantes.
 
 Consulte [`docs/dataset.md`](docs/dataset.md) para proveniência, integridade,
-resultados publicados e limitações de comparação.
+resultados publicados e limitações de comparação. O
+[histórico de validação e qrels](docs/historico-validacao-e-qrels.md) reúne a
+trilha metodológica e aponta para os registros humanos e de elegibilidade.
 
 ## Métodos e avaliação
 
@@ -177,8 +182,9 @@ As variantes planejadas são:
 4. **Ruído ortográfico** — perturbação controlada sem mudança de intenção.
 
 O desenho inicial considera 50 necessidades × 4 variantes × 3 métodos. Esse
-total é planejamento, não execução realizada; reportarei o N efetivo após
-validação humana.
+total é planejamento, não execução realizada. A variante curta já foi validada
+para as 50 necessidades; reportarei o N efetivo do conjunto completo depois de
+gerar e revisar as variantes coloquiais e com ruído ortográfico.
 
 **Protocolo v0.4 (01/12/2026):** avaliação descritiva dos grupos com seus
 qrels oficiais; experimento principal com qrels G3 fixos por necessidade;
@@ -209,7 +215,11 @@ necessidade e semente `42`; usando intervalo percentil (2,5% e 97,5%).
 ├── docs/
 │   ├── decisoes.md                # Decisões, histórico e pendências
 │   ├── dataset.md                 # Aquisição, versão e integridade do JurisTCU
-│   ├── pareamento-g2-g3.md        # Tabela para revisão semântica humana
+│   ├── historico-validacao-e-qrels.md  # Consolidação metodológica da validação
+│   ├── pareamento-g2-g3.md        # Triagem, validação e auditoria dos qrels
+│   ├── pareamento-g2-g3-validacao-humana.csv  # Revisão humana dos 50 pares
+│   ├── pareamento-g2-g3-variantes-curtas-validacao-humana.csv
+│   ├── pareamento-g2-g3-elegibilidade-experimental.csv
 │   ├── protocolo-experimental.md  # Planejamento metodológico e verificações
 │   └── referencias.md             # Referências comentadas e trilhas de busca
 ├── data/
@@ -234,12 +244,16 @@ modelo denso.
 - [x] Baixar o JurisTCU, registrar revisão e inspecionar IDs e relevância.
 - [x] Gerar a tabela auditável dos 50 pares candidatos G2/G3.
 - [x] Executar a triagem semântica assistida e comparar os qrels dos 50 pares.
-- [ ] Validar humanamente os 13 pares duvidosos e a aceitação dos demais.
+- [x] Validar humanamente os 50 pares oficiais.
+- [x] Gerar e validar quatro variantes curtas para os pares mantidos como duvidosos.
+- [x] Registrar a elegibilidade da etapa curta, da avaliação cruzada e do
+  subconjunto concordante.
 - [x] Definir a ausência da ligação `consulta -> KEY` como limitação, sem exigir
   confirmação dos autores.
 - [x] Fixar qrels G3, avaliação cruzada G2/G3 e cobertura, sem novos julgamentos.
 - [ ] Implementar e testar avaliação cruzada, Judged@10 e Overlap@10.
-- [ ] Definir e registrar a geração e a revisão humana das reformulações.
+- [ ] Definir e registrar a geração e a revisão humana das variantes coloquiais
+  e com ruído ortográfico.
 - [x] Fixar método percentil dos intervalos bootstrap.
 - [ ] Fixar versões das dependências e revisão do modelo.
 - [ ] Implementar, junto com o piloto BM25, o registrador automático em

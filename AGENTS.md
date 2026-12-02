@@ -119,7 +119,12 @@ Loula não deve ser apresentada como aprovação individual destes detalhes:
 ## Estado atual
 
 O repositório contém auditoria estrutural do dataset, mas ainda não possui
-retrievers funcionais nem resultados experimentais. A prioridade acadêmica
-imediata é formalizar administrativamente a mudança de tema e conferir
-semanticamente os 50 pares G2/G3. O piloto BM25 é desejável, não obrigatório no
-TCC I.
+retrievers funcionais nem resultados experimentais. A revisão humana dos 50
+pares G2/G3 foi concluída: 46 G2 oficiais foram aceitas, quatro permaneceram
+duvidosas e receberam variantes curtas derivadas de G3, também validadas. A
+etapa curta tem 50 necessidades elegíveis, a avaliação cruzada tem 46 pares e o
+subconjunto concordante tem 37. Os CSVs em `docs/` são registros de auditoria e
+devem ser preservados. Ainda faltam definir, gerar e validar as 50 variantes
+coloquiais e as 50 com ruído ortográfico e congelar o manifesto final. A
+prioridade acadêmica imediata também inclui formalizar administrativamente a
+mudança de tema. O piloto BM25 é desejável, não obrigatório no TCC I.

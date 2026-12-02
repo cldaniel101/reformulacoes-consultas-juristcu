@@ -11,6 +11,7 @@ from robustez_recuperacao.query_pairing import (  # noqa: E402
     attach_qrel_audit,
     build_candidate_pairs,
     merge_existing_reviews,
+    validate_validation_artifacts,
 )
 
 
@@ -90,6 +91,97 @@ class QueryPairingTest(unittest.TestCase):
         self.assertEqual(audited[0]["POSITIVOS_L1_INTERSECAO"], "1")
         self.assertEqual(audited[0]["POSITIVOS_L1_UNIAO"], "3")
         self.assertEqual(audited[0]["CONJUNTO_JULGADO_IGUAL"], "NAO")
+
+    def test_validates_human_reviews_and_short_stage_eligibility(self) -> None:
+        pairs = build_candidate_pairs(
+            queries=[
+                {"ID": "51", "TEXT": "termos um", "SOURCE": "G2"},
+                {"ID": "52", "TEXT": "termos dois", "SOURCE": "G2"},
+                {"ID": "101", "TEXT": "Pergunta um?", "SOURCE": "G3"},
+                {"ID": "102", "TEXT": "Pergunta dois?", "SOURCE": "G3"},
+            ],
+            g2_ids=[51, 52],
+        )
+        pairs[0]["REVISAO_SEMANTICA"] = "EQUIVALENTE"
+        pairs[1]["REVISAO_SEMANTICA"] = "DUVIDOSO"
+        human_rows = [
+            {
+                "NUMERO_PAR": "1",
+                "ID_G2": "51",
+                "ID_G3": "101",
+                "REVISAO_HUMANA": "EQUIVALENTE",
+                "REVISOR": "Cláudio Daniel",
+                "DATA_SUBMISSAO": "2026-12-01",
+            },
+            {
+                "NUMERO_PAR": "2",
+                "ID_G2": "52",
+                "ID_G3": "102",
+                "REVISAO_HUMANA": "DUVIDOSO",
+                "REVISOR": "Cláudio Daniel",
+                "DATA_SUBMISSAO": "2026-12-01",
+            },
+        ]
+        derived_rows = [
+            {
+                "NUMERO_PAR": "2",
+                "ID_G2": "52",
+                "ID_G3": "102",
+                "ID_VARIANTE": "G3_102_CURTA_DERIVADA",
+                "NOVA_VARIANTE": "termos derivados dois",
+                "REVISAO_HUMANA": "EQUIVALENTE",
+                "REVISOR": "Cláudio Daniel",
+                "DATA_SUBMISSAO": "2026-12-01",
+                "ORIGEM": "DERIVADA_G3",
+                "QRELS_REFERENCIA": "102",
+            }
+        ]
+        eligibility_rows = [
+            {
+                "NUMERO_PAR": "1",
+                "ID_G2": "51",
+                "ID_G3": "101",
+                "TRIAGEM_ASSISTIDA": "EQUIVALENTE",
+                "REVISAO_HUMANA_G2": "EQUIVALENTE",
+                "ID_VARIANTE_CURTA": "51",
+                "ORIGEM_VARIANTE_CURTA": "G2_OFICIAL",
+                "REVISAO_VARIANTE_CURTA": "EQUIVALENTE",
+                "QRELS_PRINCIPAL_ID": "101",
+                "ELEGIVEL_ETAPA_CURTA": "SIM",
+                "ELEGIVEL_CRUZADA_G2_G3": "SIM",
+                "QRELS_SENSIBILIDADE_ID": "51",
+                "ELEGIVEL_SUBCONJUNTO_CONCORDANTE_37": "SIM",
+                "STATUS_PRINCIPAL_COMPLETO": "PENDENTE_VARIANTES_COLOQUIAL_E_RUIDO",
+            },
+            {
+                "NUMERO_PAR": "2",
+                "ID_G2": "52",
+                "ID_G3": "102",
+                "TRIAGEM_ASSISTIDA": "DUVIDOSO",
+                "REVISAO_HUMANA_G2": "DUVIDOSO",
+                "ID_VARIANTE_CURTA": "G3_102_CURTA_DERIVADA",
+                "ORIGEM_VARIANTE_CURTA": "DERIVADA_G3",
+                "REVISAO_VARIANTE_CURTA": "EQUIVALENTE",
+                "QRELS_PRINCIPAL_ID": "102",
+                "ELEGIVEL_ETAPA_CURTA": "SIM",
+                "ELEGIVEL_CRUZADA_G2_G3": "NAO",
+                "QRELS_SENSIBILIDADE_ID": "",
+                "ELEGIVEL_SUBCONJUNTO_CONCORDANTE_37": "NAO",
+                "STATUS_PRINCIPAL_COMPLETO": "PENDENTE_VARIANTES_COLOQUIAL_E_RUIDO",
+            },
+        ]
+
+        summary = validate_validation_artifacts(
+            pairs, human_rows, derived_rows, eligibility_rows
+        )
+
+        self.assertEqual(summary["human_equivalent"], 1)
+        self.assertEqual(summary["human_doubtful"], 1)
+        self.assertEqual(summary["derived_count"], 1)
+        self.assertEqual(summary["short_eligible"], 2)
+        self.assertEqual(summary["cross_eligible"], 1)
+        self.assertEqual(summary["concordant_eligible"], 1)
+        self.assertEqual(summary["full_pending"], 2)
 
 
 if __name__ == "__main__":

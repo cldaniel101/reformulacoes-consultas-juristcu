@@ -1,7 +1,8 @@
 # Protocolo experimental — planejamento
 
 **Versão:** 0.4, decisões sobre pareamento e qrels consolidadas em 01/12/2026
-sobre a base técnica v0.3; validação humana e implementação pendentes.
+sobre a base técnica v0.3; validação humana da etapa curta concluída e
+implementação pendente.
 
 **Status:** Loula aprovou o tema e o direcionamento científico em Recuperação de
 Informação em 06/11/2026. As configurações deste protocolo são decisões
@@ -84,8 +85,13 @@ lado, justificativas e diagnósticos dos qrels. A triagem assistida de 01/12/202
 classificou 37 pares como equivalentes e 13 como duvidosos. A planilha derivada
 fica em `data/processed/g2_g3_pairs_review.csv` e pode ser recriada com
 `python scripts/prepare_g2_g3_review.py`; as anotações versionadas ficam em
-`docs/pareamento-g2-g3-revisao.csv`. Os casos duvidosos e a aceitação dos demais
-permanecem pendentes de validação humana.
+`docs/pareamento-g2-g3-revisao.csv`. Minha revisão humana posterior aceitou 46
+G2 oficiais e manteve quatro como duvidosas. Para esses quatro casos, criei e
+validei variantes curtas derivadas de G3. A etapa curta contém 50 necessidades
+elegíveis, a avaliação cruzada contém 46 pares oficiais e o subconjunto
+concordante contém 37 pares. O
+[histórico de validação e qrels](historico-validacao-e-qrels.md) registra o
+procedimento, as limitações e os arquivos de evidência.
 
 ## Configuração comum de indexação
 
@@ -230,19 +236,21 @@ candidato; não exigirei obter a ligação consulta -> KEY dos autores como
 pré-condição. A ausência dessa ligação será explicitada como limitação; não
 afirmarei ter verificado a identidade documental individual.
 
-Revisarei humanamente os 50 pares e todas as variantes antes de consultar
-resultados de recuperação. O critério é preservar intenção, entidades,
-condições, exceções, escopo e polaridade. Os 37 equivalentes da triagem não
-estão automaticamente aceitos; os 13 duvidosos serão examinados individualmente.
-Para cada necessidade, se G2 oficial não puder ser validada, gerarei uma nova
-forma curta a partir de G3 e a revisarei com os mesmos critérios. A variante
-nova terá ID próprio e origem explícita, sem substituir o texto oficial nem
-herdar automaticamente os qrels de G2. Se não for possível validar todas as
-quatro formulações, excluirei a necessidade do conjunto principal completo e
-registrarei o motivo; reportarei o N efetivo e preservarei as consultas originais
-na análise descritiva. A meta de 50 necessidades não é uma garantia.
+Revisei humanamente os 50 pares antes de consultar resultados de recuperação,
+usando como critério a preservação de intenção, entidades, condições, exceções,
+escopo e polaridade. Classifiquei 46 G2 oficiais como equivalentes e mantive
+quatro como duvidosas. Para cada uma dessas quatro necessidades, criei uma nova
+forma curta a partir de G3 e a revisei com os mesmos critérios. Cada variante
+nova tem ID próprio e origem explícita, sem substituir o texto oficial nem
+herdar os qrels de G2. Todas as 50 necessidades possuem agora uma forma curta
+validada. A revisão das variantes coloquiais e com ruído ortográfico permanece
+pendente; se não for possível validar todas as quatro formulações, excluirei a
+necessidade do conjunto principal completo, registrarei o motivo e reportarei o
+N efetivo. A meta de 50 necessidades no conjunto completo não é uma garantia.
 
-O registro final versionado deverá conter ID da necessidade (ID_G3), IDs G2/G3,
+O manifesto da etapa curta registra IDs G2/G3, ID e texto da forma curta,
+origem, status humano, revisor, data, referência de qrels e elegibilidade. O
+registro final versionado deverá conter também ID da necessidade (ID_G3),
 ID e texto de cada variante, origem (oficial ou derivada), tipo, procedimento de
 geração (incluindo modelo/prompt/parâmetros/semente quando aplicável), status
 de revisão, revisor humano, data, justificativa e elegibilidade para cada
@@ -435,13 +443,15 @@ volumosos permanecerão fora do Git conforme `.gitignore`.
 - [x] Gerar a tabela dos 50 pares candidatos G2/G3 para revisão.
 - [x] Realizar a triagem semântica assistida dos 50 pares e registrar as
   justificativas e a correspondência dos qrels.
-- [ ] Validar humanamente os 13 pares duvidosos e a aceitação dos 37 pares
-  classificados como equivalentes.
+- [x] Validar humanamente os 50 pares oficiais.
+- [x] Gerar e validar as quatro variantes curtas derivadas; registrar as
+  amostras elegíveis 50/46/37.
 - [x] Definir tratamento da ligação `consulta -> KEY`: limitação explícita, sem
   exigir confirmação dos autores.
 - [x] Fixar qrels G3, sensibilidade cruzada, cobertura e ausência de novos julgamentos.
 - [ ] Implementar avaliação cruzada, Judged@10, Overlap@10 e testes de casos-limite.
-- [ ] Definir procedimento e registro de revisão humana das reformulações.
+- [ ] Definir procedimento e registro de revisão humana das variantes
+  coloquiais e com ruído ortográfico.
 - [ ] Fixar versões de Python, `rank-bm25`, `sentence-transformers`,
   `ir-measures` e dependências transitivas relevantes.
 - [ ] Fixar a revisão do modelo `intfloat/multilingual-e5-base`.
