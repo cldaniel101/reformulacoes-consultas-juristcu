@@ -22,7 +22,8 @@ docs/
 │   └── revisao-humana-variantes.md            # Roteiro e registro da confirmação humana
 ├── experimentos/                              # Implementação dos métodos, execuções e análises
 │   ├── baseline-bm25-e-avaliacao.md           # Baseline BM25, avaliação, consultas originais e conferência com o artigo
-│   └── dense-e5-e-avaliacao.md                # Retriever Dense (multilingual-e5-base), truncamentos e consultas originais
+│   ├── dense-e5-e-avaliacao.md                # Retriever Dense (multilingual-e5-base), truncamentos e consultas originais
+│   └── hybrid-rrf-e-avaliacao.md              # Retriever Hybrid (RRF k=60), estratégia de combinação e consultas originais
 ├── bibliografia/                              # Literatura científica e levantamentos
 │   └── referencias.md                         # Referências comentadas e trilhas de busca (BibTeX na raiz)
 └── historico/                                 # Registros consolidados e notas operacionais arquivadas
@@ -49,4 +50,4 @@ docs/
 2. [`metodologia/decisoes.md`](metodologia/decisoes.md) — estado atual, escolhas vigentes e pendências.
 3. [`metodologia/protocolo-experimental.md`](metodologia/protocolo-experimental.md) — especificação completa dos recuperadores, braços `A/B/C` e métricas.
 4. [`dados-e-consultas/dataset.md`](dados-e-consultas/dataset.md), [`dados-e-consultas/pareamento-g2-g3.md`](dados-e-consultas/pareamento-g2-g3.md), [`dados-e-consultas/variantes-consultas.md`](dados-e-consultas/variantes-consultas.md) e [`dados-e-consultas/congelamento-conjunto-experimental.md`](dados-e-consultas/congelamento-conjunto-experimental.md) — dados, validação semântica, reformulações e identidade do snapshot congelado.
-5. [`experimentos/baseline-bm25-e-avaliacao.md`](experimentos/baseline-bm25-e-avaliacao.md) e [`experimentos/dense-e5-e-avaliacao.md`](experimentos/dense-e5-e-avaliacao.md) — implementação de BM25 e Dense, execuções descritivas nas consultas originais, métricas, truncamentos e conferência com o artigo.
+5. [`experimentos/baseline-bm25-e-avaliacao.md`](experimentos/baseline-bm25-e-avaliacao.md), [`experimentos/dense-e5-e-avaliacao.md`](experimentos/dense-e5-e-avaliacao.md) e [`experimentos/hybrid-rrf-e-avaliacao.md`](experimentos/hybrid-rrf-e-avaliacao.md) — implementação de BM25, Dense e Hybrid (RRF), execuções descritivas nas consultas originais, métricas, truncamentos, composição da fusão e conferência com o artigo.

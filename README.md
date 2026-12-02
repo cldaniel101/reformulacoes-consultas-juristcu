@@ -18,8 +18,8 @@ de Computação
 > administrativa da mudança. A redação atual do título e as decisões técnicas
 > documentadas são consolidações minhas e não devem ser confundidas com
 > aprovações individuais de Loula. Até aqui, executei apenas a avaliação
-> descritiva de BM25 e Dense nas 150 consultas originais oficiais; ainda não há
-> Hybrid nem resultados comparativos sobre o impacto das reformulações.
+> descritiva de BM25, Dense e Hybrid nas 150 consultas originais oficiais; ainda
+> não há resultados comparativos sobre o impacto das reformulações.
 
 ## Visão geral
 
@@ -238,7 +238,7 @@ necessidade e semente `42`; usando intervalo percentil (2,5% e 97,5%).
 │   ├── README.md                  # Índice navegável da documentação
 │   ├── metodologia/               # decisoes.md e protocolo-experimental.md
 │   ├── dados-e-consultas/         # dataset.md, pareamento-g2-g3.md e variantes-consultas.md
-│   ├── experimentos/              # baseline-bm25-e-avaliacao.md e dense-e5-e-avaliacao.md
+│   ├── experimentos/              # baseline-bm25, dense-e5 e hybrid-rrf
 │   ├── bibliografia/              # referencias.md
 │   └── historico/                 # historico-validacao-e-qrels.md e notas arquivadas
 ├── data/
@@ -247,28 +247,31 @@ necessidade e semente `42`; usando intervalo percentil (2,5% e 97,5%).
 │   ├── processed/                 # Dados derivados e cache de embeddings, não versionados
 │   ├── validation/                # Revisões semânticas humanas/assistidas (versionadas)
 │   └── manifests/                 # Manifestos experimentais e snapshots congelados (versionados)
-├── src/                           # Código Python reutilizável (BM25, Dense, avaliação, registrador)
-├── scripts/                       # Aquisição, inspeção, piloto e consultas originais (BM25 e Dense)
+├── src/                           # Código Python reutilizável (BM25, Dense, Hybrid, avaliação, registrador)
+├── scripts/                       # Aquisição, inspeção, piloto e consultas originais (BM25, Dense, Hybrid)
 ├── tests/                         # Testes automatizados pequenos
 └── results/                       # Tabelas-resumo verificáveis + runs/ (não versionada)
 ```
 
 Os scripts adquirem e auditam o JurisTCU e executam BM25 (piloto e consultas
-originais) e Dense (consultas originais). Em 01/12/2026, implementei o BM25, a
-verificação de alinhamento de IDs, a avaliação com `ir-measures` e o registrador
-automático de execuções, e gerei o top-100 e o top-10 com `nDCG@10`,
+originais), Dense e Hybrid (consultas originais). Em 01/12/2026, implementei o
+BM25, a verificação de alinhamento de IDs, a avaliação com `ir-measures` e o
+registrador automático de execuções, e gerei o top-100 e o top-10 com `nDCG@10`,
 `Recall@10`, `MRR@10` e `Judged@10` nas **150 consultas originais oficiais**
 (`G1`, `G2` e `G3` separadamente, incluindo as 50 âncoras `ORIGINAL_G3`:
 `nDCG@10 = 0,6428`, `Recall@10 = 0,3855`, `MRR@10 = 0,9900` em G3). Em
 02/12/2026, implementei o retriever **Dense** (`intfloat/multilingual-e5-base`,
 revisão `d128750597153bb5987e10b1c3493a34e5a4502a`, pilha `sentence-transformers`
 fixada) sobre a mesma unidade de indexação (`clean_corpus_sha256` idêntico) e o
-mesmo conjunto experimental, executando-o nas mesmas 150 consultas originais
-(`ORIGINAL_G3`: `nDCG@10 = 0,5579`, `Recall@10 = 0,3359`, `MRR@10 = 0,9122`,
-`Judged@10 = 0,3780`). **Ainda não existem Hybrid nem resultados comparativos
-sobre o impacto das reformulações.** Tabelas e decisões em
+mesmo conjunto experimental (`ORIGINAL_G3`: `nDCG@10 = 0,5579`,
+`Recall@10 = 0,3359`, `MRR@10 = 0,9122`, `Judged@10 = 0,3780`), e implementei o
+retriever **Hybrid** (RRF com `k = 60`, pesos iguais e entradas top-100 de BM25
+e Dense, `ORIGINAL_G3`: `nDCG@10 = 0,6664`, `Recall@10 = 0,4278`,
+`MRR@10 = 0,9900`, `Judged@10 = 0,4840`). **Ainda não existem resultados
+comparativos sobre o impacto das reformulações.** Tabelas e decisões em
 [`docs/experimentos/baseline-bm25-e-avaliacao.md`](docs/experimentos/baseline-bm25-e-avaliacao.md),
-[`docs/experimentos/dense-e5-e-avaliacao.md`](docs/experimentos/dense-e5-e-avaliacao.md)
+[`docs/experimentos/dense-e5-e-avaliacao.md`](docs/experimentos/dense-e5-e-avaliacao.md),
+[`docs/experimentos/hybrid-rrf-e-avaliacao.md`](docs/experimentos/hybrid-rrf-e-avaliacao.md)
 e [`results/`](results/README.md).
 
 ```text
@@ -279,6 +282,7 @@ python -m venv .venv
 .venv\Scripts\python scripts\run_bm25_pilot.py
 .venv\Scripts\python scripts\run_bm25_originals.py
 .venv\Scripts\python scripts\run_dense_originals.py
+.venv\Scripts\python scripts\run_hybrid_originals.py --local-files-only
 ```
 
 ## Próximos passos
@@ -328,7 +332,12 @@ python -m venv .venv
 - [x] Implementar o retriever Dense sobre a mesma unidade de indexação e o mesmo
   conjunto experimental do BM25 e executá-lo nas 150 consultas originais
   oficiais (`20261202T121252Z_dense_originais_832145`).
-- [ ] Evoluir para Hybrid (RRF) e análise pareada dos efeitos das reformulações.
+- [x] Implementar o retriever Hybrid (RRF `k=60`) sobre os top-100 de BM25 e
+  Dense e executá-lo nas 150 consultas originais oficiais
+  (`20261202T123115Z_hybrid_originais_2f4783`).
+- [ ] Executar a comparação pareada dos efeitos das reformulações (snapshot
+  `juristcu-reformulacoes-v2`, avaliação cruzada G2/G3, análise condensada e
+  intervalos bootstrap).
 - [ ] Aprofundar as duas trilhas bibliográficas encaminhadas por Loula.
 
 ## Referências

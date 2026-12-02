@@ -479,6 +479,68 @@ pode vir da cobertura dos qrels (pré-seleção com BM25 na construção); por i
 concluo qual método é melhor** antes da análise condensada aos julgados. Também **não
 apresento isso como confirmação ou refutação da hipótese**, que continua não testada.
 
+### Implementação do retriever Hybrid (RRF) e execução nas consultas originais — 02/12/2026
+
+**Status:** implementação, verificação técnica e **execução experimental descritiva
+do Hybrid (RRF) nas 150 consultas oficiais originais** concluídas
+(`20261202T123115Z_hybrid_originais_2f4783`, UTC), combinando os top-100 de BM25
+e Dense sobre a mesma unidade de indexação (`clean_corpus_sha256` idêntico:
+`e8a3b917…e977f9`) e o mesmo conjunto experimental. Ainda **não** existem
+resultados comparativos sobre o impacto das reformulações (Braços B e C).
+Registro completo em
+[`../experimentos/hybrid-rrf-e-avaliacao.md`](../experimentos/hybrid-rrf-e-avaliacao.md).
+
+A estratégia de combinação segue exatamente o protocolo: **Reciprocal Rank Fusion
+(RRF)** com `k = 60`, pesos iguais (`1`, `1`), entradas top-100 de BM25 e Dense,
+contribuição zero para documento ausente de uma lista, retorno top-100 (avaliado
+no top-10) e desempate por `KEY` em ordem lexicográfica crescente, sem reranker,
+filtros adicionais ou calibração de pesos sobre o conjunto de avaliação.
+
+Tomei e registrei oito decisões de engenharia (**H1–H8**), sem necessidade de
+consultar Loula por não alterarem o protocolo:
+
+- **H1** — composição viva `HybridRetriever(bm25, dense)` conforme
+  `RetrieverProtocol`, apoiada pela função pura `fuse_rrf`.
+- **H2** — aritmética racional exata (`fractions.Fraction`) na soma RRF e na
+  ordenação antes de converter para `float`: elimina 11 pares de somas
+  racionalmente iguais no intervalo 1–100 (`k = 60`) que difeririam por 1 ULP em
+  `float64` ingênuo, preservando o desempate exato por `KEY`.
+- **H3** — `input_depth = 100` desacoplado do `depth` de saída.
+- **H4** — validação estrita das listas de entrada (posições contíguas iniciadas
+  em 1, sem `KEY` duplicada).
+- **H5** — tratamento explícito de listas/consultas vazias (preserva o outro
+  retriever se só um estiver vazio; retorna `[]` se ambos ou a consulta limpa
+  forem vazios).
+- **H6** — conferência automática das entradas top-100 contra os `ranking.csv`
+  das execuções oficiais salvas de BM25 (`20261202T014811Z_bm25_originais_ecac93`)
+  e Dense (`20261202T121252Z_dense_originais_832145`): 150/150 idênticas nos dois
+  métodos.
+- **H7** — diagnósticos da fusão no registrador existente
+  (`hybrid_fusion_diagnostics.csv`, colunas de origem/interseção em `queries.csv`
+  e resumo `hybrid_*` em `diagnostics_summary.json`).
+- **H8** — execução oficial sobre *commit* limpo (`ceb001a`, `dirty: False`),
+  reutilizando o *cache* validado de embeddings do Dense.
+
+**Métricas descritivas observadas no Hybrid (`@10`, `SCORE >= 1` para binárias,
+`2^SCORE - 1` para `nDCG@10`, `N = 50` por grupo, `0` exclusões):**
+
+- **G3 (`ORIGINAL_G3`, IDs 101–150):** `nDCG@10 = 0,6664` (± 0,1479),
+  `Recall@10 = 0,4278` (± 0,1829), `MRR@10 = 0,9900` (± 0,0707),
+  `Judged@10 = 0,4840` (± 0,1983).
+- **G2 (IDs 51–100, qrels G2 próprios):** `nDCG@10 = 0,6795` (± 0,1423),
+  `Recall@10 = 0,4161` (± 0,1780), `MRR@10 = 0,9467` (± 0,1630),
+  `Judged@10 = 0,5000` (± 0,1969).
+- **G1 (IDs 1–50, qrels G1 próprios):** `nDCG@10 = 0,4271` (± 0,2511),
+  `Recall@10 = 0,2955` (± 0,1800), `MRR@10 = 0,7222` (± 0,3895),
+  `Judged@10 = 0,3600` (± 0,2080).
+
+Na média das 150 consultas, `9,85` dos 10 itens no top-10 do Hybrid aparecem em
+ambas as listas top-100 (`0,07` só BM25, `0,08` só Dense). Como o `Judged@10` do
+Hybrid também é o maior nos três grupos (efeito possível do *pooling* lexical +
+semântico dos qrels), **não concluo superioridade entre métodos** antes da
+análise condensada aos julgados e dos intervalos bootstrap. A hipótese comparativa
+sobre reformulações **continua não testada**.
+
 ### Organização estrutural de `docs/` e `data/` — 01/12/2026
 
 Para separar estritamente documentação em prosa de artefatos de dados e
@@ -537,14 +599,17 @@ Esses diagnósticos são complementares e não mudam o objeto central da pesquis
   `torch 2.15.0` (CPU), `transformers 5.25.0` e `huggingface-hub 2.5.0` em
   `requirements.txt`/`requirements-lock.txt`; revisão do `multilingual-e5-base`:
   `d128750597153bb5987e10b1c3493a34e5a4502a`.
-- [ ] Testar tokenização, truncamento, busca exata, RRF e desempates. Parcial:
-  limpeza HTML/NFC, tokenização `\w+`, desempate por `KEY`, BM25 e Dense
-  (truncamento em 512 tokens, busca exata, prefixos, duplicatas e *cache*)
-  testados; RRF pendente.
+- [x] Testar tokenização, truncamento, busca exata, RRF e desempates:
+  limpeza HTML/NFC, tokenização `\w+`, desempate por `KEY`, BM25, Dense
+  (truncamento em 512 tokens, busca exata, prefixos, duplicatas e *cache*) e
+  Hybrid (RRF `k=60`, aritmética racional exata, listas vazias e diagnósticos)
+  testados (128 testes passando).
 - [x] Implementar o retriever Dense sobre a mesma unidade de indexação e o mesmo
   conjunto experimental do BM25 e executá-lo nas 150 consultas originais
   oficiais (`20261202T121252Z_dense_originais_832145`).
-- [ ] Implementar o Hybrid (RRF) sobre os top-100 de BM25 e Dense.
+- [x] Implementar o Hybrid (RRF) sobre os top-100 de BM25 e Dense e executá-lo
+  nas 150 consultas originais oficiais
+  (`20261202T123115Z_hybrid_originais_2f4783`).
 - [x] Fixar o método percentil dos intervalos bootstrap de 95%.
 - [x] Implementar o registrador automático junto com o piloto BM25.
 - [x] Implementar o baseline BM25 e executar um piloto técnico pequeno (15
@@ -560,9 +625,9 @@ Esses diagnósticos são complementares e não mudam o objeto central da pesquis
   interpretação do BM25 nas consultas originais.
 - [ ] Aprofundar as duas trilhas bibliográficas indicadas por Loula.
 
-Obtive apenas as métricas descritivas do BM25 e do Dense nas consultas oficiais
-originais (Braço A e âncora `ORIGINAL_G3`). A implementação do Hybrid e as
-avaliações comparativas de reformulações seguem pendentes.
+Obtive apenas as métricas descritivas de BM25, Dense e Hybrid nas consultas
+oficiais originais (Braço A e âncora `ORIGINAL_G3`). As execuções sobre as
+variantes reformuladas e as avaliações comparativas pareadas seguem pendentes.
 
 ## Histórico da evolução científica
 
@@ -603,8 +668,13 @@ avaliações comparativas de reformulações seguem pendentes.
 - **02/12/2026 — Dense:** implementei o retriever Dense (`multilingual-e5-base`),
   fixei a pilha de bibliotecas, executei-o nas mesmas 150 consultas originais e na
   mesma unidade de indexação do BM25 (`20261202T121252Z_dense_originais_832145`)
-  e registrei as decisões D1–D10. Hybrid, variantes e comparação pareada continuam
-  pendentes.
+  e registrei as decisões D1–D10.
+- **02/12/2026 — Hybrid:** implementei o retriever Hybrid (RRF `k=60`, pesos
+  iguais, entradas top-100 de BM25 e Dense com aritmética racional exata),
+  executei-o nas mesmas 150 consultas originais
+  (`20261202T123115Z_hybrid_originais_2f4783`) com conferência 100% exata contra
+  as execuções oficiais de BM25 e Dense, e registrei as decisões H1–H8. Variantes
+  reformuladas e comparação pareada continuam pendentes.
 
 Este histórico preserva a evolução do projeto sem manter como atuais decisões
 que foram substituídas.

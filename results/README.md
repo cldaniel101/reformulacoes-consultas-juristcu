@@ -1,9 +1,9 @@
 # Resultados experimentais
 
-Existem até o momento apenas as **avaliações descritivas de BM25 e Dense nas 150
-consultas originais oficiais** (`G1`, `G2` e `G3` separadamente, incluindo a
-âncora `ORIGINAL_G3`). **Ainda não há Hybrid nem resultados comparativos sobre o
-impacto das reformulações.**
+Existem até o momento apenas as **avaliações descritivas de BM25, Dense e Hybrid
+nas 150 consultas originais oficiais** (`G1`, `G2` e `G3` separadamente,
+incluindo a âncora `ORIGINAL_G3`). **Ainda não há resultados comparativos sobre
+o impacto das reformulações.**
 
 ## Tabelas-resumo versionadas — BM25 nas consultas originais
 
@@ -57,6 +57,30 @@ e o mesmo conjunto experimental do BM25:
 A documentação completa e a leitura lado a lado com o BM25 estão em
 [`docs/experimentos/dense-e5-e-avaliacao.md`](../docs/experimentos/dense-e5-e-avaliacao.md).
 
+## Tabelas-resumo versionadas — Hybrid (RRF) nas consultas originais
+
+Geradas automaticamente por `python scripts/run_hybrid_originals.py --local-files-only`
+na execução `20261202T123115Z_hybrid_originais_2f4783` (UTC; 02/12/2026 no horário
+local), combinando por RRF (`k = 60`, pesos iguais, entradas top-100) exatamente
+as mesmas entradas de BM25 e Dense (conferidas 150/150 contra as execuções salvas):
+
+- [`hybrid_consultas_originais_agregado.csv`](hybrid_consultas_originais_agregado.csv)
+  — `nDCG@10`, `Recall@10`, `MRR@10`, `Judged@10` e métricas secundárias
+  (`SCORE >= 2`) por grupo oficial (`G1`, `G2`, `G3`, `N = 50` cada, `0`
+  exclusões), com média, desvio-padrão, mediana, mínimo e máximo.
+- [`hybrid_consultas_originais_por_consulta.csv`](hybrid_consultas_originais_por_consulta.csv)
+  — métricas individuais e contagens das 150 consultas oficiais (sem textos do
+  corpus).
+- [`hybrid_consultas_originais_resumo.json`](hybrid_consultas_originais_resumo.json)
+  — metadados, parâmetros RRF, conferência exata contra as runs de BM25 e Dense,
+  hashes dos dados, do manifesto, dos fontes Python, dos embeddings e dos
+  artefatos completos em `results/runs/` (fora do Git), além dos diagnósticos de
+  composição da fusão, truncamentos e empates.
+
+A estratégia de combinação, decisões de implementação e leitura comparativa
+descritiva dos três métodos estão em
+[`docs/experimentos/hybrid-rrf-e-avaliacao.md`](../docs/experimentos/hybrid-rrf-e-avaliacao.md).
+
 O [manifesto de elegibilidade da etapa curta](../data/manifests/pareamento-g2-g3-elegibilidade-experimental.csv)
 registra 50 necessidades elegíveis, 46 pares oficiais elegíveis para a
 avaliação cruzada e 37 pares no subconjunto concordante. Essas contagens são de
@@ -75,8 +99,9 @@ método: `ranking.csv`, `queries.csv`, `metrics_per_query.csv`,
 `content_ties_in_rankings.csv`, `score_ties.csv`, `diagnostics_summary.json` e
 `ranking_top10.csv` (top-10 explícito por consulta), além de artefatos específicos
 do método quando aplicável (no Dense: `dense_truncated_documents.csv` e
-`dense_document_token_lengths.csv`). Dense já reutilizou e Hybrid reutilizará
-a mesma infraestrutura (`src/robustez_recuperacao/retrieval_run.py`). A pasta
+`dense_document_token_lengths.csv`; no Hybrid: também
+`hybrid_fusion_diagnostics.csv`). BM25, Dense e Hybrid compartilham exatamente a
+mesma infraestrutura (`src/robustez_recuperacao/retrieval_run.py`). A pasta
 `results/runs/` é ignorada pelo Git.
 
 A execução `20261202T012434Z_bm25_piloto_22abf4` (UTC) é um **piloto técnico** de

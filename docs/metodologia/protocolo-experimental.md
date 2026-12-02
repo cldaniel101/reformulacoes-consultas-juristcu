@@ -16,9 +16,12 @@ consultas) quanto a avaliação descritiva nas 150 consultas originais oficiais
 02/12/2026, implementei o retriever Dense (`intfloat/multilingual-e5-base`) sobre
 a mesma unidade de indexação e o mesmo conjunto experimental do BM25 e executei a
 avaliação descritiva nas mesmas 150 consultas originais oficiais (ver
-[`../experimentos/dense-e5-e-avaliacao.md`](../experimentos/dense-e5-e-avaliacao.md)). Este
-documento continua sendo o planejamento metodológico e não relata execuções de
-Hybrid ou experimentos comparativos de reformulações.
+[`../experimentos/dense-e5-e-avaliacao.md`](../experimentos/dense-e5-e-avaliacao.md)) e
+o retriever Hybrid (RRF `k=60`, pesos iguais, entradas top-100 de BM25 e Dense)
+sobre as mesmas 150 consultas originais oficiais (ver
+[`../experimentos/hybrid-rrf-e-avaliacao.md`](../experimentos/hybrid-rrf-e-avaliacao.md)). Este
+documento continua sendo o planejamento metodológico e não relata experimentos
+comparativos de reformulações (Braços B e C).
 
 ## Fundamentação e adaptação proposta
 
@@ -544,8 +547,8 @@ volumosos permanecerão fora do Git conforme `.gitignore`.
   `torch 2.15.0` CPU, `transformers 5.25.0`, `huggingface-hub 2.5.0`).
 - [x] Fixar a revisão inicial do modelo `intfloat/multilingual-e5-base`.
 - [x] Testar a conversão HTML, NFC e a tokenização `\w+` em casos-limite.
-- [x] Testar alinhamento `DOC_ID`/`KEY`, métricas, empates, desempates por `KEY`
-  e truncamentos/busca exata do Dense (RRF do Hybrid permanece pendente).
+- [x] Testar alinhamento `DOC_ID`/`KEY`, métricas, empates, desempates por `KEY`,
+  truncamentos/busca exata do Dense e RRF do Hybrid (128 testes passando).
 - [x] Implementar e testar o registrador automático de execuções junto com o
   piloto BM25.
 - [x] Executar o baseline BM25 nas 150 consultas originais oficiais (`G1`, `G2`
@@ -554,6 +557,9 @@ volumosos permanecerão fora do Git conforme `.gitignore`.
 - [x] Implementar o retriever Dense sobre a mesma unidade de indexação e o mesmo
   conjunto experimental do BM25 e executá-lo nas 150 consultas originais
   oficiais (`20261202T121252Z_dense_originais_832145`).
+- [x] Implementar o retriever Hybrid (RRF `k=60`) sobre os top-100 de BM25 e
+  Dense e executá-lo nas 150 consultas originais oficiais
+  (`20261202T123115Z_hybrid_originais_2f4783`).
 - [x] Conferir resultados do BM25 com Fernandes et al. (2026) e consolidar a
   primeira tabela de métricas e o parágrafo de interpretação para o TCC I.
 - [x] Fixar o método percentil dos intervalos bootstrap de 95%.
